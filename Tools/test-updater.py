@@ -26,7 +26,7 @@ UPDATE_KEY_TEST = ECC.construct(
 )
 
 HTTP_SERVER_ADDR = ("localhost", 8042)
-DOLPHIN_UPDATE_SERVER_URL = f"http://{HTTP_SERVER_ADDR[0]}:{HTTP_SERVER_ADDR[1]}"
+GEKKO_UPDATE_SERVER_URL = f"http://{HTTP_SERVER_ADDR[0]}:{HTTP_SERVER_ADDR[1]}"
 
 
 class Manifest:
@@ -62,11 +62,11 @@ class HTTPRequestHandler(http.server.BaseHTTPRequestHandler):
                     json.dumps(
                         {
                             "status": "outdated",
-                            "content-store": DOLPHIN_UPDATE_SERVER_URL + "/content/",
+                            "content-store": GEKKO_UPDATE_SERVER_URL + "/content/",
                             "changelog": [],
-                            "old": {"manifest": DOLPHIN_UPDATE_SERVER_URL + "/old"},
+                            "old": {"manifest": GEKKO_UPDATE_SERVER_URL + "/old"},
                             "new": {
-                                "manifest": DOLPHIN_UPDATE_SERVER_URL + "/new",
+                                "manifest": GEKKO_UPDATE_SERVER_URL + "/new",
                                 "name": "updater-test",
                                 "hash": bytes(range(32)).hex(),
                             },
@@ -131,7 +131,7 @@ if __name__ == "__main__":
         shutil.copytree(dolphin_bin_path.parent, tmp_dolphin)
         tmp_dolphin.joinpath("portable.txt").touch()
         create_entries_in_ini(
-            tmp_dolphin.joinpath("User/Config/Dolphin.ini"),
+            tmp_dolphin.joinpath("User/Config/Gekko.ini"),
             {
                 "Analytics": {"Enabled": "False", "PermissionAsked": "True"},
                 "AutoUpdate": {"UpdateTrack": "updater-test"},
@@ -140,7 +140,7 @@ if __name__ == "__main__":
 
         tmp_dolphin_next = tmp_dir.joinpath("dolphin_next")
         print(f"install next to {tmp_dolphin_next}")
-        # XXX copies from just-created dir so Dolphin.ini is kept
+        # XXX copies from just-created dir so Gekko.ini is kept
         shutil.copytree(tmp_dolphin, tmp_dolphin_next)
         tmp_dolphin_next.joinpath("updater-test-file").write_text("test")
         tmp_dolphin_next.joinpath("updater-test-filἑ").write_text("test")
@@ -160,7 +160,7 @@ if __name__ == "__main__":
         HTTPRequestHandler.done = threading.Event()
 
         tmp_env = os.environ
-        tmp_env.update({"DOLPHIN_UPDATE_SERVER_URL": DOLPHIN_UPDATE_SERVER_URL})
+        tmp_env.update({"GEKKO_UPDATE_SERVER_URL": GEKKO_UPDATE_SERVER_URL})
         tmp_dolphin_bin = tmp_dolphin.joinpath(dolphin_bin_path.name)
         result = subprocess.run(tmp_dolphin_bin, env=tmp_env)
         assert result.returncode == 0

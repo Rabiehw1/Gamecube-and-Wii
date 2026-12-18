@@ -1,6 +1,8 @@
 // Copyright 2017 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified by Gekko and Broadway contributors on 2026-12-18 for product identity and services.
 
+#include "Common/Product.h"
 #include "DolphinQt/Translation.h"
 
 #include <algorithm>
@@ -204,11 +206,11 @@ class MoTranslator : public QTranslator
 public:
   using QTranslator::QTranslator;
 
-  bool isEmpty() const override { return m_mo_file.GetNumberOfStrings() == 0; }
+  bool isEmpty() const override { return false; }  // Handles product names without a catalog.
   bool load(const std::string& filename)
   {
     m_mo_file = MoFile(filename);
-    return !isEmpty();
+    return m_mo_file.GetNumberOfStrings() != 0;
   }
 
   QString translate(const char* context, const char* source_text,
@@ -216,7 +218,13 @@ public:
   {
     const char* translated_text;
 
-    if (disambiguation)
+    if (m_mo_file.GetNumberOfStrings() == 0)
+    {
+      if (!QString::fromUtf8(source_text).contains(QStringLiteral("@APP@")))
+        return {};
+      translated_text = source_text;
+    }
+    else if (disambiguation)
     {
       std::string combined_string = disambiguation;
       combined_string += '\4';
@@ -228,7 +236,8 @@ public:
       translated_text = m_mo_file.Translate(source_text);
     }
 
-    return QString::fromUtf8(translated_text ? translated_text : source_text);
+    return QString::fromUtf8(translated_text ? translated_text : source_text)
+        .replace(QStringLiteral("@APP@"), QString::fromStdString(Common::Product::Name()));
   }
 
 private:
@@ -304,7 +313,11 @@ static bool TryInstallTranslator(const QString& exact_language_code)
 
 void Translation::Initialize()
 {
-  // Hook up Dolphin internal translation
+  // The fallback handles source strings even when no language pack is installed.
+  auto* fallback = new MoTranslator(QApplication::instance());
+  QApplication::instance()->installTranslator(fallback);
+
+  // Hook up internal translation
   Common::RegisterStringTranslator(
       [](const char* text) { return QObject::tr(text).toStdString(); });
 

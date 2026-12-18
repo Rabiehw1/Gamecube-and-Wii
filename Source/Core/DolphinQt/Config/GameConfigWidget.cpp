@@ -1,5 +1,6 @@
 // Copyright 2018 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified by Gekko and Broadway contributors on 2026-12-18 for product identity and services.
 
 #include "DolphinQt/Config/GameConfigWidget.h"
 
@@ -267,7 +268,7 @@ void GameConfigWidget::CreateWidgets()
       "settings are disabled when the global graphics backend doesn't "
       "match the game setting.");
 
-  auto* const help_label = new QLabel(tr("These settings override core Dolphin settings."));
+  auto* const help_label = new QLabel(tr("These settings override core @APP@ settings."));
 
   auto* const help_widget =
       QtUtils::CreateIconWarning(this, QStyle::SP_MessageBoxQuestion, help_label);

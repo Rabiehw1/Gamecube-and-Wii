@@ -1,6 +1,8 @@
 // Copyright 2016 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified by Gekko and Broadway contributors on 2026-12-18 for product identity and services.
 
+#include "Common/Product.h"
 #include "VideoBackends/Vulkan/VulkanContext.h"
 
 #include <algorithm>
@@ -235,9 +237,9 @@ VkInstance VulkanContext::CreateVulkanInstance(WindowSystemType wstype, bool ena
   VkApplicationInfo app_info = {};
   app_info.sType = VK_STRUCTURE_TYPE_APPLICATION_INFO;
   app_info.pNext = nullptr;
-  app_info.pApplicationName = "Dolphin Emulator";
+  app_info.pApplicationName = Common::Product::Name().c_str();
   app_info.applicationVersion = VK_MAKE_VERSION(5, 0, 0);
-  app_info.pEngineName = "Dolphin Emulator";
+  app_info.pEngineName = Common::Product::Name().c_str();
   app_info.engineVersion = VK_MAKE_VERSION(5, 0, 0);
   app_info.apiVersion = getAPIVersion();
 

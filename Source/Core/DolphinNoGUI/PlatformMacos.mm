@@ -1,5 +1,6 @@
 // Copyright 2023 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified by Gekko and Broadway contributors on 2026-12-18 for product identity and services.
 
 #include "DolphinNoGUI/Platform.h"
 
@@ -203,7 +204,7 @@ bool PlatformMacOS::Init()
   [m_window makeKeyAndOrderFront:NSApp];
   [m_window makeMainWindow];
   [NSApp activateIgnoringOtherApps:YES];
-  [m_window setTitle:@"Dolphin-emu-nogui"];
+  [m_window setTitle:@"Gekko"];
 
   SetupMenu();
 
@@ -316,7 +317,7 @@ void PlatformMacOS::SetupMenu()
     [menuBar addItem:miscMenuItem];
 
     // Quit
-    NSString* quitTitle = [@"Quit " stringByAppendingString:@"dolphin-emu-nogui"];
+    NSString* quitTitle = [@"Quit " stringByAppendingString:@"gekko-nogui"];
     NSMenuItem* quitMenuItem = [[NSMenuItem alloc] initWithTitle:quitTitle
                                                           action:@selector(shutdown)
                                                    keyEquivalent:@"q"];

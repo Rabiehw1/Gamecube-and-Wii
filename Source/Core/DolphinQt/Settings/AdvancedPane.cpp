@@ -1,5 +1,6 @@
 // Copyright 2017 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified by Gekko and Broadway contributors on 2026-12-18 for product identity and services.
 
 #include "DolphinQt/Settings/AdvancedPane.h"
 
@@ -277,7 +278,7 @@ void AdvancedPane::CreateLayout()
 
   m_ram_override_checkbox->SetDescription(
       tr("Sets the amount of RAM in the emulated console to the values provided.<br><br>"
-         "<b>WARNING</b>: Enabling this will completely break many games. By default, Dolphin "
+         "<b>WARNING</b>: Enabling this will completely break many games. By default, @APP@ "
          "determines what value is required based on the game information."
          "<br><br><dolphin_emphasis>If unsure, leave this unchecked.</dolphin_emphasis>"));
 
@@ -315,7 +316,7 @@ void AdvancedPane::CreateLayout()
          "your current system time."
          "<br><br><dolphin_emphasis>If unsure, leave this unchecked.</dolphin_emphasis>"));
 
-  auto* reset_group = new QGroupBox(tr("Reset Dolphin Settings"));
+  auto* reset_group = new QGroupBox(tr("Reset @APP@ Settings"));
   reset_group->setLayout(new QVBoxLayout());
   main_layout->addWidget(reset_group);
 
@@ -401,8 +402,8 @@ void AdvancedPane::Update()
 void AdvancedPane::OnResetButtonClicked()
 {
   if (ModalMessageBox::question(
-          this, tr("Reset Dolphin Settings"),
-          tr("Are you sure you want to restore all Dolphin settings to their default "
+          this, tr("Reset @APP@ Settings"),
+          tr("Are you sure you want to restore all @APP@ settings to their default "
              "values? This action cannot be undone!\n"
              "All customizations or changes you have made will be lost.\n\n"
              "Do you want to proceed?"),

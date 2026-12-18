@@ -1,5 +1,6 @@
 // Copyright 2017 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified by Gekko and Broadway contributors on 2026-12-18 for product identity and services.
 
 #include "Core/IOS/ES/ES.h"
 
@@ -51,7 +52,7 @@ IPCReply ESDevice::GetTicketViewCount(const IOCtlVRequest& request)
   if (!IsEmulated(TitleID))
   {
     view_count = 0;
-    ERROR_LOG_FMT(IOS_ES, "GetViewCount: Dolphin doesn't emulate IOS title {:016x}", TitleID);
+    ERROR_LOG_FMT(IOS_ES, "GetViewCount: the emulator doesn't emulate IOS title {:016x}", TitleID);
   }
   else if (ShouldReturnFakeViewsForIOSes(TitleID, m_core.m_title_context))
   {
@@ -81,7 +82,7 @@ IPCReply ESDevice::GetTicketViews(const IOCtlVRequest& request)
 
   if (!IsEmulated(TitleID))
   {
-    ERROR_LOG_FMT(IOS_ES, "GetViews: Dolphin doesn't emulate IOS title {:016x}", TitleID);
+    ERROR_LOG_FMT(IOS_ES, "GetViews: the emulator doesn't emulate IOS title {:016x}", TitleID);
   }
   else if (ticket.IsValid())
   {

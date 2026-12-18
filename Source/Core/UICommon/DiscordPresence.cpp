@@ -1,5 +1,6 @@
 // Copyright 2018 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified by Gekko and Broadway contributors on 2026-12-18 for product identity and services.
 
 #include "UICommon/DiscordPresence.h"
 
@@ -26,6 +27,7 @@
 namespace Discord
 {
 #ifdef USE_DISCORD_PRESENCE
+static const std::string DEFAULT_CLIENT_ID = GEKKO_DISCORD_CLIENT_ID;
 static bool s_using_custom_client = false;
 
 namespace
@@ -93,16 +95,6 @@ void HandleDiscordJoin(const char* join_secret)
   }
 
   event_handler->DiscordJoin();
-}
-
-std::string ArtworkForGameId()
-{
-  const DiscIO::Region region = SConfig::GetInstance().m_region;
-  const bool is_wii = Core::System::GetInstance().IsWii();
-  const std::string region_code = SConfig::GetInstance().GetGameTDBImageRegionCode(is_wii, region);
-
-  static constexpr char cover_url[] = "https://discord.dolphin-emu.org/cover-art/{}/{}.png";
-  return fmt::format(cover_url, region_code, SConfig::GetInstance().GetGameTDBID());
 }
 
 }  // namespace
@@ -208,22 +200,7 @@ void UpdateDiscordPresence(int party_size, SecretType type, const std::string& s
 
   const std::string& title =
       current_game.empty() ? SConfig::GetInstance().GetTitleDescription() : current_game;
-  std::string game_artwork =
-      SConfig::GetInstance().GetGameTDBID().empty() ? "" : ArtworkForGameId();
-
   DiscordRichPresence discord_presence = {};
-  if (game_artwork.empty())
-  {
-    discord_presence.largeImageKey = "dolphin_logo";
-    discord_presence.largeImageText = "Dolphin is an emulator for the GameCube and the Wii.";
-  }
-  else
-  {
-    discord_presence.largeImageKey = game_artwork.c_str();
-    discord_presence.largeImageText = title.c_str();
-    discord_presence.smallImageKey = "dolphin_logo";
-    discord_presence.smallImageText = "Dolphin is an emulator for the GameCube and the Wii.";
-  }
   discord_presence.details = title.empty() ? "Not in-game" : title.c_str();
   if (reset_timer)
   {

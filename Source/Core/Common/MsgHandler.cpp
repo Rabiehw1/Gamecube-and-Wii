@@ -1,6 +1,8 @@
 // Copyright 2008 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified by Gekko and Broadway contributors on 2026-12-18 for product identity and services.
 
+#include "Common/Product.h"
 #include "Common/MsgHandler.h"
 
 #include <cstdlib>
@@ -114,7 +116,15 @@ void SetAbortOnPanicAlert(bool should_abort)
 
 std::string GetStringT(const char* string)
 {
-  return s_str_translator(string);
+  // Non-Qt frontends also use translated core messages.
+  std::string message = s_str_translator(string);
+  size_t pos = 0;
+  while ((pos = message.find("@APP@", pos)) != std::string::npos)
+  {
+    message.replace(pos, 5, Product::Name());
+    pos += Product::Name().size();
+  }
+  return message;
 }
 
 static bool ShowMessageAlert(std::string_view text, bool yes_no, Common::Log::LogType log_type,

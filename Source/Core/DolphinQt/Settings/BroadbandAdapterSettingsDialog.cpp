@@ -1,5 +1,6 @@
 // Copyright 2021 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified by Gekko and Broadway contributors on 2026-12-18 for product identity and services.
 
 #include "DolphinQt/Settings/BroadbandAdapterSettingsDialog.h"
 
@@ -40,8 +41,7 @@ void BroadbandAdapterSettingsDialog::InitControls()
     address_placeholder = QString::fromStdString("aa:bb:cc:dd:ee:ff");
     current_address = QString::fromStdString(Config::Get(Config::MAIN_BBA_MAC));
     description = new QLabel(tr("For setup instructions, <a "
-                                "href=\"https://wiki.dolphin-emu.org/"
-                                "index.php?title=Broadband_Adapter\">refer to this page</a>."));
+                                "href=\"https://github.com/Rabiehw1/Gamecube-and-Wii#device-and-network-setup\">refer to this page</a>."));
 
     // i18n: MAC stands for Media Access Control. A MAC address uniquely identifies a network
     // interface (physical) like a serial number. "MAC" should be kept in translations.
@@ -89,7 +89,7 @@ void BroadbandAdapterSettingsDialog::InitControls()
     current_address = QString::fromStdString(Config::Get(Config::MAIN_BBA_XLINK_IP));
     description =
         new QLabel(tr("For setup instructions, <a "
-                      "href=\"https://www.teamxlink.co.uk/wiki/Dolphin\">refer to this page</a>."));
+                      "href=\"https://github.com/Rabiehw1/Gamecube-and-Wii#device-and-network-setup\">refer to this page</a>."));
     window_title = tr("XLink Kai BBA Destination Address");
     break;
   }

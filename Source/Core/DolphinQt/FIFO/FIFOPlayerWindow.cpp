@@ -1,5 +1,6 @@
 // Copyright 2017 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified by Gekko and Broadway contributors on 2026-12-18 for product identity and services.
 
 #include "DolphinQt/FIFO/FIFOPlayerWindow.h"
 
@@ -231,7 +232,7 @@ void FIFOPlayerWindow::AddDescriptions()
 void FIFOPlayerWindow::LoadRecording()
 {
   QString path = DolphinFileDialog::getOpenFileName(this, tr("Open FIFO Log"), QString(),
-                                                    tr("Dolphin FIFO Log (*.dff)"));
+                                                    tr("@APP@ FIFO Log (*.dff)"));
 
   if (path.isEmpty())
     return;
@@ -242,7 +243,7 @@ void FIFOPlayerWindow::LoadRecording()
 void FIFOPlayerWindow::SaveRecording()
 {
   QString path = DolphinFileDialog::getSaveFileName(this, tr("Save FIFO Log"), QString(),
-                                                    tr("Dolphin FIFO Log (*.dff)"));
+                                                    tr("@APP@ FIFO Log (*.dff)"));
 
   if (path.isEmpty())
     return;

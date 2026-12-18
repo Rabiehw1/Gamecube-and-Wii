@@ -1,5 +1,6 @@
 // Copyright 2021 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified by Gekko and Broadway contributors on 2026-12-18 for product identity and services.
 
 #include "DolphinTool/ConvertCommand.h"
 
@@ -243,7 +244,7 @@ int ConvertCommand(const std::vector<std::string>& args)
         !DiscIO::IsGCZBlockSizeLegacyCompatible(block_size_o.value(), volume->GetDataSize()))
     {
       fmt::print(std::cerr,
-                 "Warning: For GCZs to be compatible with Dolphin < 5.0-11893, the file size "
+                 "Warning: For GCZs to be compatible with older GCZ readers, the file size "
                  "must be an integer multiple of the block size and must not be an integer "
                  "multiple of the block size multiplied by 32. Continuing anyway.\n");
     }

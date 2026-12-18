@@ -1,5 +1,6 @@
 // Copyright 2022 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified by Gekko and Broadway contributors on 2026-12-18 for product identity and services.
 
 #include "DolphinQt/Config/GraphicsModWarningWidget.h"
 
@@ -26,7 +27,7 @@ void GraphicsModWarningWidget::CreateWidgets()
 {
   m_text = new QLabel();
 
-  m_config_button = new QPushButton(tr("Configure Dolphin"));
+  m_config_button = new QPushButton(tr("Configure @APP@"));
   m_config_button->setHidden(true);
 
   auto* const layout = new QHBoxLayout{this};

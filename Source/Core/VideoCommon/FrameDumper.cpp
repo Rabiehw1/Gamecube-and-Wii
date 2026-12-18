@@ -1,5 +1,6 @@
 // Copyright 2023 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified by Gekko and Broadway contributors on 2026-12-18 for product identity and services.
 
 #include "VideoCommon/FrameDumper.h"
 
@@ -212,7 +213,7 @@ void FrameDumper::FrameDumpThreadFunc()
 #if !defined(HAVE_FFMPEG)
   if (dump_to_ffmpeg)
   {
-    WARN_LOG_FMT(VIDEO, "FrameDump: Dolphin was not compiled with FFmpeg, using fallback option. "
+    WARN_LOG_FMT(VIDEO, "FrameDump: the emulator was not compiled with FFmpeg, using fallback option. "
                         "Frames will be saved as PNG images instead.");
     dump_to_ffmpeg = false;
   }

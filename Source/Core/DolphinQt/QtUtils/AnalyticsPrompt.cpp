@@ -1,5 +1,6 @@
 // Copyright 2025 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified by Gekko and Broadway contributors on 2026-12-18 for product identity and services.
 
 #include "DolphinQt/QtUtils/AnalyticsPrompt.h"
 
@@ -20,16 +21,16 @@ void ShowAnalyticsPrompt(QWidget* parent)
   analytics_prompt.setStandardButtons(QMessageBox::Yes | QMessageBox::No);
   analytics_prompt.setWindowTitle(QObject::tr("Allow Usage Statistics Reporting"));
   analytics_prompt.setText(
-      QObject::tr("Do you authorize Dolphin to report information to Dolphin's developers?"));
+      QObject::tr("Do you authorize @APP@ to report information to @APP@'s developers?"));
   analytics_prompt.setInformativeText(
-      QObject::tr("If authorized, Dolphin can collect data on its performance, "
+      QObject::tr("If authorized, @APP@ can collect data on its performance, "
                   "feature usage, and configuration, as well as data on your system's "
                   "hardware and operating system.\n\n"
                   "No private data is ever collected. This data helps us understand "
-                  "how people and emulated games use Dolphin and prioritize our "
+                  "how people and emulated games use @APP@ and prioritize our "
                   "efforts. It also helps us identify rare configurations that are "
                   "causing bugs, performance and stability issues.\n"
-                  "This authorization can be revoked at any time through Dolphin's "
+                  "This authorization can be revoked at any time through @APP@'s "
                   "settings."));
 
   const int answer = analytics_prompt.exec();

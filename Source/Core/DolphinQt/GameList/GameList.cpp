@@ -1,5 +1,6 @@
 // Copyright 2015 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified by Gekko and Broadway contributors on 2026-12-18 for product identity and services.
 
 #ifdef _WIN32
 #include <QCoreApplication>
@@ -306,7 +307,7 @@ void GameList::UpdateColumnVisibility()
 void GameList::MakeEmptyView()
 {
   const QString refreshing_msg = tr("Refreshing...");
-  const QString empty_msg = tr("Dolphin could not find any GameCube/Wii ISOs or WADs.\n"
+  const QString empty_msg = tr("@APP@ could not find any GameCube/Wii ISOs or WADs.\n"
                                "Double-click here to set a games directory...");
 
   m_empty = new QLabel(this);
@@ -429,7 +430,7 @@ void GameList::ShowContextMenu(const QPoint&)
     menu->addAction(tr("&Properties"), this, &GameList::OpenProperties);
     if (!is_mod_descriptor && platform != DiscIO::Platform::ELFOrDOL)
     {
-      menu->addAction(tr("&Wiki"), this, &GameList::OpenWiki);
+      menu->addAction(tr("Game &Issues"), this, &GameList::OpenWiki);
     }
 
     menu->addSeparator();
@@ -639,7 +640,7 @@ void GameList::OpenWiki()
 
   QString game_id = QString::fromStdString(game->GetGameID());
   QString url =
-      QStringLiteral("https://wiki.dolphin-emu.org/dolphin-redirect.php?gameid=").append(game_id);
+      QStringLiteral("https://github.com/Rabiehw1/Gamecube-and-Wii/issues?q=is%3Aissue%20").append(QString::fromLatin1(QUrl::toPercentEncoding(game_id)));
   QDesktopServices::openUrl(QUrl(url));
 }
 

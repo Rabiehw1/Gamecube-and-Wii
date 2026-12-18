@@ -1,5 +1,6 @@
 // Copyright 2015 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified by Gekko and Broadway contributors on 2026-12-18 for product identity and services.
 
 #include "Common/Logging/ConsoleListener.h"
 
@@ -37,5 +38,5 @@ void ConsoleListener::Log(Common::Log::LogLevel level, const char* text)
     break;
   }
 
-  __android_log_write(logLevel, "Dolphinemu", text);
+  __android_log_write(logLevel, "Gekko", text);
 }

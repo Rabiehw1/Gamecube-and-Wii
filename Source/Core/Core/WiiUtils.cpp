@@ -1,5 +1,6 @@
 // Copyright 2017 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified by Gekko and Broadway contributors on 2026-12-18 for product identity and services.
 
 #include "Core/WiiUtils.h"
 
@@ -465,7 +466,7 @@ OnlineSystemUpdater::Response OnlineSystemUpdater::GetSystemTitles()
   {
     // The NUS servers for the Wii are offline (https://bugs.dolphin-emu.org/issues/12865),
     // but the backing data CDN is still active and accessible from other URLs. We take advantage
-    // of this by hosting our own NetUpdateSOAP endpoint which serves the correct list of titles to
+    // of this using the Dolphin project’s NetUpdateSOAP endpoint which serves the correct list of titles to
     // install along with URLs for the Wii U CDN.
     base_url = "https://fakenus.dolphin-emu.org";
   }

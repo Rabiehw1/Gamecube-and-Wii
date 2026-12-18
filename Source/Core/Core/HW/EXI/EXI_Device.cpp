@@ -1,5 +1,6 @@
 // Copyright 2008 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified by Gekko and Broadway contributors on 2026-12-18 for product identity and services.
 
 #include "Core/HW/EXI/EXI_Device.h"
 
@@ -140,7 +141,7 @@ std::unique_ptr<IEXIDevice> EXIDevice_Create(Core::System& system, const EXIDevi
 #ifdef HAVE_CUBEB
     result = std::make_unique<CEXIMic>(system, channel_num);
 #else
-    PanicAlertFmtT("Dolphin was built with Cubeb disabled. The Microphone device cannot be used.");
+    PanicAlertFmtT("@APP@ was built with Cubeb disabled. The Microphone device cannot be used.");
     result = std::make_unique<IEXIDevice>(system);
 #endif
     break;

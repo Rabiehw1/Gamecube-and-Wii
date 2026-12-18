@@ -1,12 +1,13 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<!-- Modified 2026-12-18 for Gekko application identity. -->
 <assembly xmlns="urn:schemas-microsoft-com:asm.v1" manifestVersion="1.0" xmlns:asmv3="urn:schemas-microsoft-com:asm.v3">
 <assemblyIdentity
     version="1.0.0.0"
     processorArchitecture="amd64"
-    name="DolphinTeam.DolphinEmuUpdater"
+    name="Rabiehw1.GekkoUpdater"
     type="win32"
 />
-<description>Dolphin updater</description>
+<description>Gekko updater</description>
 <dependency>
     <dependentAssembly>
         <assemblyIdentity

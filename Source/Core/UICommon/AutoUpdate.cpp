@@ -1,6 +1,8 @@
 // Copyright 2018 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified by Gekko and Broadway contributors on 2026-12-18 for product identity and services.
 
+#include "Common/Product.h"
 #include "UICommon/AutoUpdate.h"
 
 #include <atomic>
@@ -42,7 +44,7 @@ std::atomic_bool s_check_in_progress = false;
 bool s_update_triggered = false;
 
 #ifdef __APPLE__
-const char UPDATER_CONTENT_PATH[] = "/Contents/MacOS/Dolphin Updater";
+const char UPDATER_CONTENT_PATH[] = "/Contents/MacOS/Gekko Updater";
 #endif
 
 #ifdef OS_SUPPORTS_UPDATER
@@ -53,9 +55,9 @@ std::string UpdaterPath(bool relocated = false)
 {
 #ifdef __APPLE__
   if (relocated)
-    return File::GetExeDirectory() + DIR_SEP + ".Dolphin Updater.2.app";
+    return File::GetExeDirectory() + DIR_SEP + ".Gekko Updater.2.app";
   else
-    return File::GetBundleDirectory() + DIR_SEP + "Contents/Helpers/Dolphin Updater.app";
+    return File::GetBundleDirectory() + DIR_SEP + "Contents/Helpers/Gekko Updater.app";
 #else
   return File::GetExeDirectory() + DIR_SEP + "Updater.exe";
 #endif
@@ -91,7 +93,7 @@ void CleanupFromPreviousUpdate()
   // While the update process will delete the files within the old bundle after updating to a
   // version with an embedded updater, it won't delete the folder structure of the bundle, so
   // we should clean those leftovers up.
-  File::DeleteDirRecursively(File::GetExeDirectory() + DIR_SEP + "Dolphin Updater.app");
+  File::DeleteDirRecursively(File::GetExeDirectory() + DIR_SEP + "Gekko Updater.app");
 #endif
 
   // Updater.log was moved from GetExeDirectory() to GetUserPath(D_LOGS_IDX) in 5.0-14529.
@@ -135,7 +137,7 @@ std::string GenerateChangelog(const picojson::array& versions)
     {
       if (!changelog.empty())
         changelog += "<hr>";
-      changelog += "<b>Dolphin " + ver_obj["shortrev"].get<std::string>() + "</b>";
+      changelog += "<b>" + Common::Product::Name() + " " + ver_obj["shortrev"].get<std::string>() + "</b>";
       changelog += "<p>" + ver_obj["changelog_html"].get<std::string>() + "</p>";
     }
   }
@@ -146,7 +148,9 @@ std::string GenerateChangelog(const picojson::array& versions)
 bool AutoUpdateChecker::SystemSupportsAutoUpdates()
 {
 #if defined(AUTOUPDATE) && defined(OS_SUPPORTS_UPDATER)
-  return true;
+  // Arcadia handles production updates. The standalone test harness opts in.
+  const char* server = std::getenv("GEKKO_UPDATE_SERVER_URL");
+  return server && *server;
 #else
   return false;
 #endif
@@ -173,10 +177,10 @@ static std::string GetPlatformID()
 
 static std::string GetUpdateServerUrl()
 {
-  auto server_url = std::getenv("DOLPHIN_UPDATE_SERVER_URL");
+  auto server_url = std::getenv("GEKKO_UPDATE_SERVER_URL");
   if (server_url)
     return server_url;
-  return "https://dolphin-emu.org";
+  return {};
 }
 
 static u32 GetOwnProcessId()
@@ -200,7 +204,7 @@ void AutoUpdateChecker::CheckForUpdate(std::string_view update_track,
   if (s_update_triggered)
   {
     if (check_type == CheckType::Manual)
-      SuccessAlertFmtT("A Dolphin update is already scheduled for the next time it closes.");
+      SuccessAlertFmtT("An update is already scheduled for the next time it closes.");
 
     return;
   }
@@ -257,7 +261,7 @@ void AutoUpdateChecker::CheckForUpdate(std::string_view update_track,
   // TODO: generate the HTML changelog from the JSON information.
   nvi.changelog_html = GenerateChangelog(obj["changelog"].get<picojson::array>());
 
-  if (std::getenv("DOLPHIN_UPDATE_TEST_DONE"))
+  if (std::getenv("GEKKO_UPDATE_TEST_DONE"))
   {
     // We are at end of updater test flow, send a message to server, which will kill us.
     req.Get(fmt::format("{}/update-test-done/{}", GetUpdateServerUrl(), GetOwnProcessId()));

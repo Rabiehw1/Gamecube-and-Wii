@@ -1,5 +1,6 @@
 // Copyright 2020 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified by Gekko and Broadway contributors on 2026-12-18 for product identity and services.
 
 #include "DolphinQt/Config/FreeLookWidget.h"
 
@@ -55,7 +56,7 @@ void FreeLookWidget::CreateLayout()
       new QLabel(tr("Free Look allows for manipulation of the in-game camera. "
                     "Different camera types are available from the dropdown.<br><br>"
                     "For detailed instructions, "
-                    "<a href=\"https://wiki.dolphin-emu.org/index.php?title=Free_Look\">"
+                    "<a href=\"https://github.com/Rabiehw1/Gamecube-and-Wii#device-and-network-setup\">"
                     "refer to this page</a>."));
   description->setTextFormat(Qt::RichText);
   description->setWordWrap(true);

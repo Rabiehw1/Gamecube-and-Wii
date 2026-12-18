@@ -1,5 +1,6 @@
 // Copyright 2025 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified by Gekko and Broadway contributors on 2026-12-18 for product identity and services.
 
 #include "Core/IOS/USB/Bluetooth/LibUSBBluetoothAdapter.h"
 
@@ -148,7 +149,7 @@ LibUSBBluetoothAdapter::LibUSBBluetoothAdapter()
     {
       CriticalAlertFmtT(
           "Could not find any usable Bluetooth USB adapter for Bluetooth Passthrough.\n"
-          "The following error occurred when Dolphin tried to use an adapter:\n{0}\n\n"
+          "The following error occurred when @APP@ tried to use an adapter:\n{0}\n\n"
           "The emulated console will now stop.",
           m_last_open_error);
     }

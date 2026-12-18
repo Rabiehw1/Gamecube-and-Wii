@@ -1,5 +1,6 @@
 // Copyright 2024 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified by Gekko and Broadway contributors on 2026-12-18 for product identity and services.
 
 #include "UICommon/DBusUtils.h"
 
@@ -20,7 +21,7 @@ static bool InhibitMate();
 static bool InhibitPortal();
 static void Uninhibit();
 
-static constexpr char s_app_id[] = "org.DolphinEmu.dolphin-emu";
+static constexpr char s_app_id[] = "io.github.rabiehw1.gekko";
 
 // Cookie for the org.freedesktop.ScreenSaver interface
 static uint32_t s_fdo_cookie = 0;

@@ -1,5 +1,6 @@
 // Copyright 2021 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified by Gekko and Broadway contributors on 2026-12-18 for product identity and services.
 
 #ifdef HAS_LIBMGBA
 
@@ -213,7 +214,7 @@ bool Core::Start(u64 gc_ticks)
   }
   m_core->init(m_core);
 
-  mCoreInitConfig(m_core, "dolphin");
+  mCoreInitConfig(m_core, "gekko");
   mCoreConfigSetValue(&m_core->config, "idleOptimization", "detect");
   mCoreConfigSetIntValue(&m_core->config, "useBios", 0);
   mCoreConfigSetIntValue(&m_core->config, "skipBios", 0);
@@ -504,7 +505,7 @@ void Core::SetAVStream()
 void Core::SetupEvent()
 {
   m_event.context = this;
-  m_event.name = "Dolphin Sync";
+  m_event.name = "Gekko Sync";
   m_event.callback = [](mTiming* /*timing*/, void* context, u32 /*cycles_late*/) {
     auto* const core = static_cast<Core*>(context);
     core->m_waiting_for_event = false;

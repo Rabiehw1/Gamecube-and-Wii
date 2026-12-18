@@ -1,5 +1,6 @@
 // Copyright 2017 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified by Gekko and Broadway contributors on 2026-12-18 for product identity and services.
 
 #include "DolphinQt/Config/CheatWarningWidget.h"
 
@@ -36,7 +37,7 @@ CheatWarningWidget::CheatWarningWidget(std::string game_id, bool restart_require
 void CheatWarningWidget::CreateWidgets()
 {
   m_text = new QLabel();
-  m_config_button = new QPushButton(tr("Configure Dolphin"));
+  m_config_button = new QPushButton(tr("Configure @APP@"));
 
   m_config_button->setHidden(true);
 
@@ -63,7 +64,7 @@ void CheatWarningWidget::Update(bool running)
   {
     hide_widget = false;
     hide_config_button = false;
-    m_text->setText(tr("Dolphin's cheat system is currently disabled."));
+    m_text->setText(tr("@APP@'s cheat system is currently disabled."));
   }
 
   setHidden(hide_widget);

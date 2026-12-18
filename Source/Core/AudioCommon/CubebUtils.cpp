@@ -1,6 +1,8 @@
 // Copyright 2017 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified by Gekko and Broadway contributors on 2026-12-18 for product identity and services.
 
+#include "Common/Product.h"
 #include "AudioCommon/CubebUtils.h"
 
 #include <cstdarg>
@@ -89,7 +91,7 @@ std::shared_ptr<cubeb> GetContext()
   const char* const backend_name = backend_name_str.empty() ? nullptr : backend_name_str.c_str();
 
   cubeb* ctx;
-  if (cubeb_init(&ctx, "Dolphin Emulator", backend_name) != CUBEB_OK)
+  if (cubeb_init(&ctx, Common::Product::Name().c_str(), backend_name) != CUBEB_OK)
   {
     ERROR_LOG_FMT(AUDIO, "Error initializing cubeb library");
     return nullptr;

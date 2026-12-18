@@ -1,5 +1,6 @@
 // Copyright 2008 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified by Gekko and Broadway contributors on 2026-12-18 for product identity and services.
 
 #include "Common/FileUtil.h"
 
@@ -655,7 +656,7 @@ std::string CreateTempDir()
   return dir;
 #else
   const char* base = getenv("TMPDIR") ?: "/tmp";
-  std::string path = std::string(base) + "/DolphinWii.XXXXXX";
+  std::string path = std::string(base) + "/BroadwayWii.XXXXXX";
   if (!mkdtemp(&path[0]))
     return "";
   return path;

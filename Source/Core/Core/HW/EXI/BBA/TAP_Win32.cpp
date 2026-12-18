@@ -1,5 +1,6 @@
 // Copyright 2008 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified by Gekko and Broadway contributors on 2026-12-18 for product identity and services.
 
 #include "Core/HW/EXI/BBA/TAP_Win32.h"
 
@@ -213,8 +214,8 @@ bool CEXIETHERNET::TAPNetworkInterface::Activate()
   if (!(info[0] > TAP_WIN32_MIN_MAJOR ||
         (info[0] == TAP_WIN32_MIN_MAJOR && info[1] >= TAP_WIN32_MIN_MINOR)))
   {
-    PanicAlertFmtT("ERROR: This version of Dolphin requires a TAP-Win32 driver"
-                   " that is at least version {0}.{1} -- If you recently upgraded your Dolphin"
+    PanicAlertFmtT("ERROR: This version of @APP@ requires a TAP-Win32 driver"
+                   " that is at least version {0}.{1} -- If you recently upgraded your @APP@"
                    " distribution, a reboot is probably required at this point to get"
                    " Windows to see the new driver.",
                    TAP_WIN32_MIN_MAJOR, TAP_WIN32_MIN_MINOR);

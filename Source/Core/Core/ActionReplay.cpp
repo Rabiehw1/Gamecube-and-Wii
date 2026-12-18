@@ -1,5 +1,6 @@
 // Copyright 2008 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified by Gekko and Broadway contributors on 2026-12-18 for product identity and services.
 
 // -----------------------------------------------------------------------------------------
 // Partial Action Replay code system implementation.
@@ -973,7 +974,7 @@ static bool RunCodeLocked(const Core::CPUThreadGuard& guard, const ARCode& arcod
 
       default:
         LogInfo("ZCode: Unknown");
-        PanicAlertFmtT("Zero code unknown to Dolphin: {0:08x}", zcode);
+        PanicAlertFmtT("Zero code unknown to @APP@: {0:08x}", zcode);
         return false;
       }
 

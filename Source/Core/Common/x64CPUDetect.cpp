@@ -1,5 +1,6 @@
 // Copyright 2008 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified by Gekko and Broadway contributors on 2026-12-18 for product identity and services.
 
 #include "Common/CPUDetect.h"
 
@@ -82,8 +83,8 @@ static void WarnIfRunningUnderEmulation()
 
   // The process is not native; could use IsWow64Process2 to get native machine type, but for now
   // we can assume it is arm64.
-  PanicAlertFmtT("This build of Dolphin is not natively compiled for your CPU.\n"
-                 "Please run the ARM64 build of Dolphin for a better experience.");
+  PanicAlertFmtT("This build of @APP@ is not natively compiled for your CPU.\n"
+                 "Please run the ARM64 build of @APP@ for a better experience.");
 }
 
 #endif  // ifdef _WIN32

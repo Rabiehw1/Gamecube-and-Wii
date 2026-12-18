@@ -1,5 +1,6 @@
 // Copyright 2018 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified by Gekko and Broadway contributors on 2026-12-18 for product identity and services.
 
 #include "DolphinQt/QtUtils/SignalDaemon.h"
 
@@ -11,7 +12,7 @@
 int SignalDaemon::s_sigterm_fd[2];
 
 static constexpr char message[] =
-    "\nA signal was received. A second signal will force Dolphin to stop.\n";
+    "\nA signal was received. A second signal will force the emulator to stop.\n";
 
 SignalDaemon::SignalDaemon(QObject* parent) : QObject(parent)
 {

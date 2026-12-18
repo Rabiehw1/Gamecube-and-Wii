@@ -1,5 +1,6 @@
 // Copyright 2018 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified by Gekko and Broadway contributors on 2026-12-18 for product identity and services.
 
 #pragma once
 
@@ -9,9 +10,6 @@
 
 namespace Discord
 {
-// The number is the client ID for Dolphin, it's used for images and the application name
-const std::string DEFAULT_CLIENT_ID = "455712169795780630";
-
 class Handler
 {
 public:

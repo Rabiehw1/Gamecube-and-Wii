@@ -8,7 +8,7 @@ cd "$(dirname "$0")/.."
 # Scan the source code for strings and put them in dolphin-emu.pot
 SRCDIR=Source
 find $SRCDIR -name '*.cpp' -o -name '*.h' -o -name '*.c' | sort -fd | \
-	xgettext -p ./Languages/po -o dolphin-emu.pot --package-name="Dolphin Emulator" \
+	xgettext -p ./Languages/po -o dolphin-emu.pot --package-name="Gekko and Broadway" \
 	--keyword=_ \
 	--keyword=AskYesNoFmtT \
 	--keyword=CriticalAlertFmtT \
@@ -24,9 +24,9 @@ find $SRCDIR -name '*.cpp' -o -name '*.h' -o -name '*.c' | sort -fd | \
 	--add-comments=i18n --from-code=utf-8 -f -
 
 # Copy strings from qt-strings.pot to dolphin-emu.pot
-xgettext -p ./Languages/po -o dolphin-emu.pot --package-name="Dolphin Emulator" \
+xgettext -p ./Languages/po -o dolphin-emu.pot --package-name="Gekko and Broadway" \
   -j ./Languages/po/qt-strings.pot
 
 sed -i "s/SOME DESCRIPTIVE TITLE\./Translation of dolphin-emu.pot to LANGUAGE/" Languages/po/dolphin-emu.pot
 sed -i "s/YEAR THE PACKAGE'S COPYRIGHT HOLDER/2003-2013/" Languages/po/dolphin-emu.pot
-sed -i "s/license as the PACKAGE package/license as the dolphin-emu package/" Languages/po/dolphin-emu.pot
+sed -i "s/license as the PACKAGE package/license as the Gekko and Broadway package/" Languages/po/dolphin-emu.pot

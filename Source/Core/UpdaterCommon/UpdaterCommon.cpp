@@ -1,5 +1,6 @@
 // Copyright 2019 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified by Gekko and Broadway contributors on 2026-12-18 for product identity and services.
 
 #include "UpdaterCommon/UpdaterCommon.h"
 
@@ -622,7 +623,7 @@ static std::optional<Options> ParseCommandLine(std::vector<std::string>& args)
   using optparse::OptionParser;
 
   OptionParser parser =
-      OptionParser().prog("Dolphin Updater").description("Dolphin Updater binary");
+      OptionParser().prog("Gekko Updater").description("Gekko Updater binary");
 
   parser.add_option("--this-manifest-url")
       .dest("this-manifest-url")
@@ -638,7 +639,7 @@ static std::optional<Options> ParseCommandLine(std::vector<std::string>& args)
       .metavar("URL");
   parser.add_option("--install-base-path")
       .dest("install-base-path")
-      .help("Base path of the Dolphin install to be updated.")
+      .help("Base path of the Gekko install to be updated.")
       .metavar("PATH");
   parser.add_option("--binary-to-restart")
       .dest("binary-to-restart")

@@ -1,5 +1,6 @@
 // Copyright 2008 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified by Gekko and Broadway contributors on 2026-12-18 for product identity and services.
 
 #include "DolphinNoGUI/Platform.h"
 
@@ -33,7 +34,7 @@ static std::unique_ptr<Platform> s_platform;
 
 static void signal_handler(int)
 {
-  constexpr char message[] = "A signal was received. A second signal will force Dolphin to stop.\n";
+  constexpr char message[] = "A signal was received. A second signal will force the emulator to stop.\n";
 #ifdef _WIN32
   puts(message);
 #else

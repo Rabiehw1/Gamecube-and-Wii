@@ -1,5 +1,6 @@
 // Copyright 2025 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified by Gekko and Broadway contributors on 2026-12-18 for product identity and services.
 
 #include "Core/IOS/USB/Emulated/WiiSpeak.h"
 
@@ -42,7 +43,7 @@ private:
   {
     return Config::Get(Config::MAIN_WII_SPEAK_MICROPHONE);
   }
-  std::string GetCubebStreamName() const override { return "Dolphin Emulated Wii Speak"; }
+  std::string GetCubebStreamName() const override { return "Broadway Emulated Wii Speak"; }
   s16 GetVolumeModifier() const override
   {
     return Config::Get(Config::MAIN_WII_SPEAK_VOLUME_MODIFIER);

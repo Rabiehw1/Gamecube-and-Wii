@@ -32,8 +32,9 @@ which installs and updates them, lists your games and starts them. They also run
     broadway.exe [-u USER_FOLDER] [-b] [-e game.wbfs]
 
 - `-u` is where settings, saves, memory cards, the Wii system storage and caches go. Without
-  it, each app uses a `User` folder next to its own executable. Neither app reads or writes
-  Dolphin's folders or registry keys, so they don't mix with a Dolphin install.
+  it, Windows uses a `User` folder next to the executable. Both applications read
+  `Config/Gekko.ini` and write `Logs/gekko.log` under the selected user folder.
+  Arcadia supplies a separate folder for each console.
 - `-e` starts a game; `-b` closes the app when the game stops.
 - `--version` prints the app and its version.
 
@@ -69,10 +70,35 @@ The apps land in `build/release/x64/Binaries` (`gekko.exe`, plus its copy `broad
 See `.github/workflows/release.yml`: every push to `main` publishes a release tagged
 `v0.1.N`, with a Gekko and a Broadway package and a `manifest.json` for Arcadia.
 
-Dolphin's online services are off in this build: its update server, analytics server, Discord
-presence and RetroAchievements client registration all belong to Dolphin.
+Arcadia manages production updates. Usage reporting is disabled. Discord integration
+is off by default and requires a separate registered application ID at build time.
+
+## Device and network setup
+
+- For Wii online features, use Broadway with your own console's NAND backup. Use
+  **Tools → Manage NAND** to import it into the active user folder. If SSL reports
+  a missing file, verify that you selected the correct profile and imported the
+  matching console data. Keep your credentials private.
+- For Bluetooth passthrough, choose the adapter under controller settings and
+  check that its required firmware file is readable at the path in the error.
+  For a DSU controller, enter the server address and port in the alternate input
+  sources dialog. Enable Free Look under Options → Free Look Settings and assign its controls.
+- Give each broadband adapter a unique MAC address. For XLink Kai, enter the
+  address of the computer running the client. NetPlay defaults to direct connection.
+  Players must run matching builds and use the same game revision.
+
+## Translations
+
+Run `bash Languages/update-source-strings.sh` with GNU gettext after editing
+messages. Keep each `@APP@` marker intact in translations. It expands to the
+running application's name, including when an English string is used as fallback.
 
 ## Third-party code
+
+The Dolphin project provides the optional NetPlay traversal server, public IP
+lookup, lobby and Wii system update relay. These services are external to this
+project. Configurable endpoints are under NetPlay and Wii settings.
+
 
 `Externals/` holds the third-party libraries Dolphin uses, each under its own licence
 (`LICENSES/`). The GameCube DSP ROM and fonts in `Data/Sys/GC` are free replacements written by

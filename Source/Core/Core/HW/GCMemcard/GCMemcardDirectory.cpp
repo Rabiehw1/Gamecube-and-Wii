@@ -1,5 +1,6 @@
 // Copyright 2014 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified by Gekko and Broadway contributors on 2026-12-18 for product identity and services.
 
 #include "Core/HW/GCMemcard/GCMemcardDirectory.h"
 
@@ -604,7 +605,7 @@ bool GCMemcardDirectory::SetUsedBlocks(int save_index)
     block = current_bat->GetNextBlock(block);
     if (block == 0)
     {
-      PanicAlertFmtT("BAT incorrect. Dolphin will now exit");
+      PanicAlertFmtT("BAT incorrect. @APP@ will now exit");
       exit(0);
     }
   }

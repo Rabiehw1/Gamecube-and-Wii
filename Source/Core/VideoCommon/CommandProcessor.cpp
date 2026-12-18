@@ -1,5 +1,6 @@
 // Copyright 2008 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified by Gekko and Broadway contributors on 2026-12-18 for product identity and services.
 
 #include "VideoCommon/CommandProcessor.h"
 
@@ -709,7 +710,7 @@ void CommandProcessorManager::HandleUnknownOpcode(u8 cmd_byte, const u8* buffer,
                    "{3}\n"
                    "\n"
                    "Further errors will be sent to the Video Backend log and "
-                   "Dolphin will now likely crash or hang.",
+                   "the emulator will now likely crash or hang.",
                    cmd_byte, fmt::ptr(buffer), preprocess, Common::GetStringT(advice));
   }
 }

@@ -1,5 +1,6 @@
 // Copyright 2020 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified by Gekko and Broadway contributors on 2026-12-18 for product identity and services.
 
 #include "DolphinQt/NKitWarningDialog.h"
 
@@ -41,7 +42,7 @@ NKitWarningDialog::NKitWarningDialog(QWidget* parent) : QDialog(parent)
          "• Input recordings are not compatible between NKit disc images and normal disc images\n"
          "• Savestates are not compatible between NKit disc images and normal disc images\n"
          "• Some games can crash, such as Super Paper Mario and Metal Gear Solid: The Twin Snakes\n"
-         "• Wii games don't work at all in older versions of Dolphin and in many other programs\n"
+         "• Wii games don't work at all in many other programs\n"
          "\n"
          "Are you sure you want to continue anyway?"));
   warning->setWordWrap(true);

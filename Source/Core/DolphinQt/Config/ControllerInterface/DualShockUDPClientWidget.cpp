@@ -1,5 +1,6 @@
 // Copyright 2019 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified by Gekko and Broadway contributors on 2026-12-18 for product identity and services.
 
 #include "DolphinQt/Config/ControllerInterface/DualShockUDPClientWidget.h"
 
@@ -48,7 +49,7 @@ void DualShockUDPClientWidget::CreateWidgets()
       new QLabel(tr("The DSU protocol enables the use of input and motion data from compatible "
                     "sources, like PlayStation, Nintendo Switch and Steam controllers.<br><br>"
                     "For setup instructions, "
-                    "<a href=\"https://wiki.dolphin-emu.org/index.php?title=DSU_Client\">"
+                    "<a href=\"https://github.com/Rabiehw1/Gamecube-and-Wii#device-and-network-setup\">"
                     "refer to this page</a>."));
   description->setTextFormat(Qt::RichText);
   description->setWordWrap(true);

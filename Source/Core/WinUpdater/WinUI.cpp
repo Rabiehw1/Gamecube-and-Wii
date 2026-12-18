@@ -1,5 +1,6 @@
 // Copyright 2018 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified by Gekko and Broadway contributors on 2026-12-18 for product identity and services.
 
 #include "UpdaterCommon/UI.h"
 
@@ -71,7 +72,7 @@ static bool InitWindow()
     return false;
 
   window_handle =
-      CreateWindow(L"UPDATER", L"Dolphin Updater", WINDOW_FLAGS, CW_USEDEFAULT, CW_USEDEFAULT, 500,
+      CreateWindow(L"UPDATER", L"Gekko Updater", WINDOW_FLAGS, CW_USEDEFAULT, CW_USEDEFAULT, 500,
                    100, nullptr, nullptr, GetModuleHandle(nullptr), 0);
 
   if (!window_handle)
@@ -184,8 +185,8 @@ void Error(const std::string& text)
   auto message = L"A fatal error occurred and the updater cannot continue:\n " +
                  UTF8ToWString(text) + L"\n" +
                  L"If the issue persists, please manually download the latest version from "
-                 L"dolphin-emu.org/download and extract it overtop your existing installation.\n" +
-                 L"Also consider filing a bug at bugs.dolphin-emu.org/projects/emulator";
+                 L"https://github.com/Rabiehw1/Gamecube-and-Wii/releases and extract it overtop your existing installation.\n" +
+                 L"Also consider filing a bug at https://github.com/Rabiehw1/Gamecube-and-Wii/issues";
 
   MessageBox(nullptr, message.c_str(), L"Error", MB_ICONERROR);
 
@@ -257,7 +258,7 @@ void Stop()
 
 bool IsTestMode()
 {
-  return std::getenv("DOLPHIN_UPDATE_SERVER_URL") != nullptr;
+  return std::getenv("GEKKO_UPDATE_SERVER_URL") != nullptr;
 }
 
 void LaunchApplication(std::string path)
@@ -275,7 +276,7 @@ void LaunchApplication(std::string path)
     STARTUPINFOW startup_info{.cb = sizeof(startup_info)};
     PROCESS_INFORMATION process_info;
     if (IsTestMode())
-      SetEnvironmentVariableA("DOLPHIN_UPDATE_TEST_DONE", "1");
+      SetEnvironmentVariableA("GEKKO_UPDATE_TEST_DONE", "1");
     if (CreateProcessW(wpath.c_str(), cmdline.data(), nullptr, nullptr, TRUE, 0, nullptr, nullptr,
                        &startup_info, &process_info))
     {

@@ -1,5 +1,6 @@
 // Copyright 2021 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified by Gekko and Broadway contributors on 2026-12-18 for product identity and services.
 
 #include "DolphinQt/RiivolutionBootWidget.h"
 
@@ -340,7 +341,7 @@ void RiivolutionBootWidget::SaveAsPreset()
   QDir dir = QFileInfo(QString::fromStdString(m_base_game_path)).dir();
   QString target_path = QFileDialog::getSaveFileName(this, tr("Save Preset"), dir.absolutePath(),
                                                      QStringLiteral("%1 (*.json);;%2 (*)")
-                                                         .arg(tr("Dolphin Game Mod Preset"))
+                                                         .arg(tr("@APP@ Game Mod Preset"))
                                                          .arg(tr("All Files")));
   if (target_path.isEmpty())
     return;

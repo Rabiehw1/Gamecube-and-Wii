@@ -1,5 +1,6 @@
 // Copyright 2016 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified by Gekko and Broadway contributors on 2026-12-18 for product identity and services.
 
 #include "Common/Config/Config.h"
 
@@ -155,7 +156,7 @@ void ClearCurrentRunLayer()
 }
 
 static const std::map<System, std::string> system_to_name = {
-    {System::Main, "Dolphin"},
+    {System::Main, "Gekko"},
     {System::GCPad, "GCPad"},
     {System::WiiPad, "Wiimote"},
     {System::GCKeyboard, "GCKeyboard"},

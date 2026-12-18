@@ -1,5 +1,6 @@
 // Copyright 2008 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified by Gekko and Broadway contributors on 2026-12-18 for product identity and services.
 
 #include "Core/Boot/ElfReader.h"
 
@@ -182,7 +183,7 @@ bool ElfReader::LoadIntoMemory(Core::System& system, bool only_in_mem1) const
 
   if (bRelocate)
   {
-    PanicAlertFmt("Error: Dolphin doesn't know how to load a relocatable elf.");
+    PanicAlertFmt("Error: the emulator doesn't know how to load a relocatable elf.");
     return false;
   }
 

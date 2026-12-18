@@ -1,6 +1,8 @@
 // Copyright 2017 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified by Gekko and Broadway contributors on 2026-12-18 for product identity and services.
 
+#include "Common/Product.h"
 #include "AudioCommon/CubebStream.h"
 
 #include <cubeb/cubeb.h>
@@ -111,7 +113,7 @@ bool CubebStream::Init()
       INFO_LOG_FMT(AUDIO, "Minimum latency: {} frames", minimum_latency);
 
       return_value =
-          cubeb_stream_init(m_ctx.get(), &m_stream, "Dolphin Audio Output", nullptr, nullptr,
+          cubeb_stream_init(m_ctx.get(), &m_stream, Common::Product::IsWii() ? "Broadway Audio Output" : "Gekko Audio Output", nullptr, nullptr,
                             nullptr, &params, std::max(BUFFER_SAMPLES, minimum_latency),
                             DataCallback, StateCallback, this) == CUBEB_OK;
 
@@ -120,8 +122,8 @@ bool CubebStream::Init()
           Config::Get(Config::MAIN_WIIMOTE_AUDIO_ROUTING_ENABLED))
       {
         static const char* const WIIMOTE_STREAM_NAMES[4] = {
-            "Dolphin Wiimote 1 Audio", "Dolphin Wiimote 2 Audio", "Dolphin Wiimote 3 Audio",
-            "Dolphin Wiimote 4 Audio"};
+            "Broadway Wiimote 1 Audio", "Broadway Wiimote 2 Audio", "Broadway Wiimote 3 Audio",
+            "Broadway Wiimote 4 Audio"};
 
         cubeb_stream_params wiimote_params{};
         wiimote_params.rate = m_mixer->GetSampleRate();
@@ -163,8 +165,8 @@ bool CubebStream::Init()
       if (return_value && Config::Get(Config::MAIN_GBA_AUDIO_ROUTING_ENABLED))
       {
         static const char* const GBA_STREAM_NAMES[4] = {
-            "Dolphin GBA 1 Audio", "Dolphin GBA 2 Audio", "Dolphin GBA 3 Audio",
-            "Dolphin GBA 4 Audio"};
+            "Gekko GBA 1 Audio", "Gekko GBA 2 Audio", "Gekko GBA 3 Audio",
+            "Gekko GBA 4 Audio"};
 
         cubeb_stream_params gba_params{};
         gba_params.rate = m_mixer->GetSampleRate();

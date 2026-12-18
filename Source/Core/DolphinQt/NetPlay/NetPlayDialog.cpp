@@ -1,5 +1,6 @@
 // Copyright 2017 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified by Gekko and Broadway contributors on 2026-12-18 for product identity and services.
 
 #include "DolphinQt/NetPlay/NetPlayDialog.h"
 
@@ -989,7 +990,7 @@ void NetPlayDialog::OnTraversalError(Common::TraversalClient::FailureReason erro
       break;
     case Common::TraversalClient::FailureReason::VersionTooOld:
       ModalMessageBox::critical(this, tr("Traversal Error"),
-                                tr("Dolphin is too old for traversal server"));
+                                tr("@APP@ is too old for traversal server"));
       QDialog::reject();
       break;
     case Common::TraversalClient::FailureReason::ServerForgotAboutUs:

@@ -1,12 +1,13 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<!-- Modified 2026-12-18 for Gekko application identity. -->
 <assembly xmlns="urn:schemas-microsoft-com:asm.v1" manifestVersion="1.0">
 <assemblyIdentity
     version="1.0.0.0"
     processorArchitecture="amd64"
-    name="DolphinTeam.DolphinTool"
+    name="Rabiehw1.GekkoTool"
     type="win32"
 />
-<description>Dolphin Tool</description>
+<description>Gekko Tool</description>
 <dependency>
     <dependentAssembly>
         <assemblyIdentity

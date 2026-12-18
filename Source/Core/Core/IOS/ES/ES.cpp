@@ -1,5 +1,6 @@
 // Copyright 2009 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified by Gekko and Broadway contributors on 2026-12-18 for product identity and services.
 
 #include "Core/IOS/ES/ES.h"
 
@@ -345,7 +346,7 @@ bool ESDevice::LaunchTitle(u64 title_id, HangPPC hang_ppc)
     CriticalAlertFmtT(
         "You cannot use the Wii Shop Channel without using your own device credentials."
         "\nPlease refer to the NAND usage guide for setup instructions: "
-        "https://dolphin-emu.org/docs/guides/nand-usage-guide/");
+        "https://github.com/Rabiehw1/Gamecube-and-Wii#device-and-network-setup");
 
     // Send the user back to the system menu instead of returning an error, which would
     // likely make the system menu crash. Doing this is okay as anyone who has the shop

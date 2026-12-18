@@ -1,5 +1,6 @@
 // Copyright 2018 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified by Gekko and Broadway contributors on 2026-12-18 for product identity and services.
 
 #include "DolphinQt/Settings/GameCubePane.h"
 
@@ -469,7 +470,7 @@ bool GameCubePane::SetMemcard(ExpansionInterface::Slot slot, const QString& file
     // TODO: We could try to autodetect the card region here and offer automatic renaming.
     ModalMessageBox::critical(
         this, tr("Error"),
-        tr("The filename %1 does not conform to Dolphin's region code format "
+        tr("The filename %1 does not conform to @APP@'s region code format "
            "for memory cards. Please rename this file to either %2, %3, %4, or "
            "%5, matching the region of the save files that are on it.")
             .arg(QString::fromStdString(PathToFileName(raw_path)))
@@ -596,7 +597,7 @@ bool GameCubePane::SetGCIFolder(ExpansionInterface::Slot slot, const QString& pa
       // TODO: We could try to autodetect the card region here and offer automatic renaming.
       ModalMessageBox::critical(
           this, tr("Error"),
-          tr("The folder %1 does not conform to Dolphin's region code format "
+          tr("The folder %1 does not conform to @APP@'s region code format "
              "for GCI folders. Please rename this folder to either %2, %3, %4, or "
              "%5, matching the region of the save files that are in it.")
               .arg(QString::fromStdString(PathToFileName(raw_path)))

@@ -1,5 +1,6 @@
 // Copyright 2015 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified by Gekko and Broadway contributors on 2026-12-18 for product identity and services.
 
 #include "DolphinQt/MenuBar.h"
 
@@ -76,7 +77,7 @@ QPointer<MenuBar> MenuBar::s_menu_bar;
 QString MenuBar::GetSignatureSelector() const
 {
   return QStringLiteral("%1 (*.dsy);; %2 (*.csv);; %3 (*.mega)")
-      .arg(tr("Dolphin Signature File"), tr("Dolphin Signature CSV File"),
+      .arg(tr("@APP@ Signature File"), tr("@APP@ Signature CSV File"),
            tr("WiiTools Signature MEGA File"));
 }
 
@@ -668,21 +669,21 @@ void MenuBar::AddHelpMenu()
 {
   QMenu* help_menu = addMenu(tr("&Help"));
 
-  QAction* website = help_menu->addAction(tr("&Website"));
+  QAction* website = help_menu->addAction(tr("&Releases"));
   connect(website, &QAction::triggered, this,
-          [] { QDesktopServices::openUrl(QUrl(QStringLiteral("https://dolphin-emu.org/"))); });
+          [] { QDesktopServices::openUrl(QUrl(QStringLiteral("https://github.com/Rabiehw1/Gamecube-and-Wii/releases"))); });
   QAction* documentation = help_menu->addAction(tr("Online &Documentation"));
   connect(documentation, &QAction::triggered, this, [] {
-    QDesktopServices::openUrl(QUrl(QStringLiteral("https://dolphin-emu.org/docs/guides")));
+    QDesktopServices::openUrl(QUrl(QStringLiteral("https://github.com/Rabiehw1/Gamecube-and-Wii#readme")));
   });
   QAction* github = help_menu->addAction(tr("&GitHub Repository"));
   connect(github, &QAction::triggered, this, [] {
-    QDesktopServices::openUrl(QUrl(QStringLiteral("https://github.com/dolphin-emu/dolphin")));
+    QDesktopServices::openUrl(QUrl(QStringLiteral("https://github.com/Rabiehw1/Gamecube-and-Wii")));
   });
   QAction* bugtracker = help_menu->addAction(tr("&Bug Tracker"));
   connect(bugtracker, &QAction::triggered, this, [] {
     QDesktopServices::openUrl(
-        QUrl(QStringLiteral("https://bugs.dolphin-emu.org/projects/emulator")));
+        QUrl(QStringLiteral("https://github.com/Rabiehw1/Gamecube-and-Wii/issues")));
   });
 
   if (AutoUpdateChecker::SystemSupportsAutoUpdates())
@@ -1773,7 +1774,7 @@ void MenuBar::LoadOtherSymbolMap()
 {
   const QString file = DolphinFileDialog::getOpenFileName(
       this, tr("Load Map File"), QString::fromStdString(File::GetUserPath(D_MAPS_IDX)),
-      tr("Dolphin Map File (*.map)"));
+      tr("@APP@ Map File (*.map)"));
 
   if (file.isEmpty())
     return;
@@ -1790,7 +1791,7 @@ void MenuBar::LoadBadSymbolMap()
 {
   const QString file = DolphinFileDialog::getOpenFileName(
       this, tr("Load Map File"), QString::fromStdString(File::GetUserPath(D_MAPS_IDX)),
-      tr("Dolphin Map File (*.map)"));
+      tr("@APP@ Map File (*.map)"));
 
   if (file.isEmpty())
     return;
@@ -1809,7 +1810,7 @@ void MenuBar::SaveSymbolMapAs()
   const QString file = DolphinFileDialog::getSaveFileName(
       this, tr("Save Map File"),
       QString::fromStdString(File::GetUserPath(D_MAPS_IDX) + "/" + title_id_str + ".map"),
-      tr("Dolphin Map File (*.map)"));
+      tr("@APP@ Map File (*.map)"));
 
   if (file.isEmpty())
     return;

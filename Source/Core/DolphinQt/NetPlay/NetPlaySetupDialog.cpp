@@ -1,5 +1,6 @@
 // Copyright 2017 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified by Gekko and Broadway contributors on 2026-12-18 for product identity and services.
 
 #include "DolphinQt/NetPlay/NetPlaySetupDialog.h"
 
@@ -111,7 +112,8 @@ void NetPlaySetupDialog::CreateMainLayout()
   connection_layout->addWidget(m_connect_port_box, 0, 3);
   auto* const alert_label = new QLabel(
       tr("ALERT:\n\n"
-         "All players must use the same Dolphin version.\n"
+         "Optional traversal, public IP lookup and lobby services are provided by the Dolphin project.\n"
+         "All players must use the same @APP@ version.\n"
          "If enabled, SD cards must be identical between players.\n"
          "If DSP LLE is used, DSP ROMs must be identical between players.\n"
          "If a game is hanging on boot, it may not support Dual Core Netplay."

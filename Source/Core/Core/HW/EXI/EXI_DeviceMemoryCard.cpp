@@ -1,5 +1,6 @@
 // Copyright 2008 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified by Gekko and Broadway contributors on 2026-12-18 for product identity and services.
 
 #include "Core/HW/EXI/EXI_DeviceMemoryCard.h"
 
@@ -205,7 +206,7 @@ void CEXIMemoryCard::SetupGciFolder(const Memcard::HeaderData& header_data)
     {
       // TODO more user friendly abort
       PanicAlertFmtT("{0} is not a directory, failed to move to *.original.\n Verify your "
-                     "write permissions or move the file outside of Dolphin",
+                     "write permissions or move the file outside of @APP@",
                      dir_path);
       std::exit(0);
     }

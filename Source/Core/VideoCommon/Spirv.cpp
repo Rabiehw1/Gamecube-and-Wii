@@ -1,5 +1,6 @@
 // Copyright 2022 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified by Gekko and Broadway contributors on 2026-12-18 for product identity and services.
 
 #include "VideoCommon/Spirv.h"
 
@@ -201,7 +202,7 @@ CompileShaderToSPV(EShLanguage stage, APIType api_type,
     }
 
     stream << "\n";
-    stream << "Dolphin Version: " + Common::GetScmRevStr() + "\n";
+    stream << "Emulator Version: " + Common::GetScmRevStr() + "\n";
     stream << "Video Backend: " + g_video_backend->GetDisplayName();
     stream.close();
 

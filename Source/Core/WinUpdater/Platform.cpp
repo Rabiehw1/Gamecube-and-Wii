@@ -1,3 +1,4 @@
+// Modified by Gekko and Broadway contributors on 2026-12-18 for product identity and services.
 #include <windows.h>
 
 #include <filesystem>
@@ -286,7 +287,7 @@ static bool CheckBuildInfo(const BuildInfos& build_infos)
   auto os_check = OSVersionCheck(build_infos.next);
   if (os_check.status == VersionCheckStatus::UpdateRequired)
   {
-    UI::Error("Please update Windows in order to update Dolphin.");
+    UI::Error("Please update Windows in order to update Gekko.");
     return false;
   }
 
@@ -307,7 +308,7 @@ static bool CheckBuildInfo(const BuildInfos& build_infos)
     if (vc_check.status == VersionCheckStatus::UpdateRequired)
     {
       // The update is required and the install failed for some reason.
-      UI::Error("Please update VC++ Runtime in order to update Dolphin.");
+      UI::Error("Please update VC++ Runtime in order to update Gekko.");
       return false;
     }
   }

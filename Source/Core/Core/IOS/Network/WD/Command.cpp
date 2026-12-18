@@ -1,5 +1,6 @@
 // Copyright 2008 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified by Gekko and Broadway contributors on 2026-12-18 for product identity and services.
 
 #include "Core/IOS/Network/WD/Command.h"
 
@@ -360,7 +361,7 @@ std::optional<IPCReply> NetWDCommandDevice::IOCtlV(const IOCtlVRequest& request)
     for (int i = 0; i < BSSID_SIZE; ++i)
       bss->bssid[i] = i;
 
-    const char* ssid = "dolphin-emu";
+    const char* ssid = "Broadway";
     strcpy((char*)bss->ssid, ssid);
     bss->ssid_length = Common::swap16((u16)strlen(ssid));
 

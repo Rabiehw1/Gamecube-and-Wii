@@ -1,6 +1,8 @@
 // Copyright 2009 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified by Gekko and Broadway contributors on 2026-12-18 for product identity and services.
 
+#include "Common/Product.h"
 #include "Common/Logging/LogManager.h"
 
 #include <algorithm>
@@ -95,7 +97,7 @@ LogManager::LogManager()
   m_log[LogType::BOOT] = {"BOOT", "Boot"};
   m_log[LogType::COMMANDPROCESSOR] = {"CP", "Command Processor"};
   m_log[LogType::COMMON] = {"COMMON", "Common"};
-  m_log[LogType::CONSOLE] = {"CONSOLE", "Dolphin Console"};
+  m_log[LogType::CONSOLE] = {"CONSOLE", Common::Product::IsWii() ? "Broadway Console" : "Gekko Console"};
   m_log[LogType::CONTROLLERINTERFACE] = {"CI", "Controller Interface"};
   m_log[LogType::CORE] = {"CORE", "Core"};
   m_log[LogType::DISCIO] = {"DIO", "Disc IO"};

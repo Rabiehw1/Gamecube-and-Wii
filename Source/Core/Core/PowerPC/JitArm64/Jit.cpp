@@ -1,5 +1,6 @@
 // Copyright 2014 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified by Gekko and Broadway contributors on 2026-12-18 for product identity and services.
 
 #include "Core/PowerPC/JitArm64/Jit.h"
 
@@ -1089,7 +1090,7 @@ void JitArm64::Jit(u32 em_address, bool clear_cache_and_retry_on_failure)
   }
 
   PanicAlertFmtT("JIT failed to find code space after a cache clear. This should never happen. "
-                 "Please report this incident on the bug tracker. Dolphin will now exit.");
+                 "Please report this incident on the bug tracker. @APP@ will now exit.");
   exit(-1);
 }
 

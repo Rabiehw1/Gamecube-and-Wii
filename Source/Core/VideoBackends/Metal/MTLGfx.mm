@@ -1,5 +1,6 @@
 // Copyright 2022 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified by Gekko and Broadway contributors on 2026-12-18 for product identity and services.
 
 #include "VideoBackends/Metal/MTLGfx.h"
 
@@ -198,7 +199,7 @@ std::unique_ptr<AbstractShader> Metal::Gfx::CreateShaderFromMSL(ShaderStage stag
       }
 
       stream << std::endl;
-      stream << "Dolphin Version: " << Common::GetScmRevStr() << std::endl;
+      stream << "Emulator Version: " << Common::GetScmRevStr() << std::endl;
       stream << "Video Backend: " << g_video_backend->GetDisplayName() << std::endl;
       stream << "*/" << std::endl;
       stream.close();

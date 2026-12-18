@@ -1,5 +1,6 @@
 // Copyright 2011 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified by Gekko and Broadway contributors on 2026-12-18 for product identity and services.
 
 #include "Core/IOS/Network/SSL.h"
 
@@ -163,7 +164,7 @@ static std::vector<u8> ReadCertFile(const std::string& path, const std::array<u8
     if (!silent)
     {
       PanicAlertFmtT("IOS: Could not read a file required for SSL services ({0}). Please refer to "
-                     "https://dolphin-emu.org/docs/guides/wii-network-guide/ for "
+                     "https://github.com/Rabiehw1/Gamecube-and-Wii#device-and-network-setup for "
                      "instructions on setting up Wii networking.",
                      path);
     }
@@ -178,7 +179,7 @@ static std::vector<u8> ReadCertFile(const std::string& path, const std::array<u8
     if (!silent)
     {
       PanicAlertFmtT("IOS: A file required for SSL services ({0}) is invalid. Please refer to "
-                     "https://dolphin-emu.org/docs/guides/wii-network-guide/ for "
+                     "https://github.com/Rabiehw1/Gamecube-and-Wii#device-and-network-setup for "
                      "instructions on setting up Wii networking.",
                      path);
     }

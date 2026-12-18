@@ -1,5 +1,6 @@
 // Copyright 2008 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified by Gekko and Broadway contributors on 2026-12-18 for product identity and services.
 
 // NOTE:
 // These functions are primarily used by the interpreter versions of the LoadStore instructions.
@@ -144,7 +145,7 @@ void MemoryManager::Init()
     region.active = true;
     mem_size += region.size;
   }
-  m_arena.GrabSHMSegment(mem_size, "dolphin-emu");
+  m_arena.GrabSHMSegment(mem_size, "gekko");
 
   m_physical_page_mappings.fill(nullptr);
 

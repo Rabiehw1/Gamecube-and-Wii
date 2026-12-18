@@ -1,5 +1,6 @@
 // Copyright 2025 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified by Gekko and Broadway contributors on 2026-12-18 for product identity and services.
 
 #include "DolphinQt/Settings/OnScreenDisplayPane.h"
 
@@ -145,7 +146,7 @@ void OnScreenDisplayPane::AddDescriptions()
   static const char TR_OSD_FONT_SIZE_DESCRIPTION[] = QT_TR_NOOP(
       "Changes the font size of the On-Screen Display. Affects features such as performance "
       "statistics, frame counter, and netplay chat."
-      "<br><br>The font can be changed by placing a TTF font file into Dolphin's User/Load "
+      "<br><br>The font can be changed by placing a TTF font file into @APP@'s User/Load "
       "folder, and renaming it OSD_Font.ttf."
       "<br><br><dolphin_emphasis>If unsure, leave this at 13.</dolphin_emphasis>");
 

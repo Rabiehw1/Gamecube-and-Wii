@@ -1,5 +1,6 @@
 // Copyright 2024 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified by Gekko and Broadway contributors on 2026-12-18 for product identity and services.
 
 #include "DolphinQt/Debugger/BranchWatchDialog.h"
 
@@ -734,7 +735,7 @@ void BranchWatchDialog::OnHelp()
          "\n\n"
          "Press the \"Start Branch Watch\" button to activate Branch Watch. Branch Watch persists "
          "across emulation sessions, and a snapshot of your progress can be saved to and loaded "
-         "from the User Directory to persist after Dolphin Emulator is closed. \"Save As...\" and "
+         "from the User Directory to persist after @APP@ is closed. \"Save As...\" and "
          "\"Load From...\" actions are also available, and auto-saving can be enabled to save a "
          "snapshot at every step of a search. The \"Pause Branch Watch\" button will halt Branch "
          "Watch from tracking further branch hits until it is told to resume. Press the \"Clear "

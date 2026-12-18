@@ -1,5 +1,6 @@
 // Copyright 2008 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified by Gekko and Broadway contributors on 2026-12-18 for product identity and services.
 
 #include "Core/HW/EXI/EXI_DeviceMic.h"
 
@@ -78,7 +79,7 @@ private:
 
   std::string GetCubebStreamName() const override
   {
-    return fmt::format("Dolphin Emulated GameCube Microphone {}", m_index);
+    return fmt::format("Gekko Emulated GameCube Microphone {}", m_index);
   }
 
   s16 GetVolumeModifier() const override

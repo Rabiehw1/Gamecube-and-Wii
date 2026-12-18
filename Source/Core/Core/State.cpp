@@ -1,6 +1,8 @@
 // Copyright 2008 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified by Gekko and Broadway contributors on 2026-12-18 for product identity and services.
 
+#include "Common/Product.h"
 #include "Core/State.h"
 
 #include <algorithm>
@@ -724,7 +726,7 @@ static bool ValidateHeaders(const StateHeader& header)
     std::string oldest_version = version_range.first;
     std::string newest_version = version_range.second;
 
-    loaded_str = "Dolphin " + oldest_version + " - " + newest_version;
+    loaded_str = Common::Product::Name() + " " + oldest_version + " - " + newest_version;
   }
   else if (loaded_version != STATE_VERSION)
   {
@@ -735,7 +737,7 @@ static bool ValidateHeaders(const StateHeader& header)
   {
     const std::string message =
         loaded_str.empty() ?
-            "This savestate was created using an incompatible version of Dolphin" :
+            "This savestate was created using an incompatible version of " + Common::Product::Name() :
             "This savestate was created using the incompatible version " + loaded_str;
     Core::DisplayMessage(message, OSD::Duration::NORMAL);
   }

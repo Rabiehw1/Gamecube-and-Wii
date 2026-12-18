@@ -1,5 +1,6 @@
 // Copyright 2025 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified by Gekko and Broadway contributors on 2026-12-18 for product identity and services.
 
 #include "Core/IOS/USB/Emulated/LogitechMic.h"
 
@@ -83,7 +84,7 @@ private:
   }
   std::string GetCubebStreamName() const override
   {
-    return fmt::format("Dolphin Emulated Logitech USB Microphone {}", m_index);
+    return fmt::format("Broadway Emulated Logitech USB Microphone {}", m_index);
   }
   s16 GetVolumeModifier() const override
   {

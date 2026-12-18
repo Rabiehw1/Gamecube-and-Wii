@@ -1,5 +1,6 @@
 // Copyright 2019 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified by Gekko and Broadway contributors on 2026-12-18 for product identity and services.
 
 #include "MacUpdater/ViewController.h"
 
@@ -148,7 +149,7 @@ bool UI::IsTestMode()
 bool Platform::VersionCheck(const std::vector<TodoList::UpdateOp>& to_update,
                             const std::string& install_base_path, const std::string& temp_dir)
 {
-  const auto op_it = std::ranges::find(to_update, "Dolphin.app/Contents/Info.plist",
+  const auto op_it = std::ranges::find(to_update, "Gekko.app/Contents/Info.plist",
                                        &TodoList::UpdateOp::filename);
   if (op_it == to_update.cend())
     return true;
@@ -190,7 +191,7 @@ bool Platform::VersionCheck(const std::vector<TodoList::UpdateOp>& to_update,
 
   if (![[NSProcessInfo processInfo] isOperatingSystemAtLeastVersion:next_version])
   {
-    UI::Error("Please update macOS in order to update Dolphin.");
+    UI::Error("Please update macOS in order to update Gekko.");
     return false;
   }
   return true;

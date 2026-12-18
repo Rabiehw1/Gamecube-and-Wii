@@ -1,5 +1,6 @@
 // Copyright 2009 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified by Gekko and Broadway contributors on 2026-12-18 for product identity and services.
 
 #include "Core/SysConf.h"
 
@@ -257,11 +258,11 @@ void SysConf::InsertDefaultEntries()
   AddEntry({Entry::Type::Byte, "BT.SPKV", {0x58}});
   AddEntry({Entry::Type::Byte, "BT.MOT", {1}});
 
-  std::vector<u8> console_nick = {0, 'd', 0, 'o', 0, 'l', 0, 'p', 0, 'h', 0, 'i', 0, 'n'};
+  std::vector<u8> console_nick = {0, 'B', 0, 'r', 0, 'o', 0, 'a', 0, 'd', 0, 'w', 0, 'a', 0, 'y'};
   // 22 bytes: 2 bytes per character (10 characters maximum),
   // 1 for a null terminating character, 1 for the string length
   console_nick.resize(22);
-  console_nick[21] = static_cast<u8>(strlen("dolphin"));
+  console_nick[21] = static_cast<u8>(strlen("Broadway"));
   AddEntry({Entry::Type::SmallArray, "IPL.NIK", std::move(console_nick)});
 
   AddEntry({Entry::Type::Byte, "IPL.LNG", {1}});

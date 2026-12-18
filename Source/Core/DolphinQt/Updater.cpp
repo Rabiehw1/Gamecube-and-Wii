@@ -1,5 +1,6 @@
 // Copyright 2018 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified by Gekko and Broadway contributors on 2026-12-18 for product identity and services.
 
 #include "DolphinQt/Updater.h"
 
@@ -42,7 +43,7 @@ void Updater::CheckForUpdate()
 
 void Updater::OnUpdateAvailable(const NewVersionInformation& info)
 {
-  if (std::getenv("DOLPHIN_UPDATE_SERVER_URL"))
+  if (std::getenv("GEKKO_UPDATE_SERVER_URL"))
   {
     TriggerUpdate(info, AutoUpdateChecker::RestartMode::RESTART_AFTER_UPDATE);
     RunOnObject(m_parent, [this] {
@@ -60,7 +61,7 @@ void Updater::OnUpdateAvailable(const NewVersionInformation& info)
     dialog->setWindowTitle(tr("Update available"));
 
     auto* label = new QLabel(
-        tr("<h2>A new version of Dolphin is available!</h2>Dolphin %1 is available for "
+        tr("<h2>A new version of @APP@ is available!</h2>@APP@ %1 is available for "
            "download. "
            "You are running %2.<br> Would you like to update?<br><h4>Release Notes:</h4>")
             .arg(QString::fromStdString(info.new_shortrev))
@@ -73,7 +74,7 @@ void Updater::OnUpdateAvailable(const NewVersionInformation& info)
     changelog->setOpenExternalLinks(true);
     changelog->setMinimumWidth(400);
 
-    auto* update_later_check = new QCheckBox(tr("Update after closing Dolphin"));
+    auto* update_later_check = new QCheckBox(tr("Update after closing @APP@"));
 
     connect(update_later_check, &QCheckBox::toggled, [&](bool checked) { later = checked; });
 

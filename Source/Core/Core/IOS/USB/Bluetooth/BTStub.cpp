@@ -1,5 +1,6 @@
 // Copyright 2016 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified by Gekko and Broadway contributors on 2026-12-18 for product identity and services.
 
 #include "Core/IOS/USB/Bluetooth/BTStub.h"
 
@@ -11,7 +12,7 @@ namespace IOS::HLE
 {
 std::optional<IPCReply> BluetoothStubDevice::Open(const OpenRequest& request)
 {
-  PanicAlertFmtT("Bluetooth passthrough mode is enabled, but Dolphin was built without libusb."
+  PanicAlertFmtT("Bluetooth passthrough mode is enabled, but @APP@ was built without libusb."
                  " Passthrough mode cannot be used.");
   return IPCReply(IPC_ENOENT);
 }

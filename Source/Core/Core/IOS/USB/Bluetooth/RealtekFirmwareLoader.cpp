@@ -1,5 +1,6 @@
 // Copyright 2025 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified by Gekko and Broadway contributors on 2026-12-18 for product identity and services.
 
 // Logic and structures are largely taken from Linux source:
 // drivers/bluetooth/btusb.c
@@ -512,7 +513,7 @@ static void ShowFirmwareReadError(std::string_view fw_path)
 {
   PanicAlertFmtT("Bluetooth passthrough failed to read firmware file from:\n"
                  "{0}\n\n"
-                 "Refer to https://wiki.dolphin-emu.org/index.php?title=Bluetooth_Passthrough "
+                 "Refer to https://github.com/Rabiehw1/Gamecube-and-Wii#device-and-network-setup "
                  "for instructions.",
                  fw_path);
 }

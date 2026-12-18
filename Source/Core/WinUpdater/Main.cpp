@@ -1,5 +1,6 @@
 // Copyright 2018 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified by Gekko and Broadway contributors on 2026-12-18 for product identity and services.
 
 #include <windows.h>
 #include <ShlObj.h>
@@ -23,7 +24,7 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PWSTR pCmdLine
   {
     MessageBoxW(nullptr,
                 L"This updater is not meant to be launched directly. Configure Auto-Update in "
-                "Dolphin's settings instead.",
+                "Gekko's settings instead.",
                 L"Error", MB_ICONERROR);
     return 1;
   }

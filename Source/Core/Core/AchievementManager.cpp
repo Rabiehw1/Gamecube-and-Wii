@@ -1,8 +1,10 @@
 // Copyright 2023 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified by Gekko and Broadway contributors on 2026-12-18 for product identity and services.
 
 #ifdef USE_RETRO_ACHIEVEMENTS
 
+#include "Common/Product.h"
 #include "Core/AchievementManager.h"
 
 #include <algorithm>
@@ -97,7 +99,7 @@ void AchievementManager::Init(void* hwnd)
     // In non-x64 build, will only look for RA_Integration.dll.
     rc_client_begin_load_raintegration(
         m_client, UTF8ToWString(File::GetExeDirectory()).c_str(), reinterpret_cast<HWND>(hwnd),
-        "Dolphin", Common::GetScmDescStr().c_str(), LoadIntegrationCallback, NULL);
+        Common::Product::Name().c_str(), Common::GetScmDescStr().c_str(), LoadIntegrationCallback, NULL);
 #else   // RC_CLIENT_SUPPORTS_RAINTEGRATION
     if (HasAPIToken())
       Login("");
@@ -1164,10 +1166,10 @@ void AchievementManager::LoadGameCallback(int result, const char* error_message,
   instance.m_loading_volume.reset(nullptr);
   if (result == RC_API_FAILURE)
   {
-    WARN_LOG_FMT(ACHIEVEMENTS, "Load data request rejected for old Dolphin version.");
-    OSD::AddMessage("RetroAchievements no longer supports this version of Dolphin.",
+    WARN_LOG_FMT(ACHIEVEMENTS, "Load data request rejected for an outdated client.");
+    OSD::AddMessage("RetroAchievements no longer supports this emulator version.",
                     OSD::Duration::VERY_LONG, OSD::Color::RED);
-    OSD::AddMessage("Please update Dolphin to a newer version.", OSD::Duration::VERY_LONG,
+    OSD::AddMessage("Please install the latest version via Arcadia.", OSD::Duration::VERY_LONG,
                     OSD::Color::RED);
     return;
   }

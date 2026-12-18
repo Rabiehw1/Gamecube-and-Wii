@@ -1,5 +1,6 @@
 // Copyright 2021 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified by Gekko and Broadway contributors on 2026-12-18 for product identity and services.
 
 #include <cstdlib>
 #include <iostream>
@@ -20,7 +21,7 @@
 
 static void PrintUsage()
 {
-  fmt::print(std::cerr, "usage: dolphin-tool COMMAND -h\n"
+  fmt::print(std::cerr, "usage: gekko-tool COMMAND -h\n"
                         "\n"
                         "commands supported: [convert, verify, header, extract]\n");
 }
