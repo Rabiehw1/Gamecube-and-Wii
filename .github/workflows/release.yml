@@ -105,7 +105,7 @@ jobs:
           # qt.conf), except the other app, debug files and the data folders,
           # which are copied from the source below (the build links them).
           Get-ChildItem $bin | Where-Object {
-            $_.Name -ne "$other.exe" -and $_.Extension -notin ".pdb", ".lib", ".exp", ".ilk" -and
+            $_.Name -notin "$other.exe", "DolphinTool.exe" -and $_.Extension -notin ".pdb", ".lib", ".exp", ".ilk" -and
             $_.Name -notin "Sys", "Licenses", "COPYING", "build_info.txt", "qt.conf"
           } | Copy-Item -Destination $pkg -Recurse
           Copy-Item Data\Sys -Destination "$pkg\Sys" -Recurse
@@ -122,8 +122,9 @@ jobs:
         }
 
         # Debug symbols (both apps are the same program), for reading crash dumps.
-        $pdbs = Get-ChildItem $bin -Filter *.pdb
-        if (-not ($pdbs | Where-Object Name -eq "gekko.pdb")) { throw "gekko.pdb was not produced" }
+        # The build keeps them in pdb\ beside Binaries\.
+        $pdbs = Get-ChildItem "build\release\x64\pdb" -Recurse -Filter gekko.pdb
+        if (-not $pdbs) { throw "gekko.pdb was not produced" }
         7z a "gekko-broadway-$env:VERSION-windows-x86_64-symbols.zip" $pdbs.FullName | Out-Null
         Get-ChildItem *.zip | ForEach-Object { "{0}  {1:N1} MB" -f $_.Name, ($_.Length / 1MB) }
 
