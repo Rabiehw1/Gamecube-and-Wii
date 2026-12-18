@@ -5,12 +5,11 @@
 
 #include <string>
 
+#include "Common/Product.h"
 #include "Common/scmrev.h"
 
 namespace Common
 {
-#define EMULATOR_NAME "Dolphin"
-
 #ifdef _DEBUG
 #define BUILD_TYPE_STR "Debug "
 #elif defined DEBUGFAST
@@ -19,25 +18,15 @@ namespace Common
 #define BUILD_TYPE_STR ""
 #endif
 
+// The emulator's name is the app's: Gekko (GameCube) or Broadway (Wii).
 const std::string& GetEmulatorName()
 {
-  static const std::string emulator_name = EMULATOR_NAME;
-  return emulator_name;
+  return Product::Name();
 }
 
 const std::string& GetScmRevStr()
 {
-  static const std::string scm_rev_str = EMULATOR_NAME " "
-  // Note this macro can be empty if the master branch does not exist.
-#if 1 - SCM_COMMITS_AHEAD_MASTER - 1 != 0
-                                                       "[" SCM_BRANCH_STR "] "
-#endif
-
-#ifdef __INTEL_COMPILER
-      BUILD_TYPE_STR SCM_DESC_STR "-ICC";
-#else
-      BUILD_TYPE_STR SCM_DESC_STR;
-#endif
+  static const std::string scm_rev_str = Product::Name() + " " BUILD_TYPE_STR SCM_DESC_STR;
   return scm_rev_str;
 }
 
@@ -61,7 +50,7 @@ const std::string& GetScmBranchStr()
 
 const std::string& GetUserAgentStr()
 {
-  static const std::string user_agent_str = EMULATOR_NAME "/" SCM_DESC_STR;
+  static const std::string user_agent_str = Product::Name() + "/" SCM_DESC_STR;
   return user_agent_str;
 }
 

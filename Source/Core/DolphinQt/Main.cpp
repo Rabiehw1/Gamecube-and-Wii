@@ -21,7 +21,9 @@
 #include <QWidget>
 
 #include "Common/Config/Config.h"
+#include "Common/FileUtil.h"
 #include "Common/MsgHandler.h"
+#include "Common/Product.h"
 #include "Common/ScopeGuard.h"
 #include "Common/StringUtil.h"
 
@@ -174,9 +176,12 @@ int main(int argc, char* argv[])
   setenv("QT_QPA_PLATFORM", "xcb", replace_qt_platform);
 #endif
 
-  QCoreApplication::setOrganizationName(QStringLiteral("Dolphin Emulator"));
-  QCoreApplication::setOrganizationDomain(QStringLiteral("dolphin-emu.org"));
-  QCoreApplication::setApplicationName(QStringLiteral("dolphin-emu"));
+  // Gekko (GameCube) or Broadway (Wii), by the name of this executable.
+  Common::Product::Init(File::GetExePath());
+  QCoreApplication::setOrganizationName(QStringLiteral("Arcadia"));
+  QCoreApplication::setOrganizationDomain(QStringLiteral("github.com/Rabiehw1/Gamecube-and-Wii"));
+  QCoreApplication::setApplicationName(
+      QString::fromStdString(Common::Product::Name()).toLower());
 
   // QApplication will parse arguments and remove any it recognizes as targeting Qt
   QApplication app(argc, argv);

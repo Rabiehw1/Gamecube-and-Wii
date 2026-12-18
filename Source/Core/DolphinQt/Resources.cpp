@@ -10,6 +10,7 @@
 
 #include "Common/FileUtil.h"
 #include "Common/Logging/Log.h"
+#include "Common/Product.h"
 
 #include "Core/Config/MainSettings.h"
 
@@ -95,7 +96,8 @@ void Resources::Init()
   }
 
   m_misc.append(GetResourceIcon("nobanner"));
-  m_misc.append(GetResourceIcon("dolphin_logo"));
+  // The app icon: Gekko (GameCube) or Broadway (Wii).
+  m_misc.append(GetResourceIcon(Common::Product::IsWii() ? "broadway_logo" : "gekko_logo"));
 }
 
 QIcon Resources::GetPlatform(DiscIO::Platform platform)

@@ -312,92 +312,12 @@ void SetUserDirectory(std::string custom_path)
 
   std::string user_path;
 #ifdef _WIN32
-  // Detect where the User directory is. There are five different cases
-  // (on top of the command line flag, which overrides all this):
-  // 1. GetExeDirectory()\portable.txt exists
-  //    -> Use GetExeDirectory()\User
-  // 2. HKCU\Software\Dolphin Emulator\LocalUserConfig exists and is true
-  //    -> Use GetExeDirectory()\User
-  // 3. HKCU\Software\Dolphin Emulator\UserConfigPath exists
-  //    -> Use this as the user directory path
-  // 4. My Documents\Dolphin Emulator exists (default user folder before PR 10708)
-  //    -> Use this as the user directory path
-  // 5. AppData\Roaming exists
-  //    -> Use AppData\Roaming\Dolphin Emulator as the User directory path
-  // 6. Default
-  //    -> Use GetExeDirectory()\User
-
-  // Get AppData path in case we need it.
-  wil::unique_cotaskmem_string appdata;
-  bool appdata_found = SUCCEEDED(
-      SHGetKnownFolderPath(FOLDERID_RoamingAppData, KF_FLAG_DEFAULT, nullptr, appdata.put()));
-
-  // Check our registry keys
-  wil::unique_hkey hkey;
-  DWORD local = 0;
-  std::unique_ptr<TCHAR[]> configPath;
-  if (RegOpenKeyEx(HKEY_CURRENT_USER, TEXT("Software\\Dolphin Emulator"), 0, KEY_QUERY_VALUE,
-                   hkey.put()) == ERROR_SUCCESS)
-  {
-    DWORD size = sizeof(local);
-    if (RegQueryValueEx(hkey.get(), TEXT("LocalUserConfig"), nullptr, nullptr,
-                        reinterpret_cast<LPBYTE>(&local), &size) != ERROR_SUCCESS)
-    {
-      local = 0;
-    }
-
-    size = 0;
-    RegQueryValueEx(hkey.get(), TEXT("UserConfigPath"), nullptr, nullptr, nullptr, &size);
-    configPath = std::make_unique<TCHAR[]>(size / sizeof(TCHAR));
-    if (RegQueryValueEx(hkey.get(), TEXT("UserConfigPath"), nullptr, nullptr,
-                        reinterpret_cast<LPBYTE>(configPath.get()), &size) != ERROR_SUCCESS)
-    {
-      configPath.reset();
-    }
-  }
-
-  local = local != 0 || File::Exists(File::GetExeDirectory() + DIR_SEP "portable.txt");
-
-  // Attempt to check if the old User directory exists in Documents.
-  wil::unique_cotaskmem_string documents;
-  bool documents_found = SUCCEEDED(
-      SHGetKnownFolderPath(FOLDERID_Documents, KF_FLAG_DEFAULT, nullptr, documents.put()));
-
-  std::optional<std::string> old_user_folder;
-  if (documents_found)
-  {
-    old_user_folder = TStrToUTF8(documents.get()) + DIR_SEP NORMAL_USER_DIR DIR_SEP;
-  }
-
-  if (local)  // Case 1-2
-  {
-    user_path = File::GetExeDirectory() + DIR_SEP PORTABLE_USER_DIR DIR_SEP;
-  }
-  else if (configPath)  // Case 3
-  {
-    user_path = TStrToUTF8(configPath.get());
-  }
-  else if (old_user_folder && File::Exists(old_user_folder.value()))  // Case 4
-  {
-    user_path = old_user_folder.value();
-  }
-  else if (appdata_found)  // Case 5
-  {
-    user_path = TStrToUTF8(appdata.get()) + DIR_SEP NORMAL_USER_DIR DIR_SEP;
-
-    // Set the UserConfigPath value in the registry for backwards compatibility with older Dolphin
-    // builds, which will look for the default User directory in Documents. If we set this key,
-    // they will use this as the User directory instead.
-    // (If we're in this case, then this key doesn't exist, so it's OK to set it.)
-    std::wstring wstr_path = UTF8ToWString(user_path);
-    RegSetKeyValueW(HKEY_CURRENT_USER, TEXT("Software\\Dolphin Emulator"), TEXT("UserConfigPath"),
-                    REG_SZ, wstr_path.c_str(),
-                    static_cast<DWORD>((wstr_path.size() + 1) * sizeof(wchar_t)));
-  }
-  else  // Case 6
-  {
-    user_path = File::GetExeDirectory() + DIR_SEP PORTABLE_USER_DIR DIR_SEP;
-  }
+  // Gekko and Broadway keep their settings, saves and caches in a User folder
+  // next to the executable (Arcadia installs each app in its own folder and
+  // normally passes the folder with -u). They never read or write Dolphin's
+  // registry keys or its folders in Documents or AppData, so they cannot mix
+  // with a Dolphin install.
+  user_path = File::GetExeDirectory() + DIR_SEP PORTABLE_USER_DIR DIR_SEP;
 #else
   if (File::IsDirectory(ROOT_DIR DIR_SEP EMBEDDED_USER_DIR))
   {

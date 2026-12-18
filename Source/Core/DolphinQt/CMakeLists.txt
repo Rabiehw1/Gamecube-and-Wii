@@ -566,8 +566,16 @@ if (WIN32)
 
   set_target_properties(dolphin-emu PROPERTIES
     DEBUG_POSTFIX    D
-    OUTPUT_NAME      Dolphin
+    OUTPUT_NAME      gekko
     WIN32_EXECUTABLE TRUE
+  )
+  # One build gives both apps: the same executable named gekko.exe runs as
+  # Gekko (GameCube) and named broadway.exe runs as Broadway (Wii); see
+  # Common/Product.h.
+  add_custom_command(TARGET dolphin-emu POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different
+      "$<TARGET_FILE:dolphin-emu>"
+      "$<TARGET_FILE_DIR:dolphin-emu>/broadway$<$<CONFIG:Debug>:D>.exe"
   )
   # Delegate to Qt's official deployment binary on Windows to copy over the necessary Qt-specific libraries, etc.
   get_target_property(MOC_EXECUTABLE_LOCATION Qt6::moc IMPORTED_LOCATION)

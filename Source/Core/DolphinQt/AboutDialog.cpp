@@ -11,13 +11,15 @@
 #include <SDL3/SDL_version.h>
 #endif
 
+#include "Common/Product.h"
 #include "Common/Version.h"
 
 #include "DolphinQt/Resources.h"
 
 AboutDialog::AboutDialog(QWidget* parent) : QDialog(parent)
 {
-  setWindowTitle(tr("About Dolphin"));
+  const QString name = QString::fromStdString(Common::Product::Name());
+  setWindowTitle(tr("About %1").arg(name));
 
   QString branch_str = QString::fromStdString(Common::GetScmBranchStr());
   const int commits_ahead = Common::GetScmCommitsAheadMaster();
@@ -39,7 +41,7 @@ AboutDialog::AboutDialog(QWidget* parent) : QDialog(parent)
 
   const QString text =
       QStringLiteral(R"(
-<p style='font-size:38pt; font-weight:400;'>Dolphin</p>
+<p style='font-size:38pt; font-weight:400;'>%NAME%</p>
 
 <p style='font-size:18pt;'>%VERSION_STRING%</p>
 
@@ -51,7 +53,7 @@ AboutDialog::AboutDialog(QWidget* parent) : QDialog(parent)
 </p>
 
 <p>
-%CHECK_FOR_UPDATES%: <a href='https://dolphin-emu.org/download'>dolphin-emu.org/download</a>
+%UPDATES%
 </p>
 
 <p>
@@ -63,10 +65,11 @@ AboutDialog::AboutDialog(QWidget* parent) : QDialog(parent)
 </p>
 
 <p>
-<a href='https://github.com/dolphin-emu/dolphin/blob/master/COPYING'>%LICENSE%</a> |
-<a href='https://github.com/dolphin-emu/dolphin/graphs/contributors'>%AUTHORS%</a> |
-<a href='https://forums.dolphin-emu.org/'>%SUPPORT%</a>
+<a href='https://github.com/Rabiehw1/Gamecube-and-Wii/blob/main/COPYING'>%LICENSE%</a> |
+<a href='https://github.com/Rabiehw1/Gamecube-and-Wii'>%SOURCE%</a> |
+<a href='https://github.com/dolphin-emu/dolphin/graphs/contributors'>%AUTHORS%</a>
 )")
+          .replace(QStringLiteral("%NAME%"), name)
           .replace(QStringLiteral("%VERSION_STRING%"),
                    QString::fromUtf8(Common::GetScmDescStr().c_str()))
           .replace(QStringLiteral("%BRANCH%"),
@@ -81,18 +84,20 @@ AboutDialog::AboutDialog(QWidget* parent) : QDialog(parent)
 #else
           .replace(QStringLiteral("%SDL_VERSION%"), tr("SDL disabled"))
 #endif
-          .replace(QStringLiteral("%CHECK_FOR_UPDATES%"), tr("Check for updates"))
+          .replace(QStringLiteral("%UPDATES%"), tr("Updates are installed through Arcadia."))
           .replace(QStringLiteral("%ABOUT_DOLPHIN%"),
                    // i18n: The word "free" in the standard phrase "free and open source"
                    // is "free" as in "freedom" - it refers to certain properties of the
                    // software's license, not the software's price. (It is true that Dolphin
                    // can be downloaded at no cost, but that's not what this message says.)
-                   tr("Dolphin is a free and open-source GameCube and Wii emulator."))
+                   tr("%1 is a free and open-source %2 emulator, part of the Arcadia family. It is built on "
+                      "Dolphin, the GameCube and Wii emulator by the Dolphin Team.")
+                       .arg(name, QString::fromStdString(Common::Product::ConsoleName())))
           .replace(QStringLiteral("%GAMES_YOU_OWN%"),
                    tr("This software should not be used to play games you do not legally own."))
           .replace(QStringLiteral("%LICENSE%"), tr("License"))
-          .replace(QStringLiteral("%AUTHORS%"), tr("Authors"))
-          .replace(QStringLiteral("%SUPPORT%"), tr("Support"));
+          .replace(QStringLiteral("%SOURCE%"), tr("Source code"))
+          .replace(QStringLiteral("%AUTHORS%"), tr("Dolphin authors"));
 
   QLabel* text_label = new QLabel(text);
   text_label->setTextInteractionFlags(Qt::TextBrowserInteraction);
@@ -105,8 +110,10 @@ AboutDialog::AboutDialog(QWidget* parent) : QDialog(parent)
               // in your translation, please use the type of curly quotes that's appropriate for
               // your language. If you aren't sure which type is appropriate, see
               // https://en.wikipedia.org/wiki/Quotation_mark#Specific_language_features
-              tr("\u00A9 2003-2024+ Dolphin Team. \u201cGameCube\u201d and \u201cWii\u201d are "
-                 "trademarks of Nintendo. Dolphin is not affiliated with Nintendo in any way.")));
+              tr("Dolphin \u00A9 2003-2024+ Dolphin Team. \u201cGameCube\u201d and \u201cWii\u201d are "
+                 "trademarks of Nintendo. %1 is not affiliated with Nintendo or with the Dolphin "
+                 "Team in any way.")
+                  .arg(name)));
 
   QLabel* logo = new QLabel();
   logo->setPixmap(Resources::GetAppIcon().pixmap(200, 200));

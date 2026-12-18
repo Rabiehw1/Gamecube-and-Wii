@@ -7,6 +7,8 @@
 
 #include <array>
 #include <cstddef>
+#include <string_view>
+#include <optional>
 #include <utility>
 #include <vector>
 
@@ -185,6 +187,9 @@ public:
     Version = 6
   };
 
+  // A key from keys.txt in the Wii folder ("name = hex"), if the player has supplied it.
+  static std::optional<std::vector<u8>> ReadUserKey(std::string_view name, size_t size);
+
   IOSC(ConsoleType console_type = ConsoleType::Retail);
   ~IOSC();
 
@@ -254,6 +259,7 @@ private:
 
   void LoadDefaultEntries();
   void LoadEntries();
+  void LoadKeysText();
 
   KeyEntries::iterator FindFreeEntry();
   KeyEntry* FindEntry(Handle handle);

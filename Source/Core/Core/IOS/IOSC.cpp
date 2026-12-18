@@ -5,9 +5,14 @@
 
 #include <algorithm>
 #include <array>
+#include <cctype>
 #include <cstddef>
 #include <cstring>
 #include <map>
+#include <optional>
+#include <sstream>
+#include <string>
+#include <string_view>
 #include <utility>
 #include <vector>
 
@@ -22,7 +27,9 @@
 #include "Common/Crypto/ec.h"
 #include "Common/FileUtil.h"
 #include "Common/IOFile.h"
+#include "Common/Logging/Log.h"
 #include "Common/ScopeGuard.h"
+#include "Common/StringUtil.h"
 #include "Common/Swap.h"
 #include "Core/IOS/Device.h"
 #include "Core/IOS/ES/Formats.h"
@@ -169,24 +176,19 @@ constexpr std::array<u8, 512> ROOT_PUBLIC_KEY_DEV = {
      0xF8, 0x79, 0x8A, 0x42, 0xB1, 0xAA, 0xA0, 0x83, 0x20, 0x65, 0x9A, 0xC7, 0x39, 0x5A, 0xB4,
      0xF3, 0x29}};
 
-constexpr u32 DEFAULT_DEVICE_ID = 0x0403AC68;
-constexpr u32 DEFAULT_KEY_ID = 0x6AAB8C59;
+// Gekko and Broadway: the default console identity is our own. The private key
+// below was generated for this project (it is not from any console), and the
+// device certificate carries no Nintendo signature. Players who want their own
+// Wii's identity put its BootMii keys.bin in the Wii folder (see LoadEntries).
+constexpr u32 DEFAULT_DEVICE_ID = 0x0ab0b0ad;
+constexpr u32 DEFAULT_KEY_ID = 0;
 
 constexpr std::array<u8, 30> DEFAULT_PRIVATE_KEY = {{
-    0x00, 0xAB, 0xEE, 0xC1, 0xDD, 0xB4, 0xA6, 0x16, 0x6B, 0x70, 0xFD, 0x7E, 0x56, 0x67, 0x70,
-    0x57, 0x55, 0x27, 0x38, 0xA3, 0x26, 0xC5, 0x46, 0x16, 0xF7, 0x62, 0xC9, 0xED, 0x73, 0xF2,
+    0x00, 0xc1, 0x05, 0x52, 0xa5, 0xf3, 0xf2, 0x33, 0x83, 0xea, 0x24, 0x15, 0x0a, 0xd1, 0xb2,
+    0xd9, 0x16, 0x04, 0xbf, 0x16, 0x53, 0x94, 0xf9, 0xc0, 0x6d, 0xe2, 0x31, 0x22, 0x90, 0x26,
 }};
 
-// clang-format off
-constexpr Common::ec::Signature DEFAULT_SIGNATURE = {{
-    // R
-    0x00, 0xD8, 0x81, 0x63, 0xB2, 0x00, 0x6B, 0x0B, 0x54, 0x82, 0x88, 0x63, 0x81, 0x1C, 0x00, 0x71,
-    0x12, 0xED, 0xB7, 0xFD, 0x21, 0xAB, 0x0E, 0x50, 0x0E, 0x1F, 0xBF, 0x78, 0xAD, 0x37,
-    // S
-    0x00, 0x71, 0x8D, 0x82, 0x41, 0xEE, 0x45, 0x11, 0xC7, 0x3B, 0xAC, 0x08, 0xB6, 0x83, 0xDC, 0x05,
-    0xB8, 0xA8, 0x90, 0x1F, 0xA8, 0x2A, 0x0E, 0x4E, 0x76, 0xEF, 0x44, 0x72, 0x99, 0xF8,
-}};
-// clang-format on
+constexpr Common::ec::Signature DEFAULT_SIGNATURE{};
 
 const std::map<std::pair<IOSC::ObjectType, IOSC::ObjectSubType>, size_t> s_type_to_size_map = {{
     {{IOSC::TYPE_SECRET_KEY, IOSC::ObjectSubType::AES128}, 16},
@@ -209,6 +211,7 @@ IOSC::IOSC(ConsoleType console_type) : m_console_type(console_type)
 {
   LoadDefaultEntries();
   LoadEntries();
+  LoadKeysText();
 }
 
 IOSC::~IOSC() = default;
@@ -556,6 +559,11 @@ void IOSC::Sign(u8* sig_out, u8* ap_cert_out, u64 title_id, const u8* data, u32 
 
 void IOSC::LoadDefaultEntries()
 {
+  // Gekko and Broadway: Nintendo's secret keys (the common keys, the Korean
+  // common key and the SD key) are not part of this code. They are zero here and
+  // are filled from files the player supplies from their own Wii: keys.bin
+  // (BootMii) and keys.txt, both in the Wii folder. See LoadEntries and
+  // LoadKeysText.
   // NOTE: IOS on real hardware supplies defaulted values if common key is not blown in OTP.
   // In some cases, the default values used differ between retail and dev builds of IOS.
   // Dolphin does not use the same "default" values as IOS does, as we do not emulate unblown
@@ -578,8 +586,7 @@ void IOSC::LoadDefaultEntries()
   case ConsoleType::Retail:
     m_key_entries[HANDLE_COMMON_KEY] = {TYPE_SECRET_KEY,
                                         ObjectSubType::AES128,
-                                        {{0xeb, 0xe4, 0x2a, 0x22, 0x5e, 0x85, 0x93, 0xe4, 0x48,
-                                          0xd9, 0xc5, 0x45, 0x73, 0x81, 0xaa, 0xf7}},
+                                        std::vector<u8>(AES128_KEY_SIZE),
                                         3};
     m_root_key_entry = {TYPE_PUBLIC_KEY, ObjectSubType::RSA4096,
                         std::vector<u8>(ROOT_PUBLIC_KEY.begin(), ROOT_PUBLIC_KEY.end()),
@@ -592,8 +599,7 @@ void IOSC::LoadDefaultEntries()
   case ConsoleType::RVT:
     m_key_entries[HANDLE_COMMON_KEY] = {TYPE_SECRET_KEY,
                                         ObjectSubType::AES128,
-                                        {{0xa1, 0x60, 0x4a, 0x6a, 0x71, 0x23, 0xb5, 0x29, 0xae,
-                                          0x8b, 0xec, 0x32, 0xc8, 0x16, 0xfc, 0xaa}},
+                                        std::vector<u8>(AES128_KEY_SIZE),
                                         3};
     m_root_key_entry = {TYPE_PUBLIC_KEY, ObjectSubType::RSA4096,
                         std::vector<u8>(ROOT_PUBLIC_KEY_DEV.begin(), ROOT_PUBLIC_KEY_DEV.end()),
@@ -608,8 +614,7 @@ void IOSC::LoadDefaultEntries()
 
   m_key_entries[HANDLE_SD_KEY] = {TYPE_SECRET_KEY,
                                   ObjectSubType::AES128,
-                                  {{0xab, 0x01, 0xb9, 0xd8, 0xe1, 0x62, 0x2b, 0x08, 0xaf, 0xba,
-                                    0xd8, 0x4d, 0xbf, 0xc2, 0xa5, 0x5d}},
+                                  std::vector<u8>(AES128_KEY_SIZE),
                                   3};
 
   m_key_entries[HANDLE_BOOT2_VERSION] = {TYPE_DATA, ObjectSubType::Version, {}, 3};
@@ -619,8 +624,7 @@ void IOSC::LoadDefaultEntries()
 
   m_key_entries[HANDLE_NEW_COMMON_KEY] = {TYPE_SECRET_KEY,
                                           ObjectSubType::AES128,
-                                          {{0x63, 0xb8, 0x2b, 0xb4, 0xf4, 0x61, 0x4e, 0x2e, 0x13,
-                                            0xf2, 0xfe, 0xfb, 0xba, 0x4c, 0x9b, 0x7e}},
+                                          std::vector<u8>(AES128_KEY_SIZE),
                                           3};
 }
 
@@ -650,6 +654,77 @@ void IOSC::LoadEntries()
   m_key_entries[HANDLE_FS_MAC].data = {dump.nand_hmac.begin(), dump.nand_hmac.end()};
   m_key_entries[HANDLE_PRNG_KEY].data = {dump.backup_key.begin(), dump.backup_key.end()};
   m_key_entries[HANDLE_BOOT2_VERSION].misc_data = dump.counters[0].boot2version;
+  if (m_console_type == ConsoleType::Retail &&
+      std::ranges::any_of(dump.common_key, [](u8 b) { return b != 0; }))
+  {
+    m_key_entries[HANDLE_COMMON_KEY].data = {dump.common_key.begin(), dump.common_key.end()};
+  }
+}
+
+std::optional<std::vector<u8>> IOSC::ReadUserKey(std::string_view name, size_t size)
+{
+  // keys.txt in the Wii folder: one "name = hex" per line; "#" starts a comment.
+  std::string text;
+  if (!File::ReadFileToString(File::GetUserPath(D_WIIROOT_IDX) + "keys.txt", text))
+    return std::nullopt;
+  std::istringstream lines(text);
+  std::string line;
+  while (std::getline(lines, line))
+  {
+    line = line.substr(0, line.find('#'));
+    const size_t eq = line.find('=');
+    if (eq == std::string::npos)
+      continue;
+    if (StripWhitespace(line.substr(0, eq)) != name)
+      continue;
+    std::string hex;
+    for (const char c : line.substr(eq + 1))
+    {
+      if (std::isxdigit(static_cast<unsigned char>(c)))
+        hex += c;
+    }
+    if (hex.size() != size * 2)
+    {
+      ERROR_LOG_FMT(IOS, "keys.txt: {} should be {} hex digits, found {}", name, size * 2,
+                    hex.size());
+      return std::nullopt;
+    }
+    std::vector<u8> key(size);
+    for (size_t i = 0; i < size; ++i)
+      key[i] = static_cast<u8>(std::stoul(hex.substr(i * 2, 2), nullptr, 16));
+    return key;
+  }
+  return std::nullopt;
+}
+
+void IOSC::LoadKeysText()
+{
+  struct Named
+  {
+    std::string_view name;
+    Handle handle;
+    bool retail_only;
+  };
+  static constexpr std::array<Named, 3> named{{
+      {"common_key", HANDLE_COMMON_KEY, true},
+      {"korean_common_key", HANDLE_NEW_COMMON_KEY, false},
+      {"sd_key", HANDLE_SD_KEY, false},
+  }};
+  for (const Named& n : named)
+  {
+    if (n.retail_only && m_console_type != ConsoleType::Retail)
+      continue;
+    if (auto key = ReadUserKey(n.name, AES128_KEY_SIZE))
+    {
+      m_key_entries[n.handle].data = std::move(*key);
+      INFO_LOG_FMT(IOS, "keys.txt: loaded {}", n.name);
+    }
+  }
+  if (std::ranges::all_of(m_key_entries[HANDLE_COMMON_KEY].data, [](u8 b) { return b == 0; }))
+  {
+    WARN_LOG_FMT(IOS, "No Wii common key: put your Wii's keys.bin (BootMii) or a keys.txt with "
+                      "common_key in the Wii folder. Encrypted Wii discs and WADs need it.");
+  }
 }
 
 IOSC::KeyEntry::KeyEntry() = default;

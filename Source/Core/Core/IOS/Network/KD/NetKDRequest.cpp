@@ -24,6 +24,7 @@
 #include "Core/CommonTitles.h"
 #include "Core/HW/Memmap.h"
 #include "Core/IOS/FS/FileSystem.h"
+#include "Core/IOS/IOSC.h"
 #include "Core/IOS/Network/KD/NetKDTime.h"
 #include "Core/IOS/Network/KD/VFF/VFFUtil.h"
 #include "Core/IOS/Network/Socket.h"
@@ -392,8 +393,14 @@ NWC24::ErrorCode NetKDRequestDevice::KDCheckMail(u32* mail_flag, u32* interval)
   const std::string hmac_message =
       fmt::format("{}\nw{:016}\n{}\n{}", random_number, m_config.Id(), str_mail_flag, str_interval);
   std::array<u8, 20> hashed{};
+  // Gekko and Broadway: the WiiConnect24 mail-check key is Nintendo's and is not
+  // part of this code. It is read from keys.txt (wc24_mail_check_key); without
+  // it the check below fails and the mail check reports an error.
+  std::array<u8, 20> mail_check_key{};
+  if (const auto key = IOSC::ReadUserKey("wc24_mail_check_key", mail_check_key.size()))
+    std::ranges::copy(*key, mail_check_key.begin());
   Common::HMAC::HMACWithSHA1(
-      MAIL_CHECK_KEY,
+      mail_check_key,
       std::span<const u8>(reinterpret_cast<const u8*>(hmac_message.data()), hmac_message.size()),
       hashed.data());
 

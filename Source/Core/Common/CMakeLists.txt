@@ -163,6 +163,8 @@ add_library(common
   UPnP.cpp
   UPnP.h
   VariantUtil.h
+  Product.cpp
+  Product.h
   Version.cpp
   Version.h
   WaitableFlag.h

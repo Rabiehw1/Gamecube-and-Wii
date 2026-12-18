@@ -8,6 +8,8 @@
 #include <QPixmap>
 #include <QRegularExpression>
 
+#include "Common/Product.h"
+
 #include "Core/Config/MainSettings.h"
 #include "Core/Core.h"
 #include "Core/TimePlayed.h"
@@ -318,6 +320,23 @@ bool GameListModel::ShouldDisplayGameListItem(int index) const
 
   if (!show_platform)
     return false;
+
+  // Gekko lists GameCube software, Broadway lists Wii software.
+  switch (game.GetPlatform())
+  {
+  case DiscIO::Platform::GameCubeDisc:
+  case DiscIO::Platform::Triforce:
+    if (Common::Product::IsWii())
+      return false;
+    break;
+  case DiscIO::Platform::WiiDisc:
+  case DiscIO::Platform::WiiWAD:
+    if (Common::Product::IsGameCube())
+      return false;
+    break;
+  default:
+    break;
+  }
 
   switch (game.GetCountry())
   {

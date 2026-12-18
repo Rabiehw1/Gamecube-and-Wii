@@ -46,6 +46,15 @@ if(NOT DOLPHIN_WC_REVISION)
   set(DOLPHIN_WC_COMMITS_AHEAD_MASTER 0)
 endif()
 
+# Gekko and Broadway releases pass their own version (the release workflow's
+# v<series>.<run> number), which replaces the git description.
+if(GEKKO_BROADWAY_VERSION)
+  set(DOLPHIN_WC_DESCRIBE "${GEKKO_BROADWAY_VERSION}")
+  set(DOLPHIN_WC_BRANCH "main")
+  set(DOLPHIN_WC_COMMITS_AHEAD_MASTER 0)
+  set(DOLPHIN_WC_TAG "v${GEKKO_BROADWAY_VERSION}")
+endif()
+
 # If this is a tag (i.e. a release), then set the current patch version and
 # the number of commits ahead to zero.
 if(DOLPHIN_WC_TAG)

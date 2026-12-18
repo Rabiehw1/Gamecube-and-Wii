@@ -22,6 +22,8 @@
 #include "Common/CommonTypes.h"
 #include "Common/Config/Config.h"
 #include "Common/FileUtil.h"
+#include "Common/MsgHandler.h"
+#include "Common/Product.h"
 
 #include "Core/AchievementManager.h"
 #include "Core/Boot/Boot.h"
@@ -55,6 +57,16 @@ bool BootCore(Core::System& system, std::unique_ptr<BootParameters> boot,
 
   if (!StartUp.SetPathsAndGameMetadata(system, *boot))
     return false;
+
+  // Gekko plays GameCube software and Broadway plays Wii software. Anything
+  // for the other console is refused with a pointer to the right app.
+  if (system.IsWii() != Common::Product::IsWii())
+  {
+    PanicAlertFmtT("This is {0} software. Open it with {1}, the {2} emulator.",
+                   Common::Product::OtherConsoleName(), Common::Product::OtherName(),
+                   Common::Product::OtherConsoleName());
+    return false;
+  }
 
   // Movie settings
   auto& movie = system.GetMovie();
