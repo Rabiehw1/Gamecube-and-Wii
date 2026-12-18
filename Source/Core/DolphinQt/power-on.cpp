@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 to accept Start or A during opening playback.
 // Power On v1. The host retains its own window, event queue and renderer.
 #ifndef NOMINMAX
 #define NOMINMAX
@@ -277,7 +278,7 @@ bool tick(Stream &m, int volume) {
     for (DWORD i = 0; i < XUSER_MAX_COUNT; ++i) {
         XINPUT_STATE input{};
         if (XInputGetState(i, &input) != ERROR_SUCCESS) continue;
-        skip |= (input.Gamepad.wButtons & XINPUT_GAMEPAD_START) != 0;
+        skip |= (input.Gamepad.wButtons & (XINPUT_GAMEPAD_START | XINPUT_GAMEPAD_A)) != 0;
         held |= input.Gamepad.wButtons != 0;
     }
     if (held) m.neutral = 0;
