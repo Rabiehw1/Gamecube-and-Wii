@@ -1,3 +1,4 @@
+# Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 add_library(audiocommon
   AudioCommon.cpp
   AudioCommon.h
@@ -25,29 +26,14 @@ if(ENABLE_CUBEB)
   target_link_libraries(audiocommon PRIVATE cubeb)
 endif()
 
-if(ANDROID)
-  find_package(OpenSLES)
-  if(OPENSLES_FOUND)
-    message(STATUS "OpenSLES found, enabling OpenSLES sound backend")
-    target_sources(audiocommon PRIVATE
-      OpenSLESStream.cpp
-      OpenSLESStream.h
-    )
-    target_link_libraries(audiocommon PRIVATE OpenSLES::OpenSLES)
-    target_compile_definitions(audiocommon PRIVATE HAVE_OPENSL_ES=1)
-  endif()
-endif()
+target_sources(audiocommon PRIVATE
+  # Dolphin loads openal32.dll at runtime
+  OpenALStream.cpp
+  OpenALStream.h
 
-if(WIN32)
-  target_sources(audiocommon PRIVATE
-    # Dolphin loads openal32.dll at runtime
-    OpenALStream.cpp
-    OpenALStream.h
-
-    WASAPIStream.cpp
-    WASAPIStream.h
+  WASAPIStream.cpp
+  WASAPIStream.h
   )
-endif()
 
 target_link_libraries(audiocommon
 PUBLIC

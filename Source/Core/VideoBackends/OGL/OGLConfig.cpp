@@ -1,5 +1,6 @@
 // Copyright 2023 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 // Modified by Gekko and Broadway contributors on 2026-12-18 for product identity and services.
 
 #include "VideoBackends/OGL/OGLConfig.h"
@@ -153,7 +154,6 @@ void InitDriverInfo()
       family = DriverDetails::Family::UNKNOWN;
       break;
     };
-#ifdef _WIN32
     int glmajor = 0;
     int glminor = 0;
     int major = 0;
@@ -165,7 +165,6 @@ void InitDriverInfo()
            &minor, &release, &revision);
     version = 100000000 * major + 1000000 * minor + 10000 * release + revision;
     version /= 10000;
-#endif
   }
   break;
   case DriverDetails::VENDOR_NVIDIA:

@@ -1,4 +1,4 @@
-# Modified 2026-12-18 for Gekko and Broadway.
+# Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 add_library(uicommon
   AutoUpdate.cpp
   AutoUpdate.h
@@ -32,24 +32,10 @@ PUBLIC
 
 PRIVATE
   fmt::fmt
-  $<$<BOOL:APPLE>:${IOK_LIBRARY}>
 )
 
-if ((DEFINED CMAKE_ANDROID_ARCH_ABI AND CMAKE_ANDROID_ARCH_ABI MATCHES "x86|x86_64") OR
-    (NOT DEFINED CMAKE_ANDROID_ARCH_ABI AND _M_X86_64))
+if(_M_X86_64)
   target_link_libraries(uicommon PRIVATE bdisasm)
-endif()
-
-if(UNIX AND NOT APPLE AND NOT ANDROID AND ENABLE_QT)
-  find_package(Qt6 REQUIRED COMPONENTS DBus)
-  target_sources(uicommon PRIVATE DBusUtils.cpp)
-  target_compile_definitions(uicommon PRIVATE -DHAVE_QTDBUS=1)
-  target_link_libraries(uicommon PUBLIC Qt6::DBus)
-endif()
-
-if(X11_FOUND)
-  target_sources(uicommon PRIVATE X11Utils.cpp)
-  target_link_libraries(uicommon PUBLIC PkgConfig::XRANDR PkgConfig::X11)
 endif()
 
 if(TARGET LibUSB::LibUSB)

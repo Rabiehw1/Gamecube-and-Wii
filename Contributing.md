@@ -4,7 +4,6 @@
 - [Coding style introduction](#introduction)
 - [C++ coding style and formatting](#cpp-coding-style-and-formatting)
 - [C++ code-specific guidelines](#cpp-code-specific-guidelines)
-- [Android](#android)
 - [Help](#help)
 
 # <a name="legal"></a>Legal and policies
@@ -143,7 +142,6 @@ Summary:
       // code line
     ```
 
-
 ## <a name="cpp-style-classes-and-structs"></a>Classes and structs
 - If making a [POD](https://en.wikipedia.org/wiki/Passive_data_structure) type, use a `struct` for this. Use a `class` otherwise.
 - Class layout should be in the order, `public`, `protected`, and then `private`.
@@ -281,17 +279,7 @@ Summary:
   };
   ```
 
-# <a name="android"></a>Android
-
-If you are using Kotlin, just use the built-in official Kotlin code style.
-
-To install the Java code style in Android Studio, select the gear icon in the Code Style settings as shown, select `Import Scheme...` and select `Source/Android/code-style-java.xml`. The Code Style menu should look like this when complete. ![Code Style Window][code-style]
-
-You can now select any section of code and press `Ctrl + Alt + L` to automatically format it.
-
 # <a name="help"></a>Help
 For development questions, use the [project issue tracker](https://github.com/Rabiehw1/Gamecube-and-Wii/issues).
-
-[code-style]: https://i.imgur.com/3b3UBhb.png
 
 <!-- Modified 2026-12-18 for Gekko and Broadway. -->

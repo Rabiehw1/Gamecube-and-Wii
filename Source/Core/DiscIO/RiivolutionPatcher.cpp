@@ -1,5 +1,6 @@
 // Copyright 2021 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 
 #include "DiscIO/RiivolutionPatcher.h"
 
@@ -57,12 +58,10 @@ FileDataLoaderHostFS::FileDataLoaderHostFS(std::string sd_root, const std::strin
 std::optional<std::string>
 FileDataLoaderHostFS::MakeAbsoluteFromRelative(std::string_view external_relative_path) const
 {
-#ifdef _WIN32
   // Riivolution treats a backslash as just a standard filename character, but we can't replicate
   // this properly on Windows. So if a file contains a backslash, immediately error out.
   if (external_relative_path.contains("\\"))
     return std::nullopt;
-#endif
 
   const std::string& root = external_relative_path.starts_with('/') ? m_sd_root : m_patch_root;
   std::string result = root;

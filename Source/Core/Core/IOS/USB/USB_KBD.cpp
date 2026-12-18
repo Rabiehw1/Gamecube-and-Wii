@@ -1,5 +1,6 @@
 // Copyright 2009 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 
 #include "Core/IOS/USB/USB_KBD.h"
 
@@ -16,16 +17,13 @@
 #include "Core/System.h"
 #include "InputCommon/ControlReference/ControlReference.h"  // For background input check
 
-#ifdef _WIN32
 #include <windows.h>
-#endif
 
 namespace IOS::HLE
 {
 namespace
 {
 // Crazy ugly
-#ifdef _WIN32
 constexpr std::array<u8, 256> s_key_codes_qwerty{
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
     0x2A,  // Backspace
@@ -169,11 +167,6 @@ constexpr std::array<u8, 256> s_key_codes_azerty{
     0x38,  // '!'
     0x00,  // Nothing interesting past this point.
 };
-#else
-constexpr std::array<u8, 256> s_key_codes_qwerty{};
-
-constexpr std::array<u8, 256> s_key_codes_azerty{};
-#endif
 }  // Anonymous namespace
 
 USB_KBD::MessageData::MessageData(MessageType type, u8 modifiers_, PressedKeyData pressed_keys_)
@@ -225,12 +218,7 @@ std::optional<IPCReply> USB_KBD::IOCtl(const IOCtlRequest& request)
 
 bool USB_KBD::IsKeyPressed(int key) const
 {
-#ifdef _WIN32
   return (GetAsyncKeyState(key) & 0x8000) != 0;
-#else
-  // TODO: do it for non-Windows platforms
-  return false;
-#endif
 }
 
 void USB_KBD::Update()
@@ -279,7 +267,6 @@ void USB_KBD::Update()
     m_old_key_buffer[i] = key_pressed_now;
   }
 
-#ifdef _WIN32
   if (GetAsyncKeyState(VK_LCONTROL) & 0x8000)
     modifiers |= 0x01;
   if (GetAsyncKeyState(VK_LSHIFT) & 0x8000)
@@ -297,9 +284,6 @@ void USB_KBD::Update()
     modifiers |= 0x40;
   if (GetAsyncKeyState(VK_RWIN) & 0x8000)
     modifiers |= 0x80;
-#else
-// TODO: modifiers for non-Windows platforms
-#endif
 
   if (modifiers ^ m_old_modifiers)
   {

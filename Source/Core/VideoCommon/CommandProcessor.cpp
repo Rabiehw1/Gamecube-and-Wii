@@ -1,5 +1,6 @@
 // Copyright 2008 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 // Modified by Gekko and Broadway contributors on 2026-12-18 for product identity and services.
 
 #include "VideoCommon/CommandProcessor.h"
@@ -675,20 +676,10 @@ void CommandProcessorManager::HandleUnknownOpcode(u8 cmd_byte, const u8* buffer,
     {
       if (!m_system.GetCoreTiming().UseSyncOnSkipIdle() && !m_system.GetFifo().UseSyncGPU())
       {
-// The SyncOnSkipIdle setting is only in the Android GUI, so we use the INI name on other platforms.
-//
-// TODO: Mark the Android string as translatable once we have translations on Android. It's
-// currently untranslatable so translators won't try to look up how they translated "Synchronize
-// GPU Thread" and "On Idle Skipping" and then not find those strings and become confused.
-#ifdef ANDROID
-        advice = "Please change the \"Synchronize GPU Thread\" setting to \"On Idle Skipping\"! "
-                 "It's currently set to \"Never\", which makes this problem very likely to happen.";
-#else
         // i18n: Please leave SyncOnSkipIdle and True untranslated.
         // The user needs to enter these terms as-is in an INI file.
         advice = _trans("Please change the \"SyncOnSkipIdle\" setting to \"True\"! "
                         "It's currently disabled, which makes this problem very likely to happen.");
-#endif
       }
       else
       {

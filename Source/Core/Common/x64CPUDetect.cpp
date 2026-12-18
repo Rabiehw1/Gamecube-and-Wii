@@ -1,13 +1,12 @@
 // Copyright 2008 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 // Modified by Gekko and Broadway contributors on 2026-12-18 for product identity and services.
 
 #include "Common/CPUDetect.h"
 
-#ifdef _WIN32
 #include <windows.h>
 #include <processthreadsapi.h>
-#endif
 
 #include <algorithm>
 #include <cstring>
@@ -19,43 +18,7 @@
 
 #include "Common/CommonTypes.h"
 #include "Common/StringUtil.h"
-#ifdef _WIN32
 #include "Common/MsgHandler.h"
-#endif
-
-#ifndef _WIN32
-
-#ifdef __FreeBSD__
-#include <unistd.h>
-
-#include <machine/cpufunc.h>
-#include <sys/types.h>
-#endif
-
-static inline void __cpuidex(int info[4], int function_id, int subfunction_id)
-{
-#ifdef __FreeBSD__
-  // Despite the name, this is just do_cpuid() with ECX as second input.
-  cpuid_count((u_int)function_id, (u_int)subfunction_id, (u_int*)info);
-#else
-  info[0] = function_id;     // eax
-  info[2] = subfunction_id;  // ecx
-  __asm__("cpuid"
-          : "=a"(info[0]), "=b"(info[1]), "=c"(info[2]), "=d"(info[3])
-          : "a"(function_id), "c"(subfunction_id));
-#endif
-}
-
-constexpr u32 XCR_XFEATURE_ENABLED_MASK = 0;
-
-static u64 xgetbv(u32 index)
-{
-  u32 eax, edx;
-  __asm__ __volatile__("xgetbv" : "=a"(eax), "=d"(edx) : "c"(index));
-  return ((u64)edx << 32) | eax;
-}
-
-#else
 
 constexpr u32 XCR_XFEATURE_ENABLED_MASK = _XCR_XFEATURE_ENABLED_MASK;
 
@@ -87,8 +50,6 @@ static void WarnIfRunningUnderEmulation()
                  "Please run the ARM64 build of @APP@ for a better experience.");
 }
 
-#endif  // ifdef _WIN32
-
 struct CPUIDResult
 {
   u32 eax{}, ebx{}, ecx{}, edx{};
@@ -111,9 +72,7 @@ CPUInfo::CPUInfo()
 
 void CPUInfo::Detect()
 {
-#ifdef _WIN32
   WarnIfRunningUnderEmulation();
-#endif
 
   // This should be much more reliable and easier than trying to get the number of cores out of the
   // CPUID data ourselves.

@@ -1,5 +1,6 @@
 // Copyright 2015 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 // Modified by Gekko and Broadway contributors on 2026-12-18 for the Arcadia game menu.
 
 #pragma once
@@ -206,10 +207,6 @@ private:
   void OnImportNANDBackup();
   void OnConnectWiiRemote(int id);
 
-#if defined(__unix__) || defined(__unix) || defined(__APPLE__)
-  void OnSignal();
-#endif
-
   void OnPlayRecording();
   void OnStartRecording();
   void OnStopRecording();
@@ -236,10 +233,6 @@ private:
   QSize sizeHint() const override;
 
   Core::System& m_system;
-
-#ifdef HAVE_XRANDR
-  std::unique_ptr<X11Utils::XRRConfiguration> m_xrr_config;
-#endif
 
   QStackedWidget* m_stack;
   ToolBar* m_tool_bar;

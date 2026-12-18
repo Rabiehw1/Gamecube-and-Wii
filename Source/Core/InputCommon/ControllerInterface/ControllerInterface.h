@@ -1,5 +1,6 @@
 // Copyright 2010 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 
 #pragma once
 
@@ -16,21 +17,7 @@
 #include "InputCommon/ControllerInterface/InputBackend.h"
 
 // enable disable sources
-#ifdef _WIN32
 #define CIFACE_USE_WIN32
-#endif
-#ifdef HAVE_X11
-#define CIFACE_USE_XLIB
-#endif
-#if defined(__APPLE__)
-#define CIFACE_USE_OSX
-#endif
-#if defined(HAVE_LIBEVDEV) && defined(HAVE_LIBUDEV)
-#define CIFACE_USE_EVDEV
-#endif
-#if defined(USE_PIPES)
-#define CIFACE_USE_PIPES
-#endif
 #define CIFACE_USE_DUALSHOCKUDPCLIENT
 #if defined(HAVE_SDL3)
 #define CIFACE_USE_SDL

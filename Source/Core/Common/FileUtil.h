@@ -1,5 +1,6 @@
 // Copyright 2008 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 
 #pragma once
 
@@ -12,14 +13,7 @@
 
 #include "Common/CommonTypes.h"
 
-#ifdef _WIN32
 #include "Common/StringUtil.h"
-#endif
-
-#ifdef ANDROID
-#include "Common/StringUtil.h"
-#include "jni/AndroidCommon/AndroidCommon.h"
-#endif
 
 // User directory indices for GetUserPath
 enum
@@ -59,8 +53,6 @@ enum
   D_LOGS_IDX,
   D_THEMES_IDX,
   D_STYLES_IDX,
-  D_PIPES_IDX,
-  D_MEMORYWATCHER_IDX,
   D_WFSROOT_IDX,
   D_BACKUP_IDX,
   D_RESOURCEPACK_IDX,
@@ -91,8 +83,6 @@ enum
   F_ARAMDUMP_IDX,
   F_FAKEVMEMDUMP_IDX,
   F_GCSRAM_IDX,
-  F_MEMORYWATCHERLOCATIONS_IDX,
-  F_MEMORYWATCHERSOCKET_IDX,
   F_WIISDCARDIMAGE_IDX,
   F_WIISYSCONF_IDX,
   F_DUALSHOCKUDPCLIENTCONFIG_IDX,
@@ -237,37 +227,17 @@ std::string GetThemeDir(const std::string& theme_name);
 // Returns the path to where the sys file are
 const std::string& GetSysDirectory();
 
-#ifdef ANDROID
-void SetSysDirectory(const std::string& path);
-void SetGpuDriverDirectories(const std::string& path, const std::string& lib_path);
-const std::string GetGpuDriverDirectory(unsigned int dir_index);
-#endif
-
-#ifdef __APPLE__
-std::string GetBundleDirectory();
-#endif
-
 std::string GetExePath();
 std::string GetExeDirectory();
 
 bool WriteStringToFile(const std::string& filename, std::string_view str);
 bool ReadFileToString(const std::string& filename, std::string& str);
 
-// To deal with Windows not fully supporting UTF-8 and Android not fully supporting paths.
+// To deal with Windows not fully supporting UTF-8.
 template <typename T>
 void OpenFStream(T& fstream, const std::string& filename, std::ios_base::openmode openmode)
 {
-#ifdef _WIN32
   fstream.open(UTF8ToTStr(filename).c_str(), openmode);
-#else
-#ifdef ANDROID
-  // Unfortunately it seems like the non-standard __open is the only way to use a file descriptor
-  if (IsPathAndroidContent(filename))
-    fstream.__open(OpenAndroidContent(filename, OpenModeToAndroid(openmode)), openmode);
-  else
-#endif
-    fstream.open(filename.c_str(), openmode);
-#endif
 }
 
 }  // namespace File

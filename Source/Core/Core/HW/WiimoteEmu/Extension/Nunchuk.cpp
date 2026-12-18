@@ -1,5 +1,6 @@
 // Copyright 2010 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 
 #include "Core/HW/WiimoteEmu/Extension/Nunchuk.h"
 
@@ -176,7 +177,6 @@ void Nunchuk::DoState(PointerWrap& p)
 
 void Nunchuk::LoadDefaults()
 {
-#ifndef ANDROID
   // Stick
   m_stick->SetControlExpression(0, "W");  // up
   m_stick->SetControlExpression(1, "S");  // down
@@ -187,26 +187,13 @@ void Nunchuk::LoadDefaults()
   m_stick->SetCalibrationFromGate(ControllerEmu::SquareStickGate(1.0));
 
 // Buttons
-#ifdef _WIN32
   m_buttons->SetControlExpression(0, "LCONTROL");  // C
   m_buttons->SetControlExpression(1, "LSHIFT");    // Z
-#elif __APPLE__
-  m_buttons->SetControlExpression(0, "`Left Control`");  // C
-  m_buttons->SetControlExpression(1, "`Left Shift`");    // Z
-#else
-  m_buttons->SetControlExpression(0, "Control_L");  // C
-  m_buttons->SetControlExpression(1, "Shift_L");    // Z
-#endif
 
   // Shake
   for (int i = 0; i < 3; ++i)
   {
-#ifdef __APPLE__
-    m_shake->SetControlExpression(i, "`Middle Click`");
-#else
     m_shake->SetControlExpression(i, "`Click 2`");
-#endif
   }
-#endif
 }
 }  // namespace WiimoteEmu

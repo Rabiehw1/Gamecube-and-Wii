@@ -1,18 +1,13 @@
 // Copyright 2015 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 // Modified by Gekko and Broadway contributors on 2026-12-18 to print the settings catalogue.
 
-#ifdef _WIN32
 #include <cstdio>
 #include <string>
 #include <vector>
 
 #include <windows.h>
-#endif
-
-#ifdef __linux__
-#include <cstdlib>
-#endif
 
 #include <OptionParser.h>
 #include <QAbstractEventDispatcher>
@@ -43,9 +38,7 @@
 #include "DolphinQt/QtUtils/AnalyticsPrompt.h"
 #include "DolphinQt/QtUtils/ModalMessageBox.h"
 #include "DolphinQt/QtUtils/RunOnObject.h"
-#ifdef _WIN32
 #include "DolphinQt/QtUtils/SetWindowDecorations.h"
-#endif
 #include "DolphinQt/Resources.h"
 #include "DolphinQt/Settings.h"
 #include "DolphinQt/Translation.h"
@@ -120,13 +113,10 @@ static bool QtMsgAlertHandler(const char* caption, const char* text, bool yes_no
   return false;
 }
 
-#ifdef _WIN32
 #define main app_main
-#endif
 
 int main(int argc, char* argv[])
 {
-#ifdef _WIN32
   const HANDLE stdout_handle = ::GetStdHandle(STD_OUTPUT_HANDLE);
   const HANDLE stderr_handle = ::GetStdHandle(STD_ERROR_HANDLE);
 
@@ -149,37 +139,6 @@ int main(int argc, char* argv[])
       static_cast<void>(freopen("CONOUT$", "w", stderr));
     }
   }
-#endif
-
-#ifdef __APPLE__
-  // On macOS, a command line option matching the format "-psn_X_XXXXXX" is passed when
-  // the application is launched for the first time. This is to set the "ProcessSerialNumber",
-  // something used by the legacy Process Manager from Carbon. optparse will fail if it finds
-  // this as it isn't a valid Dolphin command line option, so pretend like it doesn't exist
-  // if found.
-  if (strncmp(argv[argc - 1], "-psn", 4) == 0)
-  {
-    argc--;
-  }
-#endif
-
-#ifdef __linux__
-  // Qt 6.3+ has a bug which causes mouse inputs to not be registered in our XInput2 code.
-  // If we define QT_XCB_NO_XI2, Qt's xcb platform plugin no longer initializes its XInput
-  // code, which makes mouse inputs work again.
-  // For more information: https://bugs.dolphin-emu.org/issues/12913
-#if (QT_VERSION >= QT_VERSION_CHECK(6, 3, 0))
-  setenv("QT_XCB_NO_XI2", "1", true);
-#endif
-  // Dolphin currently doesn't work on Wayland (Only the UI does, games do not launch.) This makes
-  // XCB the default and forces it on if the platform is specified to be wayland, to prevent this
-  // from happening.
-  // For more information: https://bugs.dolphin-emu.org/issues/11807
-  const char* current_qt_platform = getenv("QT_QPA_PLATFORM");
-  const bool replace_qt_platform = current_qt_platform != nullptr &&
-                                   Common::CaseInsensitiveContains(current_qt_platform, "wayland");
-  setenv("QT_QPA_PLATFORM", "xcb", replace_qt_platform);
-#endif
 
   // Gekko (GameCube) or Broadway (Wii), by the name of this executable.
   Common::Product::Init(File::GetExePath());
@@ -206,11 +165,9 @@ int main(int argc, char* argv[])
     return 0;
   }
 
-#ifdef _WIN32
   QtUtils::InstallWindowDecorationFilter(&app);
 
   FreeConsole();
-#endif
 
   UICommon::SetUserDirectory(static_cast<const char*>(options.get("user")));
   UICommon::CreateDirectories();
@@ -339,7 +296,6 @@ int main(int argc, char* argv[])
   return retval;
 }
 
-#ifdef _WIN32
 int WINAPI wWinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPWSTR, _In_ int)
 {
   std::vector<std::string> args = Common::CommandLineToUtf8Argv(GetCommandLineW());
@@ -352,4 +308,3 @@ int WINAPI wWinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPWSTR, _In_ int)
 }
 
 #undef main
-#endif

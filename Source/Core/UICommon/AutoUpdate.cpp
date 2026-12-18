@@ -1,5 +1,6 @@
 // Copyright 2018 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 // Modified by Gekko and Broadway contributors on 2026-12-18 for product identity and services.
 
 #include "Common/Product.h"
@@ -19,22 +20,12 @@
 #include "Common/StringUtil.h"
 #include "Common/Version.h"
 
-#ifdef _WIN32
 #include <windows.h>
-#else
-#include <unistd.h>
-#endif
 
-#ifdef __APPLE__
-#include <sys/stat.h>
-#endif
-
-#if defined(_WIN32) || defined(__APPLE__)
 #define OS_SUPPORTS_UPDATER
 #include "Common/CommonFuncs.h"
 #include "Common/CommonPaths.h"
 #include "Common/FileUtil.h"
-#endif
 
 // Refer to docs/autoupdate_overview.md for a detailed overview of the autoupdate process
 
@@ -43,33 +34,18 @@ namespace
 std::atomic_bool s_check_in_progress = false;
 bool s_update_triggered = false;
 
-#ifdef __APPLE__
-const char UPDATER_CONTENT_PATH[] = "/Contents/MacOS/Gekko Updater";
-#endif
-
 #ifdef OS_SUPPORTS_UPDATER
 
 const char UPDATER_LOG_FILE[] = "Updater.log";
 
 std::string UpdaterPath(bool relocated = false)
 {
-#ifdef __APPLE__
-  if (relocated)
-    return File::GetExeDirectory() + DIR_SEP + ".Gekko Updater.2.app";
-  else
-    return File::GetBundleDirectory() + DIR_SEP + "Contents/Helpers/Gekko Updater.app";
-#else
   return File::GetExeDirectory() + DIR_SEP + "Updater.exe";
-#endif
 }
 
 std::string MakeUpdaterCommandLine(const std::map<std::string, std::string>& flags)
 {
-#ifdef __APPLE__
-  std::string cmdline = "\"" + UpdaterPath(true) + UPDATER_CONTENT_PATH + "\"";
-#else
   std::string cmdline = UpdaterPath();
-#endif
 
   cmdline += " ";
 
@@ -85,17 +61,6 @@ std::string MakeUpdaterCommandLine(const std::map<std::string, std::string>& fla
 
 void CleanupFromPreviousUpdate()
 {
-#ifdef __APPLE__
-  // Remove the relocated updater file.
-  File::DeleteDirRecursively(UpdaterPath(true));
-
-  // Remove the old (non-embedded) updater app bundle.
-  // While the update process will delete the files within the old bundle after updating to a
-  // version with an embedded updater, it won't delete the folder structure of the bundle, so
-  // we should clean those leftovers up.
-  File::DeleteDirRecursively(File::GetExeDirectory() + DIR_SEP + "Gekko Updater.app");
-#endif
-
   // Updater.log was moved from GetExeDirectory() to GetUserPath(D_LOGS_IDX) in 5.0-14529.
   File::Delete(File::GetExeDirectory() + DIR_SEP + "Updater.log",
                File::IfAbsentBehavior::NoConsoleWarning);
@@ -158,20 +123,10 @@ bool AutoUpdateChecker::SystemSupportsAutoUpdates()
 
 static std::string GetPlatformID()
 {
-#if defined(_WIN32)
 #if defined(_M_ARM_64)
   return "win-arm64";
 #else
   return "win";
-#endif
-#elif defined(__APPLE__)
-#if defined(MACOS_UNIVERSAL_BUILD)
-  return "macos-universal";
-#else
-  return "macos";
-#endif
-#else
-  return "unknown";
 #endif
 }
 
@@ -185,11 +140,7 @@ static std::string GetUpdateServerUrl()
 
 static u32 GetOwnProcessId()
 {
-#ifdef _WIN32
   return GetCurrentProcessId();
-#else
-  return getpid();
-#endif
 }
 
 void AutoUpdateChecker::CheckForUpdate(std::string_view update_track,
@@ -294,26 +245,10 @@ void AutoUpdateChecker::TriggerUpdate(const AutoUpdateChecker::NewVersionInforma
   if (restart_mode == RestartMode::RESTART_AFTER_UPDATE)
     updater_flags["binary-to-restart"] = File::GetExePath();
 
-#ifdef __APPLE__
-  // Copy the updater so it can update itself if needed.
-  const std::string reloc_updater_path = UpdaterPath(true);
-  if (!File::Copy(UpdaterPath(), reloc_updater_path))
-  {
-    CriticalAlertFmtT("Unable to create updater copy.");
-    return;
-  }
-  if (chmod((reloc_updater_path + UPDATER_CONTENT_PATH).c_str(), 0700) != 0)
-  {
-    CriticalAlertFmtT("Unable to set permissions on updater copy.");
-    return;
-  }
-#endif
-
   // Run the updater!
   std::string command_line = MakeUpdaterCommandLine(updater_flags);
   INFO_LOG_FMT(COMMON, "Updater command line: {}", command_line);
 
-#ifdef _WIN32
   STARTUPINFO sinfo{.cb = sizeof(sinfo)};
   sinfo.dwFlags = STARTF_FORCEOFFFEEDBACK;  // No hourglass cursor after starting the process.
   PROCESS_INFORMATION pinfo;
@@ -329,17 +264,6 @@ void AutoUpdateChecker::TriggerUpdate(const AutoUpdateChecker::NewVersionInforma
     const std::string error = Common::GetLastErrorString();
     CriticalAlertFmtT("Could not start updater process: {0}", error);
   }
-#else
-  if (popen(command_line.c_str(), "r") == nullptr)
-  {
-    const std::string error = Common::LastStrerrorString();
-    CriticalAlertFmtT("Could not start updater process: {0}", error);
-  }
-  else
-  {
-    s_update_triggered = true;
-  }
-#endif
 
 #endif
 }

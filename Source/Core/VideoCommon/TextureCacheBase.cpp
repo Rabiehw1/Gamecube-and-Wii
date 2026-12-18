@@ -1,5 +1,6 @@
 // Copyright 2010 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 
 #include "VideoCommon/TextureCacheBase.h"
 
@@ -1749,11 +1750,7 @@ RcTcacheEntry TextureCacheBase::CreateTextureEntry(
     const int safety_color_sample_size, VideoCommon::CustomTextureData* custom_texture_data,
     const bool custom_arbitrary_mipmaps, bool skip_texture_dump)
 {
-#ifdef __APPLE__
-  const bool no_mips = g_ActiveConfig.bNoMipmapping;
-#else
   const bool no_mips = false;
-#endif
 
   RcTcacheEntry entry;
   if (custom_texture_data)

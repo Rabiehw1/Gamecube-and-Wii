@@ -1,5 +1,6 @@
 // Copyright 2013 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 
 // No Wii socket support while using NetPlay or TAS
 #include "Core/IOS/Network/Socket.h"
@@ -8,13 +9,6 @@
 #include <numeric>
 
 #include <mbedtls/error.h>
-#ifndef _WIN32
-#include <arpa/inet.h>
-#include <unistd.h>
-#endif
-#ifdef __HAIKU__
-#include <sys/select.h>
-#endif
 
 #include "Common/FileUtil.h"
 #include "Common/IOFile.h"
@@ -28,14 +22,8 @@
 #include "Core/System.h"
 #include "Core/WC24PatchEngine.h"
 
-#ifdef _WIN32
 #define ERRORCODE(name) WSA##name
 #define EITHER(win32, posix) win32
-#else
-#define ERRORCODE(name) name
-#define EITHER(win32, posix) posix
-#define closesocket close
-#endif
 
 namespace IOS::HLE
 {
@@ -94,7 +82,6 @@ WiiSockMan::~WiiSockMan() = default;
 // Don't use string! (see https://github.com/dolphin-emu/dolphin/pull/3143)
 s32 WiiSockMan::GetNetErrorCode(s32 ret, std::string_view caller, bool is_rw)
 {
-#ifdef _WIN32
   s32 error_code = WSAGetLastError();
   // Some programs might hijack WinSock2 (e.g. ReShade) and alter the expected return value.
   if (error_code == WSAEINVAL && caller == "SO_CONNECT")
@@ -107,9 +94,6 @@ s32 WiiSockMan::GetNetErrorCode(s32 ret, std::string_view caller, bool is_rw)
     // https://learn.microsoft.com/en-us/windows/win32/api/winsock2/nf-winsock2-connect
     error_code = WSAEALREADY;
   }
-#else
-  s32 error_code = errno;
-#endif
 
   if (ret >= 0)
   {
@@ -145,15 +129,8 @@ void WiiSocket::SetFd(s32 s)
   fd = s;
 
 // Set socket to NON-BLOCK
-#ifdef _WIN32
   u_long iMode = 1;
   ioctlsocket(fd, FIONBIO, &iMode);
-#else
-  int flags;
-  if (-1 == (flags = fcntl(fd, F_GETFL, 0)))
-    flags = 0;
-  fcntl(fd, F_SETFL, flags | O_NONBLOCK);
-#endif
 }
 
 void WiiSocket::SetWiiFd(s32 s)
@@ -667,7 +644,6 @@ void WiiSocket::Update(bool read, bool write, bool except)
 
           // recv/recvfrom only handles PEEK/OOB
           flags &= SO_MSG_PEEK | SO_MSG_OOB;
-#ifdef _WIN32
           if (flags & SO_MSG_PEEK)
           {
             unsigned long totallen = 0;
@@ -675,7 +651,6 @@ void WiiSocket::Update(bool read, bool write, bool except)
             ReturnValue = totallen;
             break;
           }
-#endif
           socklen_t addrlen = sizeof(sockaddr_in);
           auto* from = BufferOutSize2 ? reinterpret_cast<sockaddr*>(&local_name) : nullptr;
           socklen_t* fromlen = BufferOutSize2 ? &addrlen : nullptr;
@@ -753,11 +728,7 @@ WiiSocket::ConnectingState WiiSocket::GetConnectingState() const
   const auto state = Common::SaveNetworkErrorState();
   Common::ScopeGuard guard([&state] { Common::RestoreNetworkErrorState(state); });
 
-#ifdef _WIN32
   constexpr int (*get_errno)() = &WSAGetLastError;
-#else
-  constexpr int (*get_errno)() = []() { return errno; };
-#endif
 
   switch (connecting_state)
   {

@@ -1,5 +1,6 @@
 // Copyright 2014 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 
 #include "Core/PowerPC/Jit64Common/TrampolineCache.h"
 
@@ -9,9 +10,7 @@
 #include "Common/x64Emitter.h"
 #include "Core/PowerPC/Jit64Common/TrampolineInfo.h"
 
-#ifdef _WIN32
 #include <windows.h>
-#endif
 
 using namespace Gen;
 

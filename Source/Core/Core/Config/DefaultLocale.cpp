@@ -1,5 +1,6 @@
 // Copyright 2020 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 
 #include "Core/Config/DefaultLocale.h"
 
@@ -10,9 +11,7 @@
 #include <string_view>
 #include <vector>
 
-#ifdef _WIN32
 #include <windows.h>
-#endif
 
 #include "Common/Assert.h"
 #include "Common/CommonTypes.h"
@@ -86,7 +85,6 @@ static std::optional<std::string> TryParseCountryCode(const std::string& locale)
 
 static std::string ComputeDefaultCountryCode()
 {
-#ifdef _WIN32
   // Windows codepath: Check the regional information.
   // More likely to match the user's physical location than locales are.
   const int buffer_size = GetUserDefaultGeoName(nullptr, 0);
@@ -98,7 +96,6 @@ static std::string ComputeDefaultCountryCode()
     if (result > 0)
       return WStringToUTF8(buffer);
   }
-#endif
 
   // Generic codepath: Check the locales.
   // Might be entirely unrelated to someone's actual country (for instance someone in a

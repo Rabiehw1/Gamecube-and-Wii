@@ -1,5 +1,6 @@
 // Copyright 2008 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 
 #include "DiscIO/DirectoryBlob.h"
 
@@ -224,9 +225,7 @@ static std::optional<PartitionType> ParsePartitionDirectoryName(const std::strin
 static bool IsDirectorySeparator(char c)
 {
   return c == '/'
-#ifdef _WIN32
          || c == '\\'
-#endif
       ;
 }
 
@@ -265,11 +264,7 @@ static bool IsValidDirectoryBlob(const std::string& dol_path, std::string* parti
   if (File::GetSize(*partition_root + "sys/boot.bin") < 0x20)
     return false;
 
-#ifdef _WIN32
   constexpr const char* dir_separator = "/\\";
-#else
-  constexpr char dir_separator = '/';
-#endif
   if (true_root)
   {
     *true_root =

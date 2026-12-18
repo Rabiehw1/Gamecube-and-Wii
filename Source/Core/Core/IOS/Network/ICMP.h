@@ -1,13 +1,10 @@
 // Copyright 2012 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 
 #pragma once
 
-#ifdef _WIN32
 #include <winsock2.h>
-#else
-#include <netinet/in.h>
-#endif
 
 #include "Common/CommonTypes.h"
 

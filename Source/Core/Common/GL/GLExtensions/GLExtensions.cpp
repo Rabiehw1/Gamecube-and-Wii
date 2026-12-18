@@ -1,5 +1,6 @@
 // Copyright 2013 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 
 #include "Common/GL/GLExtensions/GLExtensions.h"
 
@@ -8,10 +9,6 @@
 
 #include "Common/GL/GLContext.h"
 #include "Common/Logging/Log.h"
-
-#if defined(__linux__) || defined(__APPLE__)
-#include <dlfcn.h>
-#endif
 
 // gl_1_1
 PFNDOLCLEARINDEXPROC dolClearIndex;
@@ -2428,10 +2425,6 @@ static void* GetFuncAddress(GLContext* context, const std::string& name, void** 
   *func = context->GetFuncAddress(name);
   if (*func == nullptr)
   {
-#if defined(__linux__) || defined(__APPLE__)
-    // Give it a second try with dlsym
-    *func = dlsym(RTLD_NEXT, name.c_str());
-#endif
     if (*func == nullptr)
       ERROR_LOG_FMT(VIDEO, "Couldn't load function {}", name);
   }

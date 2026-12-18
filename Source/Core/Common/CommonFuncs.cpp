@@ -1,5 +1,6 @@
 // Copyright 2009 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 
 #include "Common/CommonFuncs.h"
 
@@ -7,39 +8,19 @@
 #include <cstring>
 #include <errno.h>
 
-#ifdef _WIN32
 #include <windows.h>
 #include <setupapi.h>
 
-#define strerror_r(err, buf, len) strerror_s(buf, len, err)
-
 #include "Common/StringUtil.h"
-#endif
 
 namespace Common
 {
 constexpr size_t BUFFER_SIZE = 256;
 
-// There are two variants of strerror_r. The XSI version stores the message to the passed-in
-// buffer and returns an int (0 on success). The GNU version returns a pointer to the message,
-// which might have been stored in the passed-in buffer or might be a static string.
-//
-// This function might change the errno value.
-//
-// References:
-// https://www.gnu.org/software/gnulib/manual/html_node/strerror_005fr.html
-// https://pubs.opengroup.org/onlinepubs/9699919799/functions/strerror_r.html
-// https://refspecs.linuxbase.org/LSB_5.0.0/LSB-Core-generic/LSB-Core-generic/baselib-strerror-r.html
 const char* StrErrorWrapper(int error, char* buffer, std::size_t length)
 {
-  // We check defines in order to figure out which variant is in use.
-#if (defined(__GLIBC__) || __ANDROID_API__ >= 23) &&                                               \
-    (_GNU_SOURCE || (_POSIX_C_SOURCE < 200112L && _XOPEN_SOURCE < 600))
-  return strerror_r(error, buffer, length);
-#else
-  const int error_code = strerror_r(error, buffer, length);
+  const int error_code = strerror_s(buffer, length, error);
   return error_code == 0 ? buffer : "";
-#endif
 }
 
 std::string StrerrorString(int error)
@@ -56,7 +37,6 @@ std::string LastStrerrorString()
   return StrerrorString(errno);
 }
 
-#ifdef _WIN32
 // Wrapper function to get GetLastError() string.
 // This function might change the error code.
 std::string GetLastErrorString()
@@ -96,5 +76,4 @@ std::optional<std::wstring> GetModuleName(void* hInstance)
   name.resize(size);
   return name;
 }
-#endif
 }  // namespace Common

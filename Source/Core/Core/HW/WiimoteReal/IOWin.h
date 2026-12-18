@@ -1,9 +1,9 @@
 // Copyright 2016 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 
 #pragma once
 
-#ifdef _WIN32
 #include <windows.h>
 
 #include <atomic>
@@ -82,11 +82,3 @@ private:
   Common::DeviceChangeNotification m_device_change_notification;
 };
 }  // namespace WiimoteReal
-
-#else
-#include "Core/HW/WiimoteReal/IODummy.h"
-namespace WiimoteReal
-{
-using WiimoteScannerWindows = WiimoteScannerDummy;
-}
-#endif

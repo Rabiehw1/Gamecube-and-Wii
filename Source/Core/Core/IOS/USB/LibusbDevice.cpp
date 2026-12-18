@@ -1,5 +1,6 @@
 // Copyright 2017 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 
 #include "Core/IOS/USB/LibusbDevice.h"
 
@@ -550,7 +551,6 @@ int LibusbDevice::ClaimAllInterfaces(u8 config_num) const
   const int ret = DoForEachInterface(m_config_descriptors, config_num, [this](u8 i) {
   // On macos detaching would fail without root or entitlement.
   // We assume user is using GCAdapterDriver and therefore don't want to detach anything
-#if !defined(__APPLE__)
     const int ret2 = libusb_detach_kernel_driver(m_handle, i);
     if (ret2 < LIBUSB_SUCCESS && ret2 != LIBUSB_ERROR_NOT_FOUND &&
         ret2 != LIBUSB_ERROR_NOT_SUPPORTED)
@@ -559,7 +559,6 @@ int LibusbDevice::ClaimAllInterfaces(u8 config_num) const
                     LibusbUtils::ErrorWrap(ret2));
       return ret2;
     }
-#endif
     return libusb_claim_interface(m_handle, i);
   });
   if (ret < LIBUSB_SUCCESS)

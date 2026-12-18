@@ -1,5 +1,6 @@
 // Copyright 2008 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 
 #include "Core/Boot/Boot.h"
 
@@ -75,11 +76,6 @@ static std::vector<std::string> ReadM3UFile(const std::string& m3u_path,
   {
     // This is the UTF-8 representation of U+FEFF.
     constexpr std::string_view utf8_bom = "\xEF\xBB\xBF";
-
-#ifndef _WIN32
-    if (line.ends_with('\r'))
-      line.pop_back();
-#endif
 
     if (line.starts_with(utf8_bom))
     {
@@ -230,15 +226,6 @@ std::unique_ptr<BootParameters> BootParameters::GenerateFromFile(std::vector<std
   std::string path = paths.front();
   if (paths.size() == 1)
     paths.clear();
-
-#ifdef ANDROID
-  if (extension.empty() && IsPathAndroidContent(path))
-  {
-    const std::string display_name = GetAndroidContentDisplayName(path);
-    SplitPath(display_name, nullptr, nullptr, &extension);
-    Common::ToLower(&extension);
-  }
-#endif
 
   static const std::unordered_set<std::string> disc_image_extensions = {
       {".gcm", ".bin", ".iso", ".tgc", ".wbfs", ".ciso", ".gcz", ".wia", ".rvz", ".nfs", ".dol",

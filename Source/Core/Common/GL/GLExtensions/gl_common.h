@@ -2,6 +2,7 @@
 ** Copyright (c) 2013-2015 The Khronos Group Inc.
 ** SPDX-License-Identifier: MIT
 */
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 
 #if defined(_WIN32) && !defined(APIENTRY) && !defined(__CYGWIN__) && !defined(__SCITECH_SNAP__)
 #ifndef WIN32_LEAN_AND_MEAN
@@ -67,19 +68,12 @@ typedef unsigned long long int uint64_t;
 #include <inttypes.h>
 #elif defined(__SCO__) || defined(__USLC__)
 #include <stdint.h>
-#elif defined(__UNIXOS2__) || defined(__SOL64__)
-typedef long int int32_t;
-typedef long long int int64_t;
-typedef unsigned long long int uint64_t;
 #elif defined(_WIN32) && defined(__GNUC__)
 #include <stdint.h>
-#elif defined(_WIN32)
+#else
 typedef __int32 int32_t;
 typedef __int64 int64_t;
 typedef unsigned __int64 uint64_t;
-#else
-/* Fallback if nothing above works */
-#include <inttypes.h>
 #endif
 #endif
 typedef uint64_t GLuint64;

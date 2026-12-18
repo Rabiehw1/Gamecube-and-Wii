@@ -1,5 +1,6 @@
 // Copyright 2015 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 
 #include "Common/Arm64Emitter.h"
 
@@ -20,12 +21,7 @@
 #include "Common/MathUtil.h"
 #include "Common/SmallVector.h"
 
-#ifdef _WIN32
 #include <windows.h>
-#endif
-#ifdef __APPLE__
-#include <libkern/OSCacheControl.h>
-#endif
 
 namespace Arm64Gen
 {
@@ -133,41 +129,7 @@ void ARM64XEmitter::FlushIcacheSection(u8* start, u8* end)
   if (start == end)
     return;
 
-#if defined(IOS) || defined(__APPLE__)
-  // Header file says this is equivalent to: sys_icache_invalidate(start, end - start);
-  sys_cache_control(kCacheFunctionPrepareForExecution, start, end - start);
-#elif defined(WIN32)
   FlushInstructionCache(GetCurrentProcess(), start, end - start);
-#else
-  // Don't rely on GCC's __clear_cache implementation, as it caches
-  // icache/dcache cache line sizes, that can vary between cores on
-  // big.LITTLE architectures.
-  u64 addr, ctr_el0;
-  static size_t icache_line_size = 0xffff, dcache_line_size = 0xffff;
-  size_t isize, dsize;
-
-  __asm__ volatile("mrs %0, ctr_el0" : "=r"(ctr_el0));
-  isize = 4 << ((ctr_el0 >> 0) & 0xf);
-  dsize = 4 << ((ctr_el0 >> 16) & 0xf);
-
-  // use the global minimum cache line size
-  icache_line_size = isize = icache_line_size < isize ? icache_line_size : isize;
-  dcache_line_size = dsize = dcache_line_size < dsize ? dcache_line_size : dsize;
-
-  addr = (u64)start & ~(u64)(dsize - 1);
-  for (; addr < (u64)end; addr += dsize)
-    // use "civac" instead of "cvau", as this is the suggested workaround for
-    // Cortex-A53 errata 819472, 826319, 827319 and 824069.
-    __asm__ volatile("dc civac, %0" : : "r"(addr) : "memory");
-  __asm__ volatile("dsb ish" : : : "memory");
-
-  addr = (u64)start & ~(u64)(isize - 1);
-  for (; addr < (u64)end; addr += isize)
-    __asm__ volatile("ic ivau, %0" : : "r"(addr) : "memory");
-
-  __asm__ volatile("dsb ish" : : : "memory");
-  __asm__ volatile("isb" : : : "memory");
-#endif
 }
 
 // Exception generation

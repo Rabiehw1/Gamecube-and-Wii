@@ -1,5 +1,6 @@
 // Copyright 2025 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 
 #pragma once
 
@@ -111,26 +112,17 @@ public:
 
   auto GetHandle() const
   {
-#if defined(_WIN32)
     return m_handle;
-#else
-    return m_fd;
-#endif
   }
 
 private:
   void Swap(DirectIOFile& other);
   DirectIOFile Duplicate() const;
 
-#if defined(_WIN32)
   // A workaround to avoid including <windows.h> in this header.
   // HANDLE is just void* and INVALID_HANDLE_VALUE is -1.
   using HandleType = void*;
   HandleType m_handle{HandleType(-1)};
-#else
-  using HandleType = int;
-  HandleType m_fd{-1};
-#endif
 
   u64 m_current_offset{};
 };

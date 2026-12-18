@@ -1,8 +1,8 @@
 // Copyright 2015 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 // Modified by Gekko and Broadway contributors on 2026-12-18 for product identity and services.
 
-#ifdef _WIN32
 #include <QCoreApplication>
 #include <shlobj.h>
 #include <wil/com.h>
@@ -14,7 +14,6 @@
 #endif
 #ifdef interface
 #undef interface
-#endif
 #endif
 
 #include "DolphinQt/GameList/GameList.h"
@@ -41,9 +40,7 @@
 #include <QTableView>
 #include <QUrl>
 
-#ifdef _WIN32
 #include "Common/Contains.h"
-#endif
 #include "Common/FileUtil.h"
 
 #include "Core/Config/MainSettings.h"
@@ -516,7 +513,6 @@ void GameList::ShowContextMenu(const QPoint&)
 
     menu->addAction(tr("Open &Containing Folder"), this, &GameList::OpenContainingFolder);
     menu->addAction(tr("Delete File..."), this, &GameList::DeleteFile);
-#ifdef _WIN32
     menu->addAction(tr("Add Shortcut to Desktop"), this, [this] {
       if (!AddShortcutToDesktop())
       {
@@ -524,7 +520,6 @@ void GameList::ShowContextMenu(const QPoint&)
                                   tr("There was an issue adding a shortcut to the desktop"));
       }
     });
-#endif
 
     menu->addSeparator();
 
@@ -800,7 +795,6 @@ void GameList::OpenGCSaveFolder()
     ModalMessageBox::information(this, tr("Information"), tr("No save data found."));
 }
 
-#ifdef _WIN32
 bool GameList::AddShortcutToDesktop()
 {
   auto init = wil::CoInitializeEx_failfast(COINIT_APARTMENTTHREADED);
@@ -839,7 +833,6 @@ bool GameList::AddShortcutToDesktop()
 
   return true;
 }
-#endif
 
 void GameList::DeleteFile()
 {

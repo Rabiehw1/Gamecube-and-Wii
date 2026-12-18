@@ -1,5 +1,6 @@
 // Copyright 2017 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 // Modified by Gekko and Broadway contributors on 2026-12-18 for product identity and services.
 
 #include "Common/Product.h"
@@ -284,16 +285,7 @@ static bool TryInstallTranslator(const QString& exact_language_code)
   {
     std::string lang = qlang.toStdString();
     std::string filename;
-#if defined __APPLE__
-    filename = fmt::format("{}/Contents/Resources/{}.lproj/dolphin-emu.mo",
-                           File::GetBundleDirectory(), lang);
-#else
     filename = fmt::format("{}/Languages/{}/dolphin-emu.mo", File::GetExeDirectory(), lang);
-#ifndef _WIN32
-    if (!File::Exists(filename))
-      filename = fmt::format("{}/../locale/{}/LC_MESSAGES/dolphin-emu.mo", DATA_DIR, lang);
-#endif
-#endif
 
     auto* translator = new MoTranslator(QApplication::instance());
     if (translator->load(filename))

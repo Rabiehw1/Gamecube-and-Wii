@@ -1,5 +1,6 @@
 // Copyright 2020 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 
 #include "DolphinQt/Config/ToolTipControls/BalloonTip.h"
 
@@ -20,10 +21,6 @@
 #include <QSize>
 #include <QString>
 #include <QVBoxLayout>
-
-#if defined(__APPLE__)
-#include <QToolTip>
-#endif
 
 #include "DolphinQt/QtUtils/QueueOnObject.h"
 #include "DolphinQt/Settings.h"
@@ -46,28 +43,17 @@ void BalloonTip::ShowBalloon(const QString& title, const QString& message,
   if (message.isEmpty() && title.isEmpty())
     return;
 
-#if defined(__APPLE__)
-  QString the_message = message;
-  the_message.replace(QStringLiteral("<dolphin_emphasis>"), QStringLiteral("<b>"));
-  the_message.replace(QStringLiteral("</dolphin_emphasis>"), QStringLiteral("</b>"));
-  QToolTip::showText(target_arrow_tip_position, the_message, parent);
-#else
   s_the_balloon_tip = std::make_unique<BalloonTip>(PrivateTag{}, title, message, parent);
   s_the_balloon_tip->UpdateBoundsAndRedraw(target_arrow_tip_position, show_arrow, border_width);
-#endif
 }
 
 void BalloonTip::HideBalloon()
 {
   s_parent = nullptr;
-#if defined(__APPLE__)
-  QToolTip::hideText();
-#else
   if (s_the_balloon_tip == nullptr)
     return;
   s_the_balloon_tip->hide();
   s_the_balloon_tip.reset();
-#endif
 }
 
 BalloonTip::BalloonTip(PrivateTag, const QString& title, QString message, QWidget* const parent)

@@ -1,5 +1,6 @@
 // Copyright 2016 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 
 #include <gtest/gtest.h>
 
@@ -194,7 +195,6 @@ TEST(StringUtil, SplitPathBackslashesNotRecognizedAsSeparators)
   EXPECT_EQ(extension, ".txt");
 }
 
-#ifdef _WIN32
 TEST(StringUtil, SplitPathWindowsPathWithDriveLetter)
 {
   // Verify that on Windows, valid paths that include a drive letter and volume separator (e.g.,
@@ -227,7 +227,6 @@ TEST(StringUtil, SplitPathWindowsPathWithDriveLetter)
   EXPECT_EQ(filename, "");
   EXPECT_EQ(extension, "");
 }
-#endif
 
 TEST(StringUtil, CaseInsensitiveContains_BasicMatches)
 {

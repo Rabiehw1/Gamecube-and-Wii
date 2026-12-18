@@ -1,12 +1,9 @@
 // Copyright 2009 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 
 #include "VideoCommon/FrameDumpFFMpeg.h"
 #include "Common/TimeUtil.h"
-
-#if defined(__FreeBSD__)
-#define __STDC_CONSTANT_MACROS 1
-#endif
 
 #include <array>
 #include <string>

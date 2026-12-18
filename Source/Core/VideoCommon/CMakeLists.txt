@@ -1,3 +1,4 @@
+# Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 add_library(videocommon
   AbstractFramebuffer.cpp
   AbstractFramebuffer.h
@@ -279,14 +280,6 @@ if(FFmpeg_FOUND)
     FFmpeg::swresample
     FFmpeg::swscale
   )
-  if(APPLE)
-    target_link_libraries(videocommon PRIVATE
-      ${COREMEDIA_LIBRARY}
-      ${VIDEOTOOLBOX_LIBRARY}
-      ${COREVIDEO_LIBRARY}
-      ${AUDIOTOOLBOX_LIBRARY}
-    )
-  endif()
 endif()
 
 if(MSVC)

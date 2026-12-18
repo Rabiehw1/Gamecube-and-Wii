@@ -1,3 +1,4 @@
+# Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 set(SDL_SHARED OFF)
 set(SDL_STATIC ON)
 set(SDL_TEST_LIBRARY OFF)
@@ -5,14 +6,9 @@ set(SDL_TESTS OFF)
 set(SDL_DISABLE_INSTALL ON)
 set(SDL_DISABLE_INSTALL_DOCS ON)
 set(SDL_INSTALL_TESTS OFF)
-set(SDL_UNIX_CONSOLE_BUILD ON)
 
 # The Windows Qt host plays the Arcadia sequence on a separate SDL stream.
-if(WIN32)
-  set(SDL_AUDIO ON)
-else()
-  set(SDL_AUDIO OFF)
-endif()
+set(SDL_AUDIO ON)
 set(SDL_VIDEO OFF)
 set(SDL_GPU OFF)
 set(SDL_RENDER OFF)

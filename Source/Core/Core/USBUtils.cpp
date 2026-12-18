@@ -1,5 +1,6 @@
 // Copyright 2025 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 
 #include "Core/USBUtils.h"
 
@@ -14,13 +15,9 @@
 #include <vector>
 
 #include <fmt/format.h>
-#ifdef HAVE_LIBUDEV
-#include <libudev.h>
-#endif
 #ifdef __LIBUSB__
 #include <libusb.h>
 #endif
-#ifdef _WIN32
 #include <cfgmgr32.h>
 #include <devpkey.h>
 #include <initguid.h>
@@ -31,7 +28,6 @@
 
 #include "Common/StringUtil.h"
 #include "Common/WindowsDevice.h"
-#endif
 
 #include "Common/CommonTypes.h"
 #include "Common/Logging/Log.h"
@@ -122,7 +118,6 @@ static std::optional<std::string> GetDeviceNameUsingKnownDevices(u16 vid, u16 pi
   return std::nullopt;
 }
 
-#ifdef _WIN32
 static std::optional<std::string> GetDeviceNameUsingCfgMgr32(u16 vid, u16 pid)
 {
   auto class_guid = GUID_DEVINTERFACE_USB_DEVICE;
@@ -154,39 +149,6 @@ static std::optional<std::string> GetDeviceNameUsingCfgMgr32(u16 vid, u16 pid)
 
   return std::nullopt;
 }
-#endif
-
-#ifdef HAVE_LIBUDEV
-static std::optional<std::string> GetDeviceNameUsingHWDB(u16 vid, u16 pid)
-{
-  std::optional<std::string> device_name;
-  udev* udev = udev_new();
-  if (!udev)
-    return std::nullopt;
-
-  Common::ScopeGuard udev_guard{[&] { udev_unref(udev); }};
-
-  udev_hwdb* hwdb = udev_hwdb_new(udev);
-  if (!hwdb)
-    return std::nullopt;
-
-  Common::ScopeGuard hwdb_guard{[&] { udev_hwdb_unref(hwdb); }};
-
-  const std::string modalias = fmt::format("usb:v{:04X}p{:04X}*", vid, pid);
-  udev_list_entry* entries = udev_hwdb_get_properties_list_entry(hwdb, modalias.c_str(), 0);
-  if (!entries)
-    return std::nullopt;
-
-  udev_list_entry* device_name_entry =
-      udev_list_entry_get_by_name(entries, "ID_MODEL_FROM_DATABASE");
-  if (!device_name_entry)
-    return std::nullopt;
-
-  device_name = udev_list_entry_get_value(device_name_entry);
-
-  return device_name;
-}
-#endif
 
 // libusb can cause BSODs with certain bad OEM drivers on Windows when opening a device.
 // All offending drivers are known to depend on the BthUsb.sys driver, which is a Miniport Driver
@@ -194,38 +156,6 @@ static std::optional<std::string> GetDeviceNameUsingHWDB(u16 vid, u16 pid)
 // Known offenders:
 // - btfilter.sys from Qualcomm Atheros Communications
 // - ibtusb.sys from Intel Corporation
-#if defined(__LIBUSB__) && !defined(_WIN32)
-static std::optional<std::string> GetDeviceNameUsingLibUSB(u16 vid, u16 pid)
-{
-  std::optional<std::string> device_name;
-  LibusbUtils::Context context;
-
-  if (!context.IsValid())
-    return std::nullopt;
-
-  context.GetDeviceList([&device_name, vid, pid](libusb_device* device) {
-    libusb_device_descriptor desc{};
-
-    if (libusb_get_device_descriptor(device, &desc) != LIBUSB_SUCCESS)
-      return true;
-
-    if (desc.idVendor != vid || desc.idProduct != pid)
-      return true;
-
-    if (!desc.iProduct)
-      return false;
-
-    libusb_device_handle* handle;
-    if (libusb_open(device, &handle) != LIBUSB_SUCCESS)
-      return false;
-
-    device_name = LibusbUtils::GetStringDescriptor(handle, desc.iProduct);
-    libusb_close(handle);
-    return false;
-  });
-  return device_name;
-}
-#endif
 
 std::optional<std::string> GetDeviceNameFromVIDPID(u16 vid, u16 pid)
 {
@@ -233,20 +163,11 @@ std::optional<std::string> GetDeviceNameFromVIDPID(u16 vid, u16 pid)
 
   // Try name lookup backends in priority order:
   // 1. Known Devices - Known, hard‑coded devices (fast, most reliable)
-  // 2. HWDB          - libudev’s hardware database (fast, OS‑specific)
-  // 3. Setup API     - Vendor/Product registry on Windows (moderately fast, OS‑specific)
-  // 4. libusb        - Fallback to querying the USB device (slowest)
+  // 2. Setup API     - Vendor/Product registry on Windows (moderately fast, OS‑specific)
+  // 3. libusb        - Fallback to querying the USB device (slowest)
   static constexpr auto backends = std::to_array<LookupFn>({
       &GetDeviceNameUsingKnownDevices,
-#ifdef HAVE_LIBUDEV
-      &GetDeviceNameUsingHWDB,
-#endif
-#ifdef _WIN32
       &GetDeviceNameUsingCfgMgr32,
-#endif
-#if defined(__LIBUSB__) && !defined(_WIN32)
-      &GetDeviceNameUsingLibUSB,
-#endif
   });
 
   for (const auto& backend : backends)

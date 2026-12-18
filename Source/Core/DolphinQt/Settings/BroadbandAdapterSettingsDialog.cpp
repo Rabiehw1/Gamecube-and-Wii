@@ -1,5 +1,6 @@
 // Copyright 2021 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 // Modified by Gekko and Broadway contributors on 2026-12-18 for product identity and services.
 
 #include "DolphinQt/Settings/BroadbandAdapterSettingsDialog.h"
@@ -55,21 +56,10 @@ void BroadbandAdapterSettingsDialog::InitControls()
     current_address =
         QString::fromStdString(Config::Get(is_modem ? Config::MAIN_MODEM_TAPSERVER_DESTINATION :
                                                       Config::MAIN_BBA_TAPSERVER_DESTINATION));
-#ifdef _WIN32
     address_label = new QLabel(tr("Destination (address:port):"));
     address_placeholder = QStringLiteral("");
     description = new QLabel(
         tr("Enter the IP address and port of the tapserver instance you want to connect to."));
-#else
-    address_label = new QLabel(tr("Destination (UNIX socket path or address:port):"));
-    address_placeholder =
-        is_modem ? QStringLiteral(u"/tmp/dolphin-modem-tap") : QStringLiteral(u"/tmp/dolphin-tap");
-    description =
-        new QLabel(tr("The default value \"%1\" will work with a local tapserver and newserv."
-                      " You can also enter a network location (address:port) to connect to a "
-                      "remote tapserver.")
-                       .arg(address_placeholder));
-#endif
     window_title = tr("BBA destination address");
     break;
   }

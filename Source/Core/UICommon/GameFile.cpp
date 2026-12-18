@@ -1,5 +1,6 @@
 // Copyright 2008 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 
 #include "UICommon/GameFile.h"
 
@@ -52,13 +53,7 @@ const std::string EMPTY_STRING;
 
 bool UseGameCovers()
 {
-#ifdef ANDROID
-  // Android has its own code for handling covers, written completely in Java.
-  // It's best if we disable the C++ cover code on Android to avoid duplicated data and such.
-  return false;
-#else
   return Config::Get(Config::MAIN_USE_GAME_COVERS);
-#endif
 }
 }  // Anonymous namespace
 

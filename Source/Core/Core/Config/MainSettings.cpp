@@ -1,5 +1,6 @@
 // Copyright 2017 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 
 #include "Core/Config/MainSettings.h"
 
@@ -56,12 +57,7 @@ const Info<bool> MAIN_RUSH_FRAME_PRESENTATION{{System::Main, "Core", "RushFrameP
                                               false};
 const Info<bool> MAIN_SMOOTH_EARLY_PRESENTATION{{System::Main, "Core", "SmoothEarlyPresentation"},
                                                 false};
-#if defined(ANDROID)
-// Currently enabled by default on Android because the performance boost is really needed.
-constexpr bool DEFAULT_CPU_THREAD = true;
-#else
 constexpr bool DEFAULT_CPU_THREAD = false;
-#endif
 const Info<bool> MAIN_CPU_THREAD{{System::Main, "Core", "CPUThread"}, DEFAULT_CPU_THREAD};
 const Info<bool> MAIN_LOAD_GAME_INTO_MEMORY{{System::Main, "Core", "LoadGameIntoMemory"}, false};
 const Info<bool> MAIN_SYNC_ON_SKIP_IDLE{{System::Main, "Core", "SyncOnSkipIdle"}, true};
@@ -240,13 +236,7 @@ const Info<bool> MAIN_ACCURATE_NANS{{System::Main, "Core", "AccurateNaNs"}, fals
 const Info<bool> MAIN_ACCURATE_FMADDS{{System::Main, "Core", "AccurateFmadds"}, true};
 const Info<bool> MAIN_DISABLE_ICACHE{{System::Main, "Core", "DisableICache"}, false};
 const Info<float> MAIN_EMULATION_SPEED{{System::Main, "Core", "EmulationSpeed"}, 1.0f};
-#if defined(ANDROID)
-// Currently disabled by default on Android for concern of increased power usage while on battery.
-// It is also not yet exposed in the UI on Android.
-constexpr bool DEFAULT_PRECISION_FRAME_TIMING = false;
-#else
 constexpr bool DEFAULT_PRECISION_FRAME_TIMING = true;
-#endif
 const Info<bool> MAIN_PRECISION_FRAME_TIMING{{System::Main, "Core", "PrecisionFrameTiming"},
                                              DEFAULT_PRECISION_FRAME_TIMING};
 const Info<float> MAIN_OVERCLOCK{{System::Main, "Core", "Overclock"}, 1.0f};
@@ -327,9 +317,7 @@ const Info<int> MAIN_AUDIO_VOLUME{{System::Main, "DSP", "Volume"}, 100};
 const Info<bool> MAIN_AUDIO_MUTED{{System::Main, "DSP", "Muted"}, false};
 const Info<bool> MAIN_AUDIO_MUTE_ON_DISABLED_SPEED_LIMIT{
     {System::Main, "DSP", "MuteOnDisabledSpeedLimit"}, false};
-#ifdef _WIN32
 const Info<std::string> MAIN_WASAPI_DEVICE{{System::Main, "DSP", "WASAPIDevice"}, "default"};
-#endif
 
 bool ShouldUseDPL2Decoder()
 {
@@ -673,9 +661,6 @@ const std::array<Info<s16>, EMULATED_LOGITECH_MIC_COUNT> MAIN_LOGITECH_MIC_VOLUM
 
 static std::string GetDefaultTriforceIPRedirections()
 {
-#if defined(ANDROID)
-  return "0.0.0.0/0=127.0.0.1";
-#else
   constexpr std::string_view entries[] = {
 
       // Mario Kart Arcade GP 1 + 2
@@ -704,7 +689,6 @@ static std::string GetDefaultTriforceIPRedirections()
   };
 
   return fmt::format("{}", fmt::join(entries, ","));
-#endif
 }
 
 const Info<std::string> MAIN_TRIFORCE_IP_REDIRECTIONS{

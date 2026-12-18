@@ -1,5 +1,6 @@
 // Copyright 2014 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 
 #pragma once
 
@@ -11,10 +12,6 @@
 #include <string_view>
 #include <type_traits>
 #include <vector>
-
-#if defined(__linux__) || defined(__HAIKU__)
-#include <sys/socket.h>
-#endif
 
 #include "Common/CommonTypes.h"
 
@@ -269,9 +266,7 @@ private:
 struct NetworkErrorState
 {
   int error;
-#ifdef _WIN32
   int wsa_error;
-#endif
 };
 
 struct IPv4Port
@@ -318,10 +313,6 @@ const char* StrNetworkError();
 bool SetPlatformSocketOptions(int fd);
 
 // Pass this to all `send` calls to avoid SIGPIPE.
-#if defined(__linux__) || defined(__HAIKU__)
-static constexpr int SEND_FLAGS = MSG_NOSIGNAL;
-#else
 static constexpr int SEND_FLAGS = 0;
-#endif
 
 }  // namespace Common

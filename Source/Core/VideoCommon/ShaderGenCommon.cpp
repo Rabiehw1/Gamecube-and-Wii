@@ -1,5 +1,6 @@
 // Copyright 2017 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 
 #include "VideoCommon/ShaderGenCommon.h"
 
@@ -61,9 +62,6 @@ std::string GetDiskShaderCacheFileName(APIType api_type, const char* type, bool 
     {
     case APIType::D3D:
       filename += "D3D";
-      break;
-    case APIType::Metal:
-      filename += "Metal";
       break;
     case APIType::OpenGL:
       filename += "OpenGL";

@@ -1,15 +1,13 @@
 // Copyright 2021 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 
 #include "Common/SocketContext.h"
-#ifdef _WIN32
 #include "Common/Logging/Log.h"
 #include "Common/Network.h"
-#endif
 
 namespace Common
 {
-#ifdef _WIN32
 SocketContext::SocketContext()
 {
   std::lock_guard<std::mutex> g(s_lock);
@@ -49,8 +47,4 @@ std::mutex SocketContext::s_lock;
 size_t SocketContext::s_num_objects = 0;
 WSADATA SocketContext::s_data;
 
-#else
-SocketContext::SocketContext() = default;
-SocketContext::~SocketContext() = default;
-#endif
 }  // namespace Common

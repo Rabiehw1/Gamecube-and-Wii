@@ -1,5 +1,6 @@
 // Copyright 2015 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 
 #include "DolphinQt/Host.h"
 
@@ -12,9 +13,7 @@
 
 #include <imgui.h>
 
-#ifdef _WIN32
 #include <windows.h>
-#endif
 
 #include "Core/Config/MainSettings.h"
 #include "Core/ConfigManager.h"
@@ -118,15 +117,11 @@ static void RunWithGPUThreadInactive(const std::function<void()>& f)
 
 bool Host::GetRenderFocus()
 {
-#ifdef _WIN32
   // Unfortunately Qt calls SetRenderFocus() with a slight delay compared to what we actually need
   // to avoid inputs that cause a focus loss to be processed by the emulation
   if (m_render_to_main && !m_render_fullscreen)
     return GetForegroundWindow() == (HWND)m_main_window_handle.load();
   return GetForegroundWindow() == (HWND)m_render_handle.load();
-#else
-  return m_render_focus;
-#endif
 }
 
 bool Host::GetRenderFullFocus()

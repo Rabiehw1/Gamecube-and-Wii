@@ -1,5 +1,6 @@
 // Copyright 2025 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 
 #include "VideoCommon/Resources/InvalidTextures.h"
 
@@ -30,10 +31,6 @@ std::unique_ptr<AbstractTexture> CreateInvalidColorTexture()
 
 std::unique_ptr<AbstractTexture> CreateInvalidCubemapTexture()
 {
-#ifdef __APPLE__
-  // TODO: figure out cube map oddness on Apple (specifically Metal)
-  return nullptr;
-#else
   const TextureConfig tex_config{
       1, 1, 1, 6, 1, AbstractTextureFormat::RGBA8, 0, AbstractTextureType::Texture_CubeMap};
   auto texture = g_gfx->CreateTexture(tex_config, "Invalid Cubemap Texture");
@@ -43,7 +40,6 @@ std::unique_ptr<AbstractTexture> CreateInvalidCubemapTexture()
     texture->Load(0, tex_config.width, tex_config.height, 1, pixel.data(), pixel.size(), i);
   }
   return texture;
-#endif
 }
 
 std::unique_ptr<AbstractTexture> CreateInvalidArrayTexture()

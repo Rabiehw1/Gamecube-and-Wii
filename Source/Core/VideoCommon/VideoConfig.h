@@ -1,5 +1,6 @@
 // Copyright 2008 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 
 // IMPORTANT: UI etc should modify g_Config. Graphics code should read g_ActiveConfig.
 // The reason for this is to get rid of race conditions etc when the configuration
@@ -310,9 +311,6 @@ struct VideoConfig final
   int iSaveTargetId = 0;  // TODO: Should be dropped
   u32 iMissingColorValue = 0;
   bool bFastTextureSampling = false;
-#ifdef __APPLE__
-  bool bNoMipmapping = false;  // Used by macOS fifoci to work around an M1 bug
-#endif
 
   // Stereoscopy
   StereoMode stereo_mode{};
@@ -324,10 +322,6 @@ struct VideoConfig final
 
   // D3D only config, mostly to be merged into the above
   int iAdapter = 0;
-
-  // Metal only config
-  TriState iManuallyUploadBuffers = TriState::Auto;
-  TriState iUsePresentDrawable = TriState::Auto;
 
   // Enable API validation layers, currently only supported with Vulkan.
   bool bEnableValidationLayer = false;
@@ -348,9 +342,6 @@ struct VideoConfig final
   // -1 uses an automatic number based on the CPU threads.
   int iShaderCompilerThreads = 0;
   int iShaderPrecompilerThreads = 0;
-
-  // Loading custom drivers on Android
-  std::string customDriverLibraryName;
 
   // Vertex loader
   VertexLoaderType vertex_loader_type;

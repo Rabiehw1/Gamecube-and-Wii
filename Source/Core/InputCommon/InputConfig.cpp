@@ -1,5 +1,6 @@
 // Copyright 2010 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 
 #include "InputCommon/InputConfig.h"
 
@@ -185,16 +186,8 @@ bool InputConfig::IsControllerControlledByGamepadDevice(int index) const
 
   const auto& controller = m_controllers.at(index).get()->GetDefaultDevice();
 
-  // By default on Android, no device is selected
-  if (controller.source == "")
-    return false;
-
-  // Filter out anything which obviously not a gamepad
-  return !((controller.source == "Quartz")      // OSX Quartz Keyboard/Mouse
-           || (controller.source == "XInput2")  // Linux and BSD Keyboard/Mouse
-           || (controller.source == "Android" && controller.cid <= 0)  // Android non-gamepad device
-           || (controller.source == "DInput" &&
-               controller.name == "Keyboard Mouse"));  // Windows Keyboard/Mouse
+  return !controller.source.empty() &&
+         !(controller.source == "DInput" && controller.name == "Keyboard Mouse");
 }
 
 void InputConfig::GenerateControllerTextures(const Common::IniFile& file)

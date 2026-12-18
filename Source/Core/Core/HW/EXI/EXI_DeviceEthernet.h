@@ -1,5 +1,6 @@
 // Copyright 2008 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 
 #pragma once
 
@@ -10,9 +11,7 @@
 #include <vector>
 #include "SFML/Network/IpAddress.hpp"
 
-#ifdef _WIN32
 #include <windows.h>
-#endif
 
 #include <SFML/Network.hpp>
 #ifdef HAVE_CPPIPC
@@ -347,22 +346,15 @@ private:
     void RecvStop() override;
 
   protected:
-#if defined(WIN32) || defined(__linux__) || defined(__APPLE__) || defined(__FreeBSD__) ||          \
-    defined(__OpenBSD__)
     std::thread readThread;
     Common::Flag readEnabled;
     Common::Flag readThreadShutdown;
     static void ReadThreadHandler(TAPNetworkInterface* self);
-#endif
-#if defined(_WIN32)
     HANDLE mHAdapter = INVALID_HANDLE_VALUE;
     OVERLAPPED mReadOverlapped = {};
     OVERLAPPED mWriteOverlapped = {};
     std::vector<u8> mWriteBuffer;
     bool mWritePending = false;
-#elif defined(__linux__) || defined(__APPLE__) || defined(__FreeBSD__) || defined(__OpenBSD__)
-    int fd = -1;
-#endif
   };
 
   class TAPServerNetworkInterface : public NetworkInterface
@@ -411,8 +403,6 @@ private:
     bool m_chat_osd_enabled;
     bool m_bba_link_up = false;
     bool m_bba_failure_notified = false;
-#if defined(WIN32) || defined(__linux__) || defined(__APPLE__) || defined(__FreeBSD__) ||          \
-    defined(__OpenBSD__) || defined(__NetBSD__) || defined(__HAIKU__)
     sf::UdpSocket m_sf_socket;
     sf::IpAddress m_sf_recipient_ip = sf::IpAddress::Any;
     char m_in_frame[9004]{};
@@ -421,7 +411,6 @@ private:
     Common::Flag m_read_enabled;
     Common::Flag m_read_thread_shutdown;
     static void ReadThreadHandler(XLinkNetworkInterface* self);
-#endif
   };
 
   class BuiltInBBAInterface : public NetworkInterface
@@ -455,14 +444,11 @@ private:
     Common::MACAddress m_router_mac{};
     std::map<u32, Common::MACAddress> m_arp_table;
     sf::TcpListener m_upnp_httpd;
-#if defined(WIN32) || defined(__linux__) || defined(__APPLE__) || defined(__FreeBSD__) ||          \
-    defined(__OpenBSD__) || defined(__NetBSD__) || defined(__HAIKU__)
     NetworkRef m_network_ref;
     std::thread m_read_thread;
     Common::Flag m_read_enabled;
     Common::Flag m_read_thread_shutdown;
     static void ReadThreadHandler(BuiltInBBAInterface* self);
-#endif
     void WriteToQueue(std::vector<u8> data);
     bool WillQueueOverrun() const;
     void PollData(std::size_t* datasize);

@@ -1,5 +1,6 @@
 // Copyright 2008 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 // Modified by Gekko and Broadway contributors on 2026-12-18 for product identity and services.
 
 #include "Core/PowerPC/Jit64/Jit.h"
@@ -14,9 +15,7 @@
 #include <fmt/ostream.h>
 
 // for the PROFILER stuff
-#ifdef _WIN32
 #include <windows.h>
-#endif
 
 #include "Common/CommonTypes.h"
 #include "Common/GekkoDisassembler.h"

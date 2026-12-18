@@ -1,5 +1,6 @@
 // Copyright 2008 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 
 // Most of the code in this file is from:
 // GCNcrypt - GameCube AR Crypto Program
@@ -16,9 +17,7 @@
 #include <utility>
 #include <vector>
 
-#ifdef _WIN32
 #include <windows.h>
-#endif
 
 #include "Common/CommonTypes.h"
 #include "Common/MsgHandler.h"

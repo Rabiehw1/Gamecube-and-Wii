@@ -19,6 +19,13 @@ Gekko and Broadway started from a clean copy of [Dolphin](https://dolphin-emu.or
 developed here as their own emulators. Dolphin is by the Dolphin Team and is licensed
 GPL-2.0-or-later; so are Gekko and Broadway (see `COPYING` and `LICENSES/`).
 
+## Supported platform
+
+Gekko and Broadway target Windows only. Both use the same emulator core and Qt frontend.
+Build both executables when testing changes to shared code. Keep the existing Windows x64
+and ARM64 target definitions. Platform-specific files inside third-party libraries belong to
+those libraries and do not imply host support.
+
 ## Requirements
 
 64-bit Windows 10 or 11 and a GPU with Direct3D 11.1, Vulkan 1.1 or OpenGL 4.4.
@@ -118,7 +125,6 @@ running application's name, including when an English string is used as fallback
 The Dolphin project provides the optional NetPlay traversal server, public IP
 lookup, lobby and Wii system update relay. These services are external to this
 project. Configurable endpoints are under NetPlay and Wii settings.
-
 
 `Externals/` holds the third-party libraries Dolphin uses, each under its own licence
 (`LICENSES/`). The GameCube DSP ROM and fonts in `Data/Sys/GC` are free replacements written by

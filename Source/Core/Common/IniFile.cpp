@@ -1,5 +1,6 @@
 // Copyright 2008 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 
 #include "Common/IniFile.h"
 
@@ -268,12 +269,6 @@ bool IniFile::Load(const std::string& filename, bool keep_current_data)
     if (first_line && line.substr(0, 3) == "\xEF\xBB\xBF")
       line.remove_prefix(3);
     first_line = false;
-
-#ifndef _WIN32
-    // Check for CRLF eol and convert it to LF
-    if (!line.empty() && line.back() == '\r')
-      line.remove_suffix(1);
-#endif
 
     if (!line.empty())
     {

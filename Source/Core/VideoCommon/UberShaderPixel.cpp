@@ -1,5 +1,6 @@
 // Copyright 2015 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 
 #include "VideoCommon/UberShaderPixel.h"
 
@@ -78,32 +79,6 @@ ShaderCode GenPixelShader(APIType api_type, const ShaderHostConfig& host_config,
   if (per_pixel_lighting)
     WriteLightingFunction(out);
 
-#ifdef __APPLE__
-  // Framebuffer fetch is only supported by Metal, so ensure that we're running Vulkan (MoltenVK)
-  // if we want to use it.
-  if (api_type == APIType::Vulkan || api_type == APIType::Metal)
-  {
-    if (use_dual_source)
-    {
-      out.Write("FRAGMENT_OUTPUT_LOCATION_INDEXED(0, 0) out vec4 ocol0;\n"
-                "FRAGMENT_OUTPUT_LOCATION_INDEXED(0, 1) out vec4 ocol1;\n");
-    }
-    else
-    {
-      // Metal doesn't support a single unified variable for both input and output,
-      // so when using framebuffer fetch, we declare the input separately below.
-      out.Write("FRAGMENT_OUTPUT_LOCATION(0) out vec4 {};\n",
-                use_framebuffer_fetch ? "real_ocol0" : "ocol0");
-    }
-
-    if (use_framebuffer_fetch)
-    {
-      // Subpass inputs will be converted to framebuffer fetch by SPIRV-Cross.
-      out.Write("INPUT_ATTACHMENT_BINDING(0, 0, 0) uniform subpassInput in_ocol0;\n");
-    }
-  }
-  else
-#endif
   {
     if (use_framebuffer_fetch)
     {

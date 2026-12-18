@@ -1,5 +1,6 @@
 // Copyright 2015 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 
 #include "Core/HW/GCKeyboardEmu.h"
 
@@ -184,7 +185,6 @@ void GCKeyboard::LoadDefaults(const ControllerInterface& ciface)
   m_keys3x->SetControlExpression(15, "F11");
   m_keys4x->SetControlExpression(0, "F12");
 
-#ifdef _WIN32
   m_keys0x->SetControlExpression(0, "HOME");
   m_keys0x->SetControlExpression(1, "END");
   m_keys0x->SetControlExpression(2, "PRIOR");
@@ -225,128 +225,4 @@ void GCKeyboard::LoadDefaults(const ControllerInterface& ciface)
   m_keys5x->SetControlExpression(2, "UP");
   m_keys5x->SetControlExpression(3, "RIGHT");
   m_keys5x->SetControlExpression(4, "RETURN");
-#elif __APPLE__
-  m_keys0x->SetControlExpression(0, "Home");
-  m_keys0x->SetControlExpression(1, "End");
-  m_keys0x->SetControlExpression(2, "`Page Up`");
-  m_keys0x->SetControlExpression(3, "`Page Down`");
-  m_keys0x->SetControlExpression(4, "");  // Scroll lock
-
-  m_keys2x->SetControlExpression(9, "`-`");
-  m_keys2x->SetControlExpression(10, "Paragraph");
-  m_keys2x->SetControlExpression(11, "");  // Print Scr
-  m_keys2x->SetControlExpression(12, "`'`");
-  m_keys2x->SetControlExpression(13, "`[`");
-  m_keys2x->SetControlExpression(14, "`=`");
-  m_keys2x->SetControlExpression(15, "`Keypad *`");
-  m_keys3x->SetControlExpression(0, "`]`");
-  m_keys3x->SetControlExpression(1, "`,`");
-  m_keys3x->SetControlExpression(2, "`.`");
-  m_keys3x->SetControlExpression(3, "`/`");
-  m_keys3x->SetControlExpression(4, "`\\`");
-
-  m_keys4x->SetControlExpression(1, "Escape");
-  m_keys4x->SetControlExpression(2, "Insert");
-  m_keys4x->SetControlExpression(3, "Delete");
-  m_keys4x->SetControlExpression(4, "`;`");
-  m_keys4x->SetControlExpression(5, "Backspace");
-  m_keys4x->SetControlExpression(6, "Tab");
-  m_keys4x->SetControlExpression(7, "`Caps Lock`");
-  m_keys4x->SetControlExpression(8, "`Left Shift`");
-  m_keys4x->SetControlExpression(9, "`Right Shift`");
-  m_keys4x->SetControlExpression(10, "`Left Control`");
-  m_keys4x->SetControlExpression(11, "`Right Alt`");
-  m_keys4x->SetControlExpression(12, "`Left Command`");
-  m_keys4x->SetControlExpression(13, "Space");
-  m_keys4x->SetControlExpression(14, "`Right Command`");
-  m_keys4x->SetControlExpression(15, "");  // Menu
-
-  m_keys5x->SetControlExpression(0, "`Left Arrow`");
-  m_keys5x->SetControlExpression(1, "`Down Arrow`");
-  m_keys5x->SetControlExpression(2, "`Up Arrow`");
-  m_keys5x->SetControlExpression(3, "`Right Arrow`");
-  m_keys5x->SetControlExpression(4, "Return");
-#elif ANDROID
-  m_keys0x->SetControlExpression(0, "`Move Home`");
-  m_keys0x->SetControlExpression(1, "`Move End`");
-  m_keys0x->SetControlExpression(2, "`Page Up`");
-  m_keys0x->SetControlExpression(3, "`Page Down`");
-  m_keys0x->SetControlExpression(4, "`Scroll Lock`");
-
-  m_keys2x->SetControlExpression(9, "`Minus`");
-  m_keys2x->SetControlExpression(10, "`Grave`");
-  m_keys2x->SetControlExpression(11, "`PrtSc SysRq`");
-  m_keys2x->SetControlExpression(12, "`Apostrophe`");
-  m_keys2x->SetControlExpression(13, "`Left Bracket`");
-  m_keys2x->SetControlExpression(14, "``Equals``");
-  m_keys2x->SetControlExpression(15, "`Numpad Multiply`");
-  m_keys3x->SetControlExpression(0, "`Right Bracket`");
-  m_keys3x->SetControlExpression(1, "`Comma`");
-  m_keys3x->SetControlExpression(2, "`Period`");
-  m_keys3x->SetControlExpression(3, "`Slash`");
-  m_keys3x->SetControlExpression(4, "`Backslash`");
-
-  m_keys4x->SetControlExpression(1, "`Escape`");
-  m_keys4x->SetControlExpression(2, "`Insert`");
-  m_keys4x->SetControlExpression(3, "`Delete`");
-  m_keys4x->SetControlExpression(4, "`Semicolon`");
-  m_keys4x->SetControlExpression(5, "`Backspace`");
-  m_keys4x->SetControlExpression(6, "`Tab`");
-  m_keys4x->SetControlExpression(7, "`Caps Lock`");
-  m_keys4x->SetControlExpression(8, "`Left Shift`");
-  m_keys4x->SetControlExpression(9, "`Right Shift`");
-  m_keys4x->SetControlExpression(10, "`Left Ctrl`");
-  m_keys4x->SetControlExpression(11, "`Right Alt`");
-  m_keys4x->SetControlExpression(12, "`Left Meta`");
-  m_keys4x->SetControlExpression(13, "`Space`");
-  m_keys4x->SetControlExpression(14, "`Right Meta`");
-  m_keys4x->SetControlExpression(15, "`Menu`");
-
-  m_keys5x->SetControlExpression(0, "`Left`");
-  m_keys5x->SetControlExpression(1, "`Down`");
-  m_keys5x->SetControlExpression(2, "`Up`");
-  m_keys5x->SetControlExpression(3, "`Right`");
-  m_keys5x->SetControlExpression(4, "`Enter`");
-#else  // linux
-  m_keys0x->SetControlExpression(0, "Home");
-  m_keys0x->SetControlExpression(1, "End");
-  m_keys0x->SetControlExpression(2, "Prior");
-  m_keys0x->SetControlExpression(3, "Next");
-  m_keys0x->SetControlExpression(4, "Scroll_Lock");
-
-  m_keys2x->SetControlExpression(9, "minus");
-  m_keys2x->SetControlExpression(10, "grave");
-  m_keys2x->SetControlExpression(11, "Print");
-  m_keys2x->SetControlExpression(12, "apostrophe");
-  m_keys2x->SetControlExpression(13, "bracketleft");
-  m_keys2x->SetControlExpression(14, "equal");
-  m_keys2x->SetControlExpression(15, "KP_Multiply");
-  m_keys3x->SetControlExpression(0, "bracketright");
-  m_keys3x->SetControlExpression(1, "comma");
-  m_keys3x->SetControlExpression(2, "period");
-  m_keys3x->SetControlExpression(3, "slash");
-  m_keys3x->SetControlExpression(4, "backslash");
-
-  m_keys4x->SetControlExpression(1, "Escape");
-  m_keys4x->SetControlExpression(2, "Insert");
-  m_keys4x->SetControlExpression(3, "Delete");
-  m_keys4x->SetControlExpression(4, "semicolon");
-  m_keys4x->SetControlExpression(5, "BackSpace");
-  m_keys4x->SetControlExpression(6, "Tab");
-  m_keys4x->SetControlExpression(7, "Caps_Lock");
-  m_keys4x->SetControlExpression(8, "Shift_L");
-  m_keys4x->SetControlExpression(9, "Shift_R");
-  m_keys4x->SetControlExpression(10, "Control_L");
-  m_keys4x->SetControlExpression(11, "Alt_R");
-  m_keys4x->SetControlExpression(12, "Super_L");
-  m_keys4x->SetControlExpression(13, "space");
-  m_keys4x->SetControlExpression(14, "Super_R");
-  m_keys4x->SetControlExpression(15, "Menu");
-
-  m_keys5x->SetControlExpression(0, "Left");
-  m_keys5x->SetControlExpression(1, "Down");
-  m_keys5x->SetControlExpression(2, "Up");
-  m_keys5x->SetControlExpression(3, "Right");
-  m_keys5x->SetControlExpression(4, "Return");
-#endif
 }

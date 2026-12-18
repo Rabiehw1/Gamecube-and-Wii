@@ -1,5 +1,6 @@
 // Copyright 2014 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 
 #include "UICommon/UICommon.h"
 
@@ -8,11 +9,9 @@
 #include <cmath>
 #include <locale>
 #include <memory>
-#ifdef _WIN32
 #include <shlobj.h>  // for SHGetFolderPath
 
 #include <wil/resource.h>
-#endif
 
 #include <fmt/format.h>
 
@@ -48,14 +47,6 @@
 #include "VideoCommon/Statistics.h"
 #include "VideoCommon/VideoBackendBase.h"
 #include "VideoCommon/VideoConfig.h"
-
-#ifdef HAVE_QTDBUS
-#include "UICommon/DBusUtils.h"
-#endif
-
-#ifdef __APPLE__
-#include <IOKit/pwr_mgt/IOPMLib.h>
-#endif
 
 namespace UICommon
 {
@@ -207,13 +198,7 @@ void ShutdownControllers()
 void SetLocale(std::string locale_name)
 {
   auto set_locale = [](const std::string& locale) {
-#ifdef __linux__
-    std::string adjusted_locale = locale;
-    if (!locale.empty())
-      adjusted_locale += ".UTF-8";
-#else
     const std::string& adjusted_locale = locale;
-#endif
 
     // setlocale sets the C locale, and global sets the C and C++ locales, so the call to setlocale
     // would be redundant if it wasn't for not having any other good way to check whether
@@ -225,13 +210,8 @@ void SetLocale(std::string locale_name)
     return true;
   };
 
-#ifdef _WIN32
   constexpr char PREFERRED_SEPARATOR = '-';
   constexpr char OTHER_SEPARATOR = '_';
-#else
-  constexpr char PREFERRED_SEPARATOR = '_';
-  constexpr char OTHER_SEPARATOR = '-';
-#endif
 
   // Users who use a system language other than English are unlikely to prefer American date and
   // time formats, so let's explicitly request "en_GB" if Dolphin's language is set to "en".
@@ -292,13 +272,8 @@ void CreateDirectories()
   File::CreateFullPath(File::GetUserPath(D_STATESAVES_IDX));
   File::CreateFullPath(File::GetUserPath(D_ASM_ROOT_IDX));
   File::CreateFullPath(File::GetUserPath(D_WFSROOT_IDX));
-#ifndef ANDROID
   File::CreateFullPath(File::GetUserPath(D_THEMES_IDX));
   File::CreateFullPath(File::GetUserPath(D_STYLES_IDX));
-#else
-  // Disable media scanning in directories with a .nomedia file
-  File::CreateEmptyFile(File::GetUserPath(D_COVERCACHE_IDX) + DIR_SEP NOMEDIA_FILE);
-#endif
 }
 
 void SetUserDirectory(std::string custom_path)
@@ -311,94 +286,12 @@ void SetUserDirectory(std::string custom_path)
   }
 
   std::string user_path;
-#ifdef _WIN32
   // Gekko and Broadway keep their settings, saves and caches in a User folder
   // next to the executable (Arcadia installs each app in its own folder and
   // normally passes the folder with -u). They never read or write Dolphin's
   // registry keys or its folders in Documents or AppData, so they cannot mix
   // with a Dolphin install.
   user_path = File::GetExeDirectory() + DIR_SEP PORTABLE_USER_DIR DIR_SEP;
-#else
-  if (File::IsDirectory(ROOT_DIR DIR_SEP EMBEDDED_USER_DIR))
-  {
-    user_path = ROOT_DIR DIR_SEP EMBEDDED_USER_DIR DIR_SEP;
-  }
-  else
-  {
-    const char* env_path = getenv("DOLPHIN_EMU_USERPATH");
-    const char* home = getenv("HOME");
-    if (!home)
-      home = getenv("PWD");
-    if (!home)
-      home = "";
-    std::string home_path = std::string(home) + DIR_SEP;
-
-    // On a non-Apple and non-Android POSIX system, there are 4 cases:
-    // 1. GetExeDirectory()/portable.txt exists
-    //    -> Use GetExeDirectory()/User
-    // 2. $DOLPHIN_EMU_USERPATH is set
-    //    -> Use $DOLPHIN_EMU_USERPATH
-    // 3. ~/.dolphin-emu directory exists, and we're not in flatpak
-    //    -> Use ~/.dolphin-emu
-    // 4. Default
-    //    -> Use XDG basedir, see
-    //    http://standards.freedesktop.org/basedir-spec/basedir-spec-latest.html
-    //
-    // On macOS:
-    // 1. GetExeDirectory()/portable.txt exists
-    //    -> Use GetExeDirectory()/User
-    // 2. $DOLPHIN_EMU_USERPATH is set
-    //    -> Use $DOLPHIN_EMU_USERPATH
-    // 3. Default
-    //
-    // On Android, custom_path is set, so this code path is never reached.
-    std::string exe_path = File::GetExeDirectory();
-    if (File::Exists(exe_path + DIR_SEP "portable.txt"))
-    {
-      user_path = exe_path + DIR_SEP PORTABLE_USER_DIR DIR_SEP;
-    }
-    else if (env_path)
-    {
-      user_path = env_path;
-    }
-#if defined(__APPLE__) || defined(ANDROID)
-    else
-    {
-      user_path = home_path + NORMAL_USER_DIR DIR_SEP;
-    }
-#else
-    else
-    {
-      user_path = home_path + "." NORMAL_USER_DIR DIR_SEP;
-
-      if (File::Exists("/.flatpak-info") || !File::Exists(user_path))
-      {
-        const char* data_home = getenv("XDG_DATA_HOME");
-        std::string data_path =
-            std::string(data_home && data_home[0] == '/' ? data_home :
-                                                           (home_path + ".local" DIR_SEP "share")) +
-            DIR_SEP NORMAL_USER_DIR DIR_SEP;
-
-        const char* config_home = getenv("XDG_CONFIG_HOME");
-        std::string config_path =
-            std::string(config_home && config_home[0] == '/' ? config_home :
-                                                               (home_path + ".config")) +
-            DIR_SEP NORMAL_USER_DIR DIR_SEP;
-
-        const char* cache_home = getenv("XDG_CACHE_HOME");
-        std::string cache_path =
-            std::string(cache_home && cache_home[0] == '/' ? cache_home : (home_path + ".cache")) +
-            DIR_SEP NORMAL_USER_DIR DIR_SEP;
-
-        File::SetUserPath(D_USER_IDX, data_path);
-        File::SetUserPath(D_CONFIG_IDX, config_path);
-        File::SetUserPath(D_CACHE_IDX, cache_path);
-        return;
-      }
-    }
-#endif
-  }
-#endif
   File::SetUserPath(D_USER_IDX, std::move(user_path));
 }
 
@@ -423,37 +316,9 @@ void InhibitScreenSaver(bool inhibit)
   // Inhibit the screensaver. Depending on the operating system this may also
   // disable low-power states and/or screen dimming.
 
-#ifdef HAVE_QTDBUS
-  DBusUtils::InhibitScreenSaver(inhibit);
-#endif
-
-#ifdef _WIN32
   // Prevents Windows from sleeping, turning off the display, or idling
   SetThreadExecutionState(ES_CONTINUOUS |
                           (inhibit ? (ES_DISPLAY_REQUIRED | ES_SYSTEM_REQUIRED) : 0));
-#endif
-
-#ifdef __APPLE__
-  static IOPMAssertionID s_power_assertion = kIOPMNullAssertionID;
-  if (inhibit)
-  {
-    CFStringRef reason_for_activity = CFSTR("Emulation Running");
-    if (IOPMAssertionCreateWithName(kIOPMAssertionTypePreventUserIdleDisplaySleep,
-                                    kIOPMAssertionLevelOn, reason_for_activity,
-                                    &s_power_assertion) != kIOReturnSuccess)
-    {
-      s_power_assertion = kIOPMNullAssertionID;
-    }
-  }
-  else
-  {
-    if (s_power_assertion != kIOPMNullAssertionID)
-    {
-      IOPMAssertionRelease(s_power_assertion);
-      s_power_assertion = kIOPMNullAssertionID;
-    }
-  }
-#endif
 }
 
 std::string FormatSize(u64 bytes, int decimals)

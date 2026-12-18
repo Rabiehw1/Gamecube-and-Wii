@@ -1,5 +1,6 @@
 // Copyright 2024 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 
 #include "DolphinQt/QtUtils/QtUtils.h"
 
@@ -11,17 +12,11 @@
 #include <QProcess>
 #include <QScreen>
 
-#if defined(QT_DBUS_LIB)
-#include <QDBusConnectionInterface>
-#include <QDBusInterface>
-#endif
-
 #include "Common/Logging/Log.h"
 #include "Common/StringUtil.h"
 
 namespace
 {
-
 void ShowFolderOfFile(std::string_view file_path)
 {
   // Remove everything after the last separator in the game's path, resulting in the parent
@@ -43,7 +38,6 @@ void ShowFolderOfFile(std::string_view file_path)
 
 namespace QtUtils
 {
-
 void ShowFourDigitYear(QDateTimeEdit* widget)
 {
   if (!widget->displayFormat().contains(QStringLiteral("yyyy")))
@@ -103,49 +97,12 @@ void CenterOnParentWindow(QWidget* const widget)
 
 void ShowFileInFolder(std::string_view file_path)
 {
-#if defined(QT_DBUS_LIB)
-  QDBusInterface dbus{QString::fromLatin1("org.freedesktop.DBus"),
-                      QString::fromLatin1("/org/freedesktop/DBus"),
-                      QString::fromLatin1("org.freedesktop.DBus")};
-
-  dbus.call(QString::fromLatin1("StartServiceByName"),
-            QString::fromLatin1("org.freedesktop.FileManager1"), 0u);
-
-  QDBusInterface iface{QString::fromLatin1("org.freedesktop.FileManager1"),
-                       QString::fromLatin1("/org/freedesktop/FileManager1"),
-                       QString::fromLatin1("org.freedesktop.FileManager1")};
-  if (iface.isValid())
-  {
-    QStringList urls;
-    urls << QUrl::fromLocalFile(QString::fromUtf8(file_path)).toString();
-
-    const QDBusReply<void> reply = iface.call(QString::fromLatin1("ShowItems"), urls, QString{});
-    if (reply.isValid())
-      return;
-
-    const auto& err = reply.error();
-    WARN_LOG_FMT(COMMON, "DBus call failed: {} - {}", err.name().toStdString(),
-                 err.message().toStdString());
-  }
-  else
-  {
-    WARN_LOG_FMT(COMMON, "Invalid DBus interface: {}", iface.lastError().message().toStdString());
-  }
-
-#elif defined(_WIN32)
   if (QProcess{}.startDetached(QString::fromLatin1("explorer.exe"),
                                {QString::fromLatin1("/select"), QString::fromLatin1(","),
                                 QDir::toNativeSeparators(QString::fromUtf8(file_path))}))
   {
     return;
   }
-#elif defined(__APPLE__)
-  if (QProcess{}.startDetached(QString::fromLatin1("open"),
-                               {QString::fromLatin1("-R"), QString::fromUtf8(file_path)}))
-  {
-    return;
-  }
-#endif
 
   // Fall back on failure or unsupported platforms.
   ShowFolderOfFile(file_path);

@@ -1,3 +1,4 @@
+# Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 if(NOT DEFINED target OR NOT DEFINED link)
     message(FATAL_ERROR "`target` and `link` must be defined")
 endif()
@@ -7,9 +8,7 @@ if(result EQUAL 0)
   return()
 endif()
 
-if(WIN32)
-  set(hint "On Windows, enable Developer Mode to allow symlinks (https://learn.microsoft.com/windows/advanced-settings/developer-mode).")
-endif()
+set(hint "On Windows, enable Developer Mode to allow symlinks (https://learn.microsoft.com/windows/advanced-settings/developer-mode).")
 message(WARNING "Symlink failed (${result}). Falling back to copying. ${hint}")
 
 file(REMOVE_RECURSE "${link}")

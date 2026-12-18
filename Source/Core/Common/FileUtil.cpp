@@ -1,5 +1,6 @@
 // Copyright 2008 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 // Modified by Gekko and Broadway contributors on 2026-12-18 for product identity and services.
 
 #include "Common/FileUtil.h"
@@ -19,17 +20,10 @@
 #include "Common/CommonFuncs.h"
 #include "Common/CommonPaths.h"
 #include "Common/CommonTypes.h"
-#ifdef ANDROID
-#include "Common/Assert.h"
-#endif
-#ifdef __APPLE__
-#include "Common/DynamicLibrary.h"
-#endif
 #include "Common/IOFile.h"
 #include "Common/Logging/Log.h"
 #include "Common/StringUtil.h"
 
-#ifdef _WIN32
 #include <windows.h>
 #include <commdlg.h>  // for GetSaveFileName
 #include <direct.h>   // getcwd
@@ -37,66 +31,17 @@
 #include <objbase.h>  // guid stuff
 #include <shellapi.h>
 #include <shlwapi.h>
-#else
-#include <libgen.h>
-#include <stdlib.h>
-#include <unistd.h>
-#endif
-
-#if defined(__APPLE__)
-#include <CoreFoundation/CFBundle.h>
-#include <CoreFoundation/CFString.h>
-#include <CoreFoundation/CFURL.h>
-#include <mach-o/dyld.h>
-#include <sys/param.h>
-#endif
-
-#ifdef ANDROID
-#include "jni/AndroidCommon/AndroidCommon.h"
-#endif
-
-#if defined(__FreeBSD__)
-#include <sys/sysctl.h>
-#endif
 
 namespace fs = std::filesystem;
 
 namespace File
 {
-#ifdef ANDROID
-static std::string s_android_sys_directory;
-static std::string s_android_driver_directory;
-static std::string s_android_lib_directory;
-#endif
-
-#ifdef __APPLE__
-static Common::DynamicLibrary s_security_framework;
-
-using DolSecTranslocateIsTranslocatedURL = Boolean (*)(CFURLRef path, bool* isTranslocated,
-                                                       CFErrorRef* __nullable error);
-using DolSecTranslocateCreateOriginalPathForURL = CFURLRef
-__nullable (*)(CFURLRef translocatedPath, CFErrorRef* __nullable error);
-
-static DolSecTranslocateIsTranslocatedURL s_is_translocated_url;
-static DolSecTranslocateCreateOriginalPathForURL s_create_orig_path;
-#endif
-
 FileInfo::FileInfo(const std::string& path) : FileInfo(path.c_str())
 {
 }
 
 FileInfo::FileInfo(const char* path)
 {
-#ifdef ANDROID
-  if (IsPathAndroidContent(path))
-  {
-    const jlong result = GetAndroidContentSizeAndIsDirectory(path);
-    m_status.type((result == -2) ? fs::file_type::directory : fs::file_type::regular);
-    m_size = (result >= 0) ? result : 0;
-    m_exists = result != -1;
-  }
-  else
-#endif
   {
     const auto fs_path = StringToPath(path);
     std::error_code error;
@@ -153,16 +98,6 @@ bool IsFile(const std::string& path)
 bool Delete(const std::string& filename, IfAbsentBehavior behavior)
 {
   DEBUG_LOG_FMT(COMMON, "{}: file {}", __func__, filename);
-
-#ifdef ANDROID
-  if (filename.starts_with("content://"))
-  {
-    const bool success = DeleteAndroidContent(filename);
-    if (!success)
-      WARN_LOG_FMT(COMMON, "{} failed on {}", __func__, filename);
-    return success;
-  }
-#endif
 
   auto native_path = StringToPath(filename);
   std::error_code error;
@@ -291,23 +226,10 @@ bool Rename(const std::string& srcFilename, const std::string& destFilename)
   return !error;
 }
 
-#ifndef _WIN32
-static void FSyncPath(const char* path)
-{
-  int fd = open(path, O_RDONLY);
-  if (fd != -1)
-  {
-    fsync(fd);
-    close(fd);
-  }
-}
-#endif
-
 bool RenameSync(const std::string& srcFilename, const std::string& destFilename)
 {
   if (!Rename(srcFilename, destFilename))
     return false;
-#ifdef _WIN32
   int fd = -1;
   // XXX is this really needed?
   errno_t err = _wsopen_s(&fd, UTF8ToWString(srcFilename).c_str(), _O_RDONLY, _SH_DENYNO,
@@ -318,15 +240,6 @@ bool RenameSync(const std::string& srcFilename, const std::string& destFilename)
       ERROR_LOG_FMT(COMMON, "{} sync failed on {}: {}", __func__, srcFilename, err);
     close(fd);
   }
-#else
-  char* path = strdup(srcFilename.c_str());
-  FSyncPath(path);
-  FSyncPath(dirname(path));
-  free(path);
-  path = strdup(destFilename.c_str());
-  FSyncPath(dirname(path));
-  free(path);
-#endif
   return true;
 }
 
@@ -387,60 +300,13 @@ bool CreateEmptyFile(const std::string& filename)
   return true;
 }
 
-#ifdef ANDROID
-static FSTEntry ScanDirectoryTreeAndroidContent(std::string directory, bool recursive)
-{
-  FSTEntry parent_entry;
-  parent_entry.physicalName = directory;
-  parent_entry.isDirectory = true;
-  parent_entry.size = 0;
-
-  for (const auto& child_name : GetAndroidContentChildNames(directory))
-  {
-    const auto physical_name = directory + DIR_SEP + child_name;
-    const FileInfo file_info(physical_name);
-    FSTEntry entry;
-
-    entry.isDirectory = file_info.IsDirectory();
-    if (entry.isDirectory)
-    {
-      if (recursive)
-        entry = ScanDirectoryTreeAndroidContent(physical_name, true);
-      else
-        entry.size = 0;
-      parent_entry.size += entry.size;
-    }
-    else
-    {
-      entry.size = file_info.GetSize();
-    }
-    entry.virtualName = child_name;
-    entry.physicalName = physical_name;
-
-    ++parent_entry.size;
-    parent_entry.children.push_back(entry);
-  }
-
-  return parent_entry;
-}
-#endif
-
 // Recursive or non-recursive list of files and directories under directory.
 FSTEntry ScanDirectoryTree(const std::string& directory, bool recursive)
 {
   DEBUG_LOG_FMT(COMMON, "{}: directory {}", __func__, directory);
 
-#ifdef ANDROID
-  if (IsPathAndroidContent(directory))
-    return ScanDirectoryTreeAndroidContent(directory, recursive);
-#endif
-
   auto path_to_physical_name = [](const fs::path& path) {
-#ifdef _WIN32
     return WStringToUTF8(path.generic_wstring());
-#else
-    return PathToString(path);
-#endif
   };
 
   auto dirent_to_fstent = [&](const fs::directory_entry& entry) {
@@ -634,7 +500,6 @@ bool SetCurrentDir(const std::string& directory)
 
 std::string CreateTempDir()
 {
-#ifdef _WIN32
   TCHAR temp[MAX_PATH];
   if (!GetTempPath(MAX_PATH, temp))
     return "";
@@ -654,13 +519,6 @@ std::string CreateTempDir()
     return "";
   dir = ReplaceAll(dir, "\\", DIR_SEP);
   return dir;
-#else
-  const char* base = getenv("TMPDIR") ?: "/tmp";
-  std::string path = std::string(base) + "/BroadwayWii.XXXXXX";
-  if (!mkdtemp(&path[0]))
-    return "";
-  return path;
-#endif
 }
 
 std::string GetTempFilenameForAtomicWrite(std::string path)
@@ -672,56 +530,8 @@ std::string GetTempFilenameForAtomicWrite(std::string path)
   return std::move(path) + ".xxx";
 }
 
-#if defined(__APPLE__)
-std::string GetBundleDirectory()
-{
-  CFURLRef bundle_ref = CFBundleCopyBundleURL(CFBundleGetMainBundle());
-
-  // Starting in macOS Sierra, apps downloaded from the Internet may be
-  // "translocated" to a read-only DMG and executed from there. This is
-  // done to prevent a scenario where an attacker can replace a trusted
-  // app's resources to load untrusted code.
-  //
-  // We should return Dolphin's actual location on the filesystem in
-  // this function, so bundle_ref will be untranslocated if necessary.
-  //
-  // More information: https://objective-see.com/blog/blog_0x15.html
-
-  // The APIs to deal with translocated paths are private, so we have
-  // to dynamically load them from the Security framework.
-  //
-  // The headers can be found under "Security" on opensource.apple.com:
-  // Security/OSX/libsecurity_translocate/lib/SecTranslocate.h
-  if (!s_security_framework.IsOpen())
-  {
-    s_security_framework.Open("/System/Library/Frameworks/Security.framework/Security");
-    s_security_framework.GetSymbol("SecTranslocateIsTranslocatedURL", &s_is_translocated_url);
-    s_security_framework.GetSymbol("SecTranslocateCreateOriginalPathForURL", &s_create_orig_path);
-  }
-
-  bool is_translocated = false;
-  s_is_translocated_url(bundle_ref, &is_translocated, nullptr);
-
-  if (is_translocated)
-  {
-    CFURLRef untranslocated_ref = s_create_orig_path(bundle_ref, nullptr);
-    CFRelease(bundle_ref);
-    bundle_ref = untranslocated_ref;
-  }
-
-  char app_bundle_path[MAXPATHLEN];
-  CFStringRef bundle_path = CFURLCopyFileSystemPath(bundle_ref, kCFURLPOSIXPathStyle);
-  CFStringGetFileSystemRepresentation(bundle_path, app_bundle_path, sizeof(app_bundle_path));
-  CFRelease(bundle_ref);
-  CFRelease(bundle_path);
-
-  return app_bundle_path;
-}
-#endif
-
 std::string GetExePath()
 {
-#ifdef _WIN32
   auto exe_path = Common::GetModuleName(nullptr);
   if (!exe_path)
     return {};
@@ -730,32 +540,6 @@ std::string GetExePath()
   if (error)
     return {};
   return PathToString(exe_path_absolute);
-#elif defined(__APPLE__)
-  return GetBundleDirectory();
-#elif defined(__FreeBSD__)
-  int name[4]{CTL_KERN, KERN_PROC, KERN_PROC_PATHNAME, -1};
-  size_t length = 0;
-  if (sysctl(name, 4, nullptr, &length, nullptr, 0) != 0 || length == 0)
-    return {};
-  std::string dolphin_exe_path(length, '\0');
-  if (sysctl(name, 4, dolphin_exe_path.data(), &length, nullptr, 0) != 0)
-    return {};
-  return dolphin_exe_path;
-#elif defined(__OpenBSD__) && defined(HAVE_GETEXECPATH)
-  char dolphin_exe_path[PATH_MAX];
-  if (getexecpath(dolphin_exe_path, sizeof(dolphin_exe_path)) != 0)
-    return {};
-  return dolphin_exe_path;
-#else
-  char dolphin_exe_path[PATH_MAX];
-  ssize_t len = ::readlink("/proc/self/exe", dolphin_exe_path, sizeof(dolphin_exe_path));
-  if (len == -1 || len == sizeof(dolphin_exe_path))
-  {
-    len = 0;
-  }
-  dolphin_exe_path[len] = '\0';
-  return dolphin_exe_path;
-#endif
 }
 
 std::string GetExeDirectory()
@@ -766,27 +550,15 @@ std::string GetExeDirectory()
 static std::string CreateSysDirectoryPath()
 {
 #define SYS_FOLDER_NAME "Sys"
-#if defined __APPLE__
-#define SYSDATA_DIR "Contents/Resources/" SYS_FOLDER_NAME
-#else
 #define SYSDATA_DIR DATA_DIR SYS_FOLDER_NAME
-#endif
 
   std::string sys_directory;
 
-#if defined(__APPLE__)
-  sys_directory = GetBundleDirectory() + DIR_SEP SYSDATA_DIR DIR_SEP;
-#elif defined ANDROID
-  sys_directory = s_android_sys_directory + DIR_SEP;
-  ASSERT_MSG(COMMON, !s_android_sys_directory.empty(), "Sys directory has not been set");
-#else
   const std::string local_sys_directory = GetExeDirectory() + DIR_SEP SYS_FOLDER_NAME DIR_SEP;
   if (IsDirectory(local_sys_directory))
     sys_directory = local_sys_directory;
   else
     sys_directory = SYSDATA_DIR DIR_SEP;
-
-#endif
 
   INFO_LOG_FMT(COMMON, "CreateSysDirectoryPath: Setting to {}", sys_directory);
   return sys_directory;
@@ -797,44 +569,6 @@ const std::string& GetSysDirectory()
   static const std::string sys_directory = CreateSysDirectoryPath();
   return sys_directory;
 }
-
-#ifdef ANDROID
-void SetSysDirectory(const std::string& path)
-{
-  INFO_LOG_FMT(COMMON, "Setting Sys directory to {}", path);
-  ASSERT_MSG(COMMON, s_android_sys_directory.empty(), "Sys directory already set to {}",
-             s_android_sys_directory);
-  s_android_sys_directory = path;
-}
-
-void SetGpuDriverDirectories(const std::string& path, const std::string& lib_path)
-{
-  INFO_LOG_FMT(COMMON, "Setting Driver directory to {} and library path to {}", path, lib_path);
-  ASSERT_MSG(COMMON, s_android_driver_directory.empty(), "Driver directory already set to {}",
-             s_android_driver_directory);
-  ASSERT_MSG(COMMON, s_android_lib_directory.empty(), "Library directory already set to {}",
-             s_android_lib_directory);
-  s_android_driver_directory = path;
-  s_android_lib_directory = lib_path;
-}
-
-const std::string GetGpuDriverDirectory(unsigned int dir_index)
-{
-  switch (dir_index)
-  {
-  case D_GPU_DRIVERS_EXTRACTED:
-    return s_android_driver_directory + DIR_SEP GPU_DRIVERS_EXTRACTED DIR_SEP;
-  case D_GPU_DRIVERS_TMP:
-    return s_android_driver_directory + DIR_SEP GPU_DRIVERS_TMP DIR_SEP;
-  case D_GPU_DRIVERS_HOOKS:
-    return s_android_lib_directory;
-  case D_GPU_DRIVERS_FILE_REDIRECT:
-    return s_android_driver_directory + DIR_SEP GPU_DRIVERS_FILE_REDIRECT DIR_SEP;
-  }
-  return "";
-}
-
-#endif
 
 static std::string s_user_paths[NUM_PATH_INDICES];
 static void RebuildUserDirectories(unsigned int dir_index)
@@ -875,7 +609,6 @@ static void RebuildUserDirectories(unsigned int dir_index)
     s_user_paths[D_LOGS_IDX] = s_user_paths[D_USER_IDX] + LOGS_DIR DIR_SEP;
     s_user_paths[D_THEMES_IDX] = s_user_paths[D_USER_IDX] + THEMES_DIR DIR_SEP;
     s_user_paths[D_STYLES_IDX] = s_user_paths[D_USER_IDX] + STYLES_DIR DIR_SEP;
-    s_user_paths[D_PIPES_IDX] = s_user_paths[D_USER_IDX] + PIPES_DIR DIR_SEP;
     s_user_paths[D_WFSROOT_IDX] = s_user_paths[D_USER_IDX] + WFSROOT_DIR DIR_SEP;
     s_user_paths[D_BACKUP_IDX] = s_user_paths[D_USER_IDX] + BACKUP_DIR DIR_SEP;
     s_user_paths[D_RESOURCEPACK_IDX] = s_user_paths[D_USER_IDX] + RESOURCEPACK_DIR DIR_SEP;
@@ -904,12 +637,6 @@ static void RebuildUserDirectories(unsigned int dir_index)
     s_user_paths[F_GCSRAM_IDX] = s_user_paths[D_GCUSER_IDX] + GC_SRAM;
     s_user_paths[F_WIISDCARDIMAGE_IDX] = s_user_paths[D_LOAD_IDX] + WII_SD_CARD_IMAGE;
     s_user_paths[F_WIISYSCONF_IDX] = s_user_paths[D_WIISYSCONF_IDX] + WII_SYSCONF;
-
-    s_user_paths[D_MEMORYWATCHER_IDX] = s_user_paths[D_USER_IDX] + MEMORYWATCHER_DIR DIR_SEP;
-    s_user_paths[F_MEMORYWATCHERLOCATIONS_IDX] =
-        s_user_paths[D_MEMORYWATCHER_IDX] + MEMORYWATCHER_LOCATIONS;
-    s_user_paths[F_MEMORYWATCHERSOCKET_IDX] =
-        s_user_paths[D_MEMORYWATCHER_IDX] + MEMORYWATCHER_SOCKET;
 
     s_user_paths[D_GBAUSER_IDX] = s_user_paths[D_USER_IDX] + GBA_USER_DIR DIR_SEP;
     s_user_paths[D_GBASAVES_IDX] = s_user_paths[D_GBAUSER_IDX] + GBASAVES_DIR DIR_SEP;
@@ -996,7 +723,6 @@ void SetUserPath(unsigned int dir_index, std::string path)
   if (path.empty())
     return;
 
-#ifdef _WIN32
   // On Windows, replace all '\' with '/' since we assume the latter in various places in the
   // codebase.
   for (char& c : path)
@@ -1004,7 +730,6 @@ void SetUserPath(unsigned int dir_index, std::string path)
     if (c == '\\')
       c = '/';
   }
-#endif
 
   // Directories should end with a separator, files should not.
   while (path.ends_with('/'))

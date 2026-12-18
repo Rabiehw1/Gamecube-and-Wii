@@ -1,5 +1,6 @@
 // Copyright 2021 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 // Modified by Gekko and Broadway contributors on 2026-12-18 for product identity and services.
 
 #ifdef HAS_LIBMGBA
@@ -36,10 +37,6 @@
 #include "Core/Host.h"
 #include "Core/NetPlayProto.h"
 #include "Core/System.h"
-
-#ifdef ANDROID
-#include "jni/AndroidCommon/AndroidCommon.h"
-#endif
 
 namespace HW::GBA
 {
@@ -117,10 +114,6 @@ static VFile* OpenROM_Zip(const char* path)
 
 static VFile* OpenReadOnlyFile(const char* path)
 {
-#ifdef ANDROID
-  if (IsPathAndroidContent(path))
-    return VFileFromFD(OpenAndroidContent(path, "r"));
-#endif
   return VFileOpen(path, O_RDONLY);
 }
 

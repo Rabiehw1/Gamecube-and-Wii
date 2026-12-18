@@ -1,5 +1,6 @@
 // Copyright 2018 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 
 #pragma once
 
@@ -31,21 +32,8 @@ public:
   void Stop();
 
   static std::unique_ptr<Platform> CreateHeadlessPlatform();
-#ifdef HAVE_X11
-  static std::unique_ptr<Platform> CreateX11Platform();
-#endif
 
-#ifdef __linux__
-  static std::unique_ptr<Platform> CreateFBDevPlatform();
-#endif
-
-#ifdef _WIN32
   static std::unique_ptr<Platform> CreateWin32Platform();
-#endif
-
-#ifdef __APPLE__
-  static std::unique_ptr<Platform> CreateMacOSPlatform();
-#endif
 
 protected:
   void UpdateRunningFlag();

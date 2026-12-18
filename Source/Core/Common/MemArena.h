@@ -1,5 +1,6 @@
 // Copyright 2008 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 
 #pragma once
 
@@ -7,17 +8,12 @@
 #include <string_view>
 #include <vector>
 
-#ifdef __APPLE__
-#include <mach/mach.h>
-#endif
-
 #include "Common/Align.h"
 #include "Common/CommonTypes.h"
 #include "Common/DynamicLibrary.h"
 
 namespace Common
 {
-#ifdef _WIN32
 struct WindowsMemoryRegion;
 
 struct WindowsMemoryFunctions
@@ -28,7 +24,6 @@ struct WindowsMemoryFunctions
   void* m_address_VirtualAlloc2 = nullptr;
   void* m_address_MapViewOfFile3 = nullptr;
 };
-#endif
 
 // This class lets you create a block of anonymous RAM, and then arbitrarily map views into it.
 // Multiple views can mirror the same section of the block, which makes it very convenient for
@@ -134,7 +129,6 @@ public:
   size_t GetPageSize() const;
 
 private:
-#ifdef _WIN32
   WindowsMemoryRegion* EnsureSplitRegionForMapping(void* address, size_t size);
   bool JoinRegionsAfterUnmap(void* address, size_t size);
 
@@ -142,17 +136,6 @@ private:
   void* m_reserved_region = nullptr;
   void* m_memory_handle = nullptr;
   WindowsMemoryFunctions m_memory_functions;
-#elif defined(__APPLE__)
-  vm_address_t m_shm_address = 0;
-  vm_size_t m_shm_size = 0;
-
-  vm_address_t m_region_address = 0;
-  vm_size_t m_region_size = 0;
-#else
-  int m_shm_fd = 0;
-  void* m_reserved_region = nullptr;
-  std::size_t m_reserved_region_size = 0;
-#endif
 };
 
 // This class represents a single fixed-size memory region where the individual memory pages are
@@ -199,36 +182,30 @@ public:
   ///
   void EnsureMemoryPageWritable(size_t offset)
   {
-#ifdef _WIN32
     const size_t block_index = offset / WINDOWS_BLOCK_SIZE;
     if (m_writable_block_handles[block_index] == nullptr)
       MakeMemoryBlockWritable(block_index);
-#endif
   }
 
   void EnsureMemoryPagesWritable(size_t offset, size_t size)
   {
-#ifdef _WIN32
     const size_t end_offset = offset + size;
     for (size_t i = Common::AlignDown(offset, WINDOWS_BLOCK_SIZE); i < end_offset;
          i += WINDOWS_BLOCK_SIZE)
     {
       EnsureMemoryPageWritable(i);
     }
-#endif
   }
 
 private:
   void* m_memory = nullptr;
   size_t m_size = 0;
 
-#ifdef _WIN32
   void* m_zero_block = nullptr;
   WindowsMemoryFunctions m_memory_functions;
   std::vector<void*> m_writable_block_handles;
 
   void MakeMemoryBlockWritable(size_t offset);
-#endif
 };
 
 }  // namespace Common

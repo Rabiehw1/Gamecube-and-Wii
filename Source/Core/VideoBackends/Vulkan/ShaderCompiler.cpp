@@ -1,5 +1,6 @@
 // Copyright 2016 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 
 #include "VideoBackends/Vulkan/ShaderCompiler.h"
 
@@ -36,7 +37,6 @@ static const char SHADER_HEADER[] = R"(
   #define VARYING_LOCATION(x) layout(location = x)
   #define FORCE_EARLY_Z layout(early_fragment_tests) in
 
-  // Metal framebuffer fetch helpers.
   #define FB_FETCH_VALUE subpassLoad(in_ocol0)
 
   // hlsl to glsl function translation
@@ -103,11 +103,6 @@ static std::string GetShaderCode(std::string_view source, std::string_view heade
     full_source_code.append(header);
     if (g_vulkan_context->SupportsShaderSubgroupOperations())
       full_source_code.append(SUBGROUP_HELPER_HEADER, subgroup_helper_header_length);
-    if (DriverDetails::HasBug(DriverDetails::BUG_INVERTED_IS_HELPER))
-    {
-      full_source_code.append("#define gl_HelperInvocation !gl_HelperInvocation "
-                              "// Work around broken AMD Metal driver\n");
-    }
     if (DriverDetails::HasBug(DriverDetails::BUG_BROKEN_SUBGROUP_OPS_WITH_DISCARD))
       full_source_code.append("#define BROKEN_SUBGROUP_WITH_DISCARD 1\n");
     full_source_code.append(source);

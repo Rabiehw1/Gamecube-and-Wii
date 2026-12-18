@@ -1,5 +1,6 @@
 // Copyright 2017 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 // Modified by Gekko and Broadway contributors on 2026-12-18 for product identity and services.
 
 #include "Common/Product.h"
@@ -13,9 +14,7 @@
 #include "Core/Config/MainSettings.h"
 #include "Core/System.h"
 
-#ifdef _WIN32
 #include <objbase.h>
-#endif
 
 // ~10 ms - needs to be at least 240 for surround
 constexpr u32 BUFFER_SAMPLES = 512;
@@ -65,7 +64,6 @@ void CubebStream::GBAStateCallback(cubeb_stream* stream, void* user_data, cubeb_
 }
 
 CubebStream::CubebStream()
-#ifdef _WIN32
     : m_work_queue("Cubeb Worker")
 {
   m_work_queue.PushBlocking([this] {
@@ -74,19 +72,14 @@ CubebStream::CubebStream()
     m_should_couninit = result == S_OK || result == S_FALSE;
   });
 }
-#else
-    = default;
-#endif
 
 bool CubebStream::Init()
 {
   bool return_value = false;
 
-#ifdef _WIN32
   if (!m_coinit_success)
     return false;
   m_work_queue.PushBlocking([this, &return_value] {
-#endif
     m_ctx = CubebUtils::GetContext();
     if (m_ctx)
     {
@@ -204,9 +197,7 @@ bool CubebStream::Init()
       }
     }
 
-#ifdef _WIN32
   });
-#endif
 
   return return_value;
 }
@@ -215,11 +206,9 @@ bool CubebStream::SetRunning(bool running)
 {
   bool return_value = false;
 
-#ifdef _WIN32
   if (!m_coinit_success)
     return false;
   m_work_queue.PushBlocking([this, running, &return_value] {
-#endif
     if (running)
     {
       return_value = cubeb_stream_start(m_stream) == CUBEB_OK;
@@ -248,18 +237,14 @@ bool CubebStream::SetRunning(bool running)
           cubeb_stream_stop(gs);
       }
     }
-#ifdef _WIN32
   });
-#endif
 
   return return_value;
 }
 
 CubebStream::~CubebStream()
 {
-#ifdef _WIN32
   m_work_queue.PushBlocking([this] {
-#endif
     cubeb_stream_stop(m_stream);
     cubeb_stream_destroy(m_stream);
     for (auto& ws : m_wiimote_streams)
@@ -280,7 +265,6 @@ CubebStream::~CubebStream()
         gs = nullptr;
       }
     }
-#ifdef _WIN32
     if (m_should_couninit)
     {
       m_should_couninit = false;
@@ -288,19 +272,14 @@ CubebStream::~CubebStream()
     }
     m_coinit_success = false;
   });
-#endif
   m_ctx.reset();
 }
 
 void CubebStream::SetVolume(int volume)
 {
-#ifdef _WIN32
   if (!m_coinit_success)
     return;
   m_work_queue.PushBlocking([this, volume] {
-#endif
     cubeb_stream_set_volume(m_stream, volume / 100.0f);
-#ifdef _WIN32
   });
-#endif
 }

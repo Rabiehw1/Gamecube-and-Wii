@@ -1,11 +1,11 @@
 // Copyright 2008 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 
 #pragma once
 
 #include "AudioCommon/SoundStream.h"
 
-#ifdef _WIN32
 #include <al.h>
 #include <alc.h>
 #include <alext.h>
@@ -25,7 +25,6 @@
 #define FRAME_SURROUND_FLOAT SURROUND_CHANNELS* SIZE_FLOAT
 #define FRAME_SURROUND_SHORT SURROUND_CHANNELS* SIZE_SHORT
 #define FRAME_SURROUND_INT32 SURROUND_CHANNELS* SIZE_INT32
-#endif  // _WIN32
 
 // From AL_EXT_float32
 #ifndef AL_FORMAT_STEREO_FLOAT32
@@ -48,7 +47,6 @@
 
 class OpenALStream final : public SoundStream
 {
-#ifdef _WIN32
 public:
   OpenALStream() = default;
   ~OpenALStream() override;
@@ -69,5 +67,4 @@ private:
   ALuint m_source = 0;
   ALfloat m_volume = 1;
 
-#endif  // _WIN32
 };

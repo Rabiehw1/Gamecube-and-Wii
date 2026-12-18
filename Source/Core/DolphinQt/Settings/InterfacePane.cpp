@@ -1,5 +1,6 @@
 // Copyright 2017 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 // Modified by Gekko and Broadway contributors on 2026-12-18 for product identity and services.
 
 #include "DolphinQt/Settings/InterfacePane.h"
@@ -156,10 +157,8 @@ void InterfacePane::CreateUI()
   m_combobox_userstyle->addItem(tr("(System)"), static_cast<int>(Settings::StyleType::System));
 
   // TODO: Support forcing light/dark on other OSes too.
-#ifdef _WIN32
   m_combobox_userstyle->addItem(tr("(Light)"), static_cast<int>(Settings::StyleType::Light));
   m_combobox_userstyle->addItem(tr("(Dark)"), static_cast<int>(Settings::StyleType::Dark));
-#endif
 
   m_combobox_userstyle->addItem(tr("(Fusion Light)"),
                                 static_cast<int>(Settings::StyleType::FusionLight));
@@ -240,11 +239,7 @@ void InterfacePane::CreateInGame()
   groupbox_layout->addWidget(m_checkbox_show_active_title);
   groupbox_layout->addWidget(m_checkbox_pause_on_focus_lost);
   groupbox_layout->addWidget(mouse_groupbox);
-#ifdef _WIN32
   groupbox_layout->addWidget(m_checkbox_lock_mouse);
-#else
-  m_checkbox_lock_mouse->hide();
-#endif
 }
 
 void InterfacePane::ConnectLayout()

@@ -1,5 +1,6 @@
 // Copyright 2008 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 
 #include "Common/x64ABI.h"
 
@@ -14,9 +15,7 @@ void XEmitter::ABI_CalculateFrameSize(BitSet32 mask, size_t rsp_alignment, size_
                                       size_t* shadowp, size_t* subtractionp, size_t* xmm_offsetp)
 {
   size_t shadow = 0;
-#if defined(_WIN32)
   shadow = 0x20;
-#endif
 
   int count = (mask & ABI_ALL_GPRS).Count();
   rsp_alignment -= count * 8;

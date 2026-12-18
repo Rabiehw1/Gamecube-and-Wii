@@ -1,5 +1,6 @@
 // Copyright 2008 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 
 #include "Common/StringUtil.h"
 
@@ -24,27 +25,12 @@
 #include "Common/CommonTypes.h"
 #include "Common/Logging/Log.h"
 
-#ifdef _WIN32
 #include <windows.h>
 #include <shellapi.h>
 constexpr u32 CODEPAGE_SHIFT_JIS = 932;
 constexpr u32 CODEPAGE_WINDOWS_1252 = 1252;
 
 #include "Common/Swap.h"
-#else
-#include <cerrno>
-#include <iconv.h>
-#include <locale.h>
-#endif
-
-#if !defined(_WIN32) && !defined(ANDROID) && !defined(__HAIKU__) && !defined(__OpenBSD__) &&       \
-    !defined(__NetBSD__)
-static locale_t GetCLocale()
-{
-  static locale_t c_locale = newlocale(LC_ALL_MASK, "C", nullptr);
-  return c_locale;
-}
-#endif
 
 std::string HexDump(const u8* data, size_t size)
 {
@@ -81,7 +67,6 @@ std::string HexDump(const u8* data, size_t size)
 
 bool CharArrayFromFormatV(char* out, int outsize, const char* format, va_list args)
 {
-#ifdef _WIN32
   // You would think *printf are simple, right? Iterate on each character,
   // if it's a format specifier handle it properly, etc.
   //
@@ -109,15 +94,6 @@ bool CharArrayFromFormatV(char* out, int outsize, const char* format, va_list ar
   if (!c_locale)
     c_locale = _create_locale(LC_ALL, "C");
   const int written_count = _vsnprintf_l(out, outsize, format, c_locale, args);
-#else
-#if !defined(ANDROID) && !defined(__HAIKU__) && !defined(__OpenBSD__) && !defined(__NetBSD__)
-  locale_t previousLocale = uselocale(GetCLocale());
-#endif
-  const int written_count = vsnprintf(out, outsize, format, args);
-#if !defined(ANDROID) && !defined(__HAIKU__) && !defined(__OpenBSD__) && !defined(__NetBSD__)
-  uselocale(previousLocale);
-#endif
-#endif
 
   if (written_count > 0 && written_count < outsize)
   {
@@ -141,30 +117,12 @@ std::string StringFromFormat(const char* format, ...)
 std::string StringFromFormatV(const char* format, va_list args)
 {
   char* buf = nullptr;
-#ifdef _WIN32
   int required = _vscprintf(format, args);
   buf = new char[required + 1];
   CharArrayFromFormatV(buf, required + 1, format, args);
 
   std::string temp = buf;
   delete[] buf;
-#else
-#if !defined(ANDROID) && !defined(__HAIKU__) && !defined(__OpenBSD__) && !defined(__NetBSD__)
-  locale_t previousLocale = uselocale(GetCLocale());
-#endif
-  if (vasprintf(&buf, format, args) < 0)
-  {
-    ERROR_LOG_FMT(COMMON, "Unable to allocate memory for string");
-    buf = nullptr;
-  }
-
-#if !defined(ANDROID) && !defined(__HAIKU__) && !defined(__OpenBSD__) && !defined(__NetBSD__)
-  uselocale(previousLocale);
-#endif
-
-  std::string temp = buf;
-  free(buf);
-#endif
   return temp;
 }
 
@@ -328,11 +286,7 @@ bool SplitPath(std::string_view full_path, std::string* path, std::string* filen
 
   size_t dir_end = full_path.find_last_of(
 // Windows needs the : included for something like just "C:" to be considered a directory
-#ifdef _WIN32
       "/:"
-#else
-      '/'
-#endif
   );
   if (std::string::npos == dir_end)
     dir_end = 0;
@@ -357,13 +311,11 @@ bool SplitPath(std::string_view full_path, std::string* path, std::string* filen
 
 void UnifyPathSeparators(std::string& path)
 {
-#ifdef _WIN32
   for (char& c : path)
   {
     if (c == '\\')
       c = '/';
   }
-#endif
 }
 
 std::string WithUnifiedPathSeparators(std::string path)
@@ -662,8 +614,6 @@ ReEncodeString(std::basic_string_view<InputCharType> input)
   return result;
 }
 
-#ifdef _WIN32
-
 static std::wstring CPToUTF16(u32 code_page, std::string_view input)
 {
   auto const size =
@@ -738,104 +688,6 @@ std::string UTF16BEToUTF8(const char16_t* str, size_t max_size)
   return WStringToUTF8(result);
 }
 
-#else
-
-template <typename T>
-static std::string CodeTo(const char* tocode, const char* fromcode, std::basic_string_view<T> input)
-{
-  std::string result;
-
-  auto* const conv_desc = iconv_open(tocode, fromcode);
-  if ((iconv_t)-1 == conv_desc)
-  {
-    ERROR_LOG_FMT(COMMON, "Iconv initialization failure [{}]: {}", fromcode,
-                  Common::LastStrerrorString());
-  }
-  else
-  {
-    size_t const in_bytes = sizeof(T) * input.size();
-    size_t const out_buffer_size = 4 * in_bytes;
-
-    std::string out_buffer;
-    out_buffer.resize(out_buffer_size);
-
-    auto* src_buffer = input.data();
-    size_t src_bytes = in_bytes;
-    auto* dst_buffer = out_buffer.data();
-    size_t dst_bytes = out_buffer.size();
-
-    while (src_bytes != 0)
-    {
-      size_t const iconv_result =
-          iconv(conv_desc, const_cast<char**>(reinterpret_cast<const char**>(&src_buffer)),
-                &src_bytes, &dst_buffer, &dst_bytes);
-      if ((size_t)-1 == iconv_result)
-      {
-        if (EILSEQ == errno || EINVAL == errno)
-        {
-          // Try to skip the bad character
-          if (src_bytes != 0)
-          {
-            --src_bytes;
-            ++src_buffer;
-          }
-        }
-        else
-        {
-          ERROR_LOG_FMT(COMMON, "iconv failure [{}]: {}", fromcode, Common::LastStrerrorString());
-          break;
-        }
-      }
-    }
-
-    out_buffer.resize(out_buffer_size - dst_bytes);
-    out_buffer.swap(result);
-
-    iconv_close(conv_desc);
-  }
-
-  return result;
-}
-
-template <typename T>
-static std::string CodeToUTF8(const char* fromcode, std::basic_string_view<T> input)
-{
-  return CodeTo("UTF-8", fromcode, input);
-}
-
-std::string CP1252ToUTF8(std::string_view input)
-{
-  // return CodeToUTF8("CP1252//TRANSLIT", input);
-  // return CodeToUTF8("CP1252//IGNORE", input);
-  return CodeToUTF8("CP1252", input);
-}
-
-std::string SHIFTJISToUTF8(std::string_view input)
-{
-  // return CodeToUTF8("CP932", input);
-  return CodeToUTF8("SJIS", input);
-}
-
-std::string UTF8ToSHIFTJIS(std::string_view input)
-{
-  return CodeTo("SJIS", "UTF-8", input);
-}
-
-std::string WStringToUTF8(std::wstring_view input)
-{
-  // Note: Without LE iconv expects a BOM.
-  // The "WCHAR_T" code would be appropriate, but it's apparently not in every iconv implementation.
-  return CodeToUTF8((sizeof(wchar_t) == 2) ? "UTF-16LE" : "UTF-32LE", input);
-}
-
-std::string UTF16BEToUTF8(const char16_t* str, size_t max_size)
-{
-  const char16_t* str_end = std::find(str, str + max_size, '\0');
-  return CodeToUTF8("UTF-16BE", std::u16string_view(str, static_cast<size_t>(str_end - str)));
-}
-
-#endif
-
 std::string UTF16ToUTF8(std::u16string_view input)
 {
   return ReEncodeString<UTF16Decoder<char16_t>, UTF8Encoder, char>(input);
@@ -869,7 +721,6 @@ std::string PathToString(const std::filesystem::path& path)
 
 namespace Common
 {
-#ifdef _WIN32
 std::vector<std::string> CommandLineToUtf8Argv(const wchar_t* command_line)
 {
   int nargs;
@@ -886,7 +737,6 @@ std::vector<std::string> CommandLineToUtf8Argv(const wchar_t* command_line)
   LocalFree(tokenized);
   return argv;
 }
-#endif
 
 std::string GetEscapedHtml(std::string html)
 {

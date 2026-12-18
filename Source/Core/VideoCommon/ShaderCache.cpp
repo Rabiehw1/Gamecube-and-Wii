@@ -1,5 +1,6 @@
 // Copyright 2018 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 
 #include "VideoCommon/ShaderCache.h"
 
@@ -1221,16 +1222,6 @@ void ShaderCache::QueueUberShaderPipelines()
         {
           // Not all GPUs need all the pipeline state compiled into shaders, so they tend to key
           // compiled shaders based on some subset of the pipeline state.
-          // Some test results:
-          //   (GPUs tested: AMD Radeon Pro 5600M, Nvidia GT 750M, Intel UHD 630,
-          //    Intel Iris Pro 5200, Apple M1)
-          // MacOS Metal:
-          //  - AMD, Nvidia, Intel GPUs: Shaders are keyed on vertex layout and whether or not
-          //    dual source blend is enabled.  That's it.
-          //  - Apple GPUs: Shaders are keyed on vertex layout and all blending settings.  We use
-          //    framebuffer fetch here, so the only blending settings used by ubershaders are the
-          //    alpha_update and color_update ones.  Also keyed on primitive type, but Metal
-          //    supports setting it to "unknown" and we do for ubershaders (but MoltenVK won't).
           // Windows Vulkan:
           //  - AMD, Nvidia: Definitely keyed on dual source blend, but the others seem more random
           //    Changing a setting on one shader will require a recompile, but changing the same
@@ -1387,7 +1378,7 @@ bool ShaderCache::CompileSharedPipelines()
       TLUTFormat format = static_cast<TLUTFormat>(i);
       auto shader = g_gfx->CreateShaderFromSource(
           ShaderStage::Pixel,
-          TextureConversionShaderTiled::GeneratePaletteConversionShader(format, m_api_type),
+          TextureConversionShaderTiled::GeneratePaletteConversionShader(format),
           nullptr, fmt::format("Palette conversion pixel shader: {}", format));
       if (!shader)
         return false;
@@ -1453,7 +1444,7 @@ ShaderCache::GetTextureDecodingShader(TextureFormat format,
     return iter->second.get();
 
   const std::string shader_source =
-      TextureConversionShaderTiled::GenerateDecodingShader(format, palette_format, APIType::OpenGL);
+      TextureConversionShaderTiled::GenerateDecodingShader(format, palette_format);
   if (shader_source.empty())
     return nullptr;
 

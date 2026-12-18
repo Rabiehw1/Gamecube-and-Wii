@@ -1,5 +1,6 @@
 // Copyright 2013 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 #pragma once
 #include <string>
 #include "Common/CommonTypes.h"
@@ -15,7 +16,6 @@ enum API
 {
   API_OPENGL = (1 << 0),
   API_VULKAN = (1 << 1),
-  API_METAL = (1 << 2),
 };
 
 // Enum of supported operating systems
@@ -23,13 +23,6 @@ enum OS
 {
   OS_ALL = (1 << 0),
   OS_WINDOWS = (1 << 1),
-  OS_LINUX = (1 << 2),
-  OS_OSX = (1 << 3),
-  OS_ANDROID = (1 << 4),
-  OS_FREEBSD = (1 << 5),
-  OS_OPENBSD = (1 << 6),
-  OS_NETBSD = (1 << 7),
-  OS_HAIKU = (1 << 8),
 };
 // Enum of known vendors
 // Tegra and Nvidia are separated out due to such substantial differences
@@ -45,7 +38,6 @@ enum Vendor
   VENDOR_TEGRA,
   VENDOR_VIVANTE,
   VENDOR_MESA,
-  VENDOR_APPLE,
   VENDOR_UNKNOWN
 };
 
@@ -65,8 +57,6 @@ enum Driver
   DRIVER_FREEDRENO,    // OSS Adreno driver
   DRIVER_IMGTEC,       // Official PowerVR driver
   DRIVER_VIVANTE,      // Official Vivante driver
-  DRIVER_PORTABILITY,  // Vulkan via Metal on macOS
-  DRIVER_APPLE,        // Metal on macOS
   DRIVER_UNKNOWN       // Unknown driver, default to official hardware driver
 };
 

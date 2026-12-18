@@ -1,5 +1,6 @@
 // Copyright 2017 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 
 #pragma once
 
@@ -67,10 +68,8 @@ private:
 
   QLabel* m_latency_label;
   ConfigSlider* m_latency_slider;
-#ifdef _WIN32
   QLabel* m_wasapi_device_label;
   ConfigStringChoice* m_wasapi_device_combo;
-#endif
 
   // Misc Settings
   ConfigBool* m_audio_fill_gaps;

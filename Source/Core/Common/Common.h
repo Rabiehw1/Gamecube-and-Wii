@@ -1,9 +1,8 @@
 // Copyright 2008 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 
 #pragma once
-
-#if defined _WIN32
 
 // Memory leak checks
 #define CHECK_HEAP_INTEGRITY()
@@ -26,8 +25,6 @@ struct CrtDebugBreak
 };
 // CrtDebugBreak breakAt(614);
 #endif  // end DEBUG/FAST
-
-#endif
 
 #ifdef _MSC_VER
 #define __getcwd _getcwd

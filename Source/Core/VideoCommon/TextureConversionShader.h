@@ -1,5 +1,6 @@
 // Copyright 2008 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 
 #pragma once
 
@@ -42,10 +43,9 @@ const DecodingShaderInfo* GetDecodingShaderInfo(TextureFormat format);
 std::pair<u32, u32> GetDispatchCount(const DecodingShaderInfo* info, u32 width, u32 height);
 
 // Returns the GLSL string containing the texture decoding shader for the specified format.
-std::string GenerateDecodingShader(TextureFormat format, std::optional<TLUTFormat> palette_format,
-                                   APIType api_type);
+std::string GenerateDecodingShader(TextureFormat format, std::optional<TLUTFormat> palette_format);
 
 // Returns the GLSL string containing the palette conversion shader for the specified format.
-std::string GeneratePaletteConversionShader(TLUTFormat palette_format, APIType api_type);
+std::string GeneratePaletteConversionShader(TLUTFormat palette_format);
 
 }  // namespace TextureConversionShaderTiled

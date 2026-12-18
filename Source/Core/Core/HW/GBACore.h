@@ -1,5 +1,6 @@
 // Copyright 2021 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 
 #pragma once
 
@@ -14,9 +15,6 @@
 
 #include <mgba/core/core.h>
 #include <mgba/core/interface.h>
-#if !defined(_WIN32)
-#define USE_PTHREADS  // Required for Mutex/Condition in mCoreSync.
-#endif
 #include <mgba/core/sync.h>
 #undef USE_PTHREADS
 #include <mgba/gba/interface.h>
@@ -35,7 +33,6 @@ class System;
 
 namespace HW::GBA
 {
-
 class Core;
 
 struct SIODriver : GBASIODriver

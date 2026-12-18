@@ -1,5 +1,6 @@
 // Copyright 2014 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 
 #pragma once
 
@@ -15,7 +16,6 @@ namespace UICommon
 void Init();
 void Shutdown();
 
-// Triggered from the Host-thread on Android before a potential process termination.
 [[nodiscard]] Common::EventHook AddFlushUnsavedDataCallback(std::function<void()> callback);
 void FlushUnsavedData();
 

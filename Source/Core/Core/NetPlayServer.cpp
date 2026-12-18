@@ -1,5 +1,6 @@
 // Copyright 2010 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 
 #include "Core/NetPlayServer.h"
 
@@ -69,20 +70,9 @@
 
 #include "UICommon/GameFile.h"
 
-#if !defined(_WIN32)
-#include <sys/socket.h>
-#ifdef __HAIKU__
-#define _BSD_SOURCE
-#include <bsd/ifaddrs.h>
-#elif !defined ANDROID
-#include <ifaddrs.h>
-#endif
-#include <arpa/inet.h>
-#else
 #include <iphlpapi.h>
 #include <winsock2.h>
 #include <ws2tcpip.h>
-#endif
 
 namespace NetPlay
 {
@@ -2363,7 +2353,6 @@ std::string NetPlayServer::GetInterfaceHost(const std::string& inter) const
 std::vector<std::pair<std::string, std::string>> NetPlayServer::GetInterfaceListInternal() const
 {
   std::vector<std::pair<std::string, std::string>> result;
-#if defined(_WIN32)
   ULONG buffer_size = 0;
   GetAdaptersAddresses(AF_INET, 0, nullptr, nullptr, &buffer_size);
 
@@ -2391,33 +2380,6 @@ std::vector<std::pair<std::string, std::string>> NetPlayServer::GetInterfaceList
   {
     WARN_LOG_FMT(NETPLAY, "GetAdaptersAddresses: {}", adapters_result);
   }
-#elif defined(ANDROID)
-// Android has no getifaddrs for some stupid reason.  If this
-// functionality ends up actually being used on Android, fix this.
-#else
-  ifaddrs* ifp = nullptr;
-  char buf[512];
-  if (getifaddrs(&ifp) != -1)
-  {
-    for (ifaddrs* curifp = ifp; curifp; curifp = curifp->ifa_next)
-    {
-      sockaddr* sa = curifp->ifa_addr;
-
-      if (sa == nullptr)
-        continue;
-      if (sa->sa_family != AF_INET)
-        continue;
-      sockaddr_in* sai = (struct sockaddr_in*)sa;
-      if (ntohl(((struct sockaddr_in*)sa)->sin_addr.s_addr) == 0x7f000001)
-        continue;
-      const char* ip = inet_ntop(sa->sa_family, &sai->sin_addr, buf, sizeof(buf));
-      if (ip == nullptr)
-        continue;
-      result.emplace_back(std::make_pair(curifp->ifa_name, ip));
-    }
-    freeifaddrs(ifp);
-  }
-#endif
   if (result.empty())
     result.emplace_back(std::make_pair("!local!", "127.0.0.1"));
   return result;

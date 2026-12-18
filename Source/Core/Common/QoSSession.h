@@ -1,5 +1,6 @@
 // Copyright 2017 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 
 #pragma once
 
@@ -28,12 +29,10 @@ public:
   bool Successful() const { return m_success; }
 
 private:
-#if defined(_WIN32)
   void* m_qos_handle = nullptr;
   unsigned long m_qos_flow_id = 0;
 
   ENetPeer* m_peer = nullptr;
-#endif
 
   bool m_success = false;
 };

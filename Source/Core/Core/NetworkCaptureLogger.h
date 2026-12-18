@@ -1,5 +1,6 @@
 // Copyright 2021 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 
 #pragma once
 
@@ -8,14 +9,8 @@
 #include <memory>
 #include <mutex>
 
-#ifdef _WIN32
 #include <winsock2.h>
 using socklen_t = int;
-#else
-#include <netinet/in.h>
-#include <sys/socket.h>
-#include <sys/types.h>
-#endif
 
 #include "Common/CommonTypes.h"
 

@@ -1,5 +1,6 @@
 // Copyright 2021 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 
 #include "DolphinQt/Config/WiimoteControllersWidget.h"
 
@@ -42,9 +43,7 @@
 #include "DolphinQt/Settings.h"
 #include "DolphinQt/Settings/USBDevicePicker.h"
 
-#if defined(_WIN32)
 #include "Core/HW//WiimoteReal/IOWin.h"
-#endif
 
 WiimoteControllersWidget::WiimoteControllersWidget(QWidget* parent) : QWidget(parent)
 {
@@ -170,12 +169,6 @@ static int GetLayoutHorizontalSpacing(const QGridLayout* layout)
   // Docs claim this is deprecated, but on macOS with Qt 5.8 this is the only one that actually
   // works.
   float pixel_ratio = QGuiApplication::primaryScreen()->devicePixelRatio();
-#ifdef __APPLE__
-  // TODO is this still required?
-  hspacing = pixel_ratio * style->pixelMetric(QStyle::PM_LayoutHorizontalSpacing);
-  if (hspacing >= 0)
-    return hspacing;
-#endif
 
   // Ripped from qtbase/src/widgets/styles/qcommonstyle.cpp
   return pixel_ratio * 6;
@@ -203,7 +196,6 @@ void WiimoteControllersWidget::CreateLayout()
           &WiimoteControllersWidget::OnWiimoteRefreshPressed);
   m_wiimote_refresh->setPopupMode(QToolButton::ToolButtonPopupMode::MenuButtonPopup);
 
-#if defined(_WIN32)
   m_wiimote_refresh_indicator->setPixmap(
       style()->standardIcon(QStyle::SP_BrowserReload).pixmap(16, 16));
 
@@ -216,7 +208,6 @@ void WiimoteControllersWidget::CreateLayout()
   m_wiimote_refresh->addAction(wiimote_reset_action);
   connect(wiimote_reset_action, &QAction::triggered, this,
           &WiimoteControllersWidget::TriggerHostWiimoteReset);
-#endif
 
   m_wiimote_pt_labels[0] = new QLabel(tr("Sync real Wii Remotes and pair them"));
   m_wiimote_pt_labels[1] = new QLabel(tr("Reset all saved Wii Remote pairings"));
@@ -530,7 +521,6 @@ void WiimoteControllersWidget::SaveSettings()
   SConfig::GetInstance().SaveSettings();
 }
 
-#if defined(_WIN32)
 void WiimoteControllersWidget::AsyncRefreshActionHelper(std::invocable<> auto func)
 {
   m_wiimote_refresh->setEnabled(false);
@@ -565,4 +555,3 @@ void WiimoteControllersWidget::TriggerHostWiimoteReset()
 {
   AsyncRefreshActionHelper(WiimoteReal::WiimoteScannerWindows::RemoveRememberedWiimotes);
 }
-#endif

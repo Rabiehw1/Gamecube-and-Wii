@@ -1,5 +1,6 @@
 // Copyright 2016 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 
 #include "Core/PowerPC/Jit64/RegCache/GPRRegCache.h"
 
@@ -92,13 +93,8 @@ OpArg GPRRegCache::GetPPCStateLocation(preg_t preg) const
 }
 
 static constexpr std::array<X64Reg, 11> ALLOCATION_ORDER = {
-#ifdef _WIN32
     RSI, RDI, R13, R14, R15, R8,
     R9,  R10, R11, R12, RCX
-#else
-    R12, R13, R14, R15, RSI, RDI,
-    R8,  R9,  R10, R11, RCX
-#endif
 };
 
 std::span<const X64Reg> GPRRegCache::GetAllocationOrder() const

@@ -1,5 +1,6 @@
 // Copyright 2008 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 
 #pragma once
 
@@ -39,11 +40,7 @@ constexpr u8 BLUETOOTH_INQUIRY_LENGTH = 3;
 // The 4 most significant bits of the first byte of an outgoing command must be
 // 0x50 if sending on the command channel and 0xA0 if sending on the interrupt
 // channel. On Mac and Linux we use interrupt channel; on Windows, command.
-#ifdef _WIN32
 constexpr u8 WR_SET_REPORT = 0x50;
-#else
-constexpr u8 WR_SET_REPORT = 0xA0;
-#endif
 
 constexpr u8 BT_INPUT = 0x01;
 constexpr u8 BT_OUTPUT = 0x02;
@@ -233,10 +230,6 @@ bool IsNewWiimote(const std::string& identifier);
 bool IsKnownDeviceId(const USBUtils::DeviceInfo&);
 
 void HandleWiimoteSourceChange(unsigned int wiimote_number);
-
-#ifdef ANDROID
-void InitAdapterClass();
-#endif
 
 void HandleWiimotesInControllerInterfaceSettingChange();
 void PopulateDevices();

@@ -1,5 +1,6 @@
 // Copyright 2015 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 // Modified by Gekko and Broadway contributors on 2026-12-18 for product identity and services,
 // and the Arcadia game menu.
 #include "DolphinQt/MainWindow.h"
@@ -73,16 +74,6 @@ public:
 #include <optional>
 #include <utility>
 #include <variant>
-
-#if defined(__unix__) || defined(__unix) || defined(__APPLE__)
-#include <signal.h>
-
-#include "QtUtils/SignalDaemon.h"
-#endif
-
-#ifndef _WIN32
-#include <qpa/qplatformnativeinterface.h>
-#endif
 
 #include "Common/Config/Config.h"
 #include "Common/FileUtil.h"
@@ -185,43 +176,12 @@ public:
 
 #include "VideoCommon/NetPlayChatUI.h"
 
-#ifdef HAVE_XRANDR
-#include "UICommon/X11Utils.h"
-// This #define within X11/X.h conflicts with our WiimoteSource enum.
-#undef None
-#endif
-
-#if defined(__unix__) || defined(__unix) || defined(__APPLE__)
-void MainWindow::OnSignal()
-{
-  close();
-}
-
-static void InstallSignalHandler()
-{
-  struct sigaction sa;
-  sa.sa_handler = &SignalDaemon::HandleInterrupt;
-  sigemptyset(&sa.sa_mask);
-  sa.sa_flags = SA_RESTART | SA_RESETHAND;
-  sigaction(SIGINT, &sa, nullptr);
-  sigaction(SIGTERM, &sa, nullptr);
-}
-#endif
-
 static WindowSystemType GetWindowSystemType()
 {
   // Determine WSI type based on Qt platform.
   QString platform_name = QGuiApplication::platformName();
   if (platform_name == QStringLiteral("windows"))
     return WindowSystemType::Windows;
-  else if (platform_name == QStringLiteral("cocoa"))
-    return WindowSystemType::MacOS;
-  else if (platform_name == QStringLiteral("xcb"))
-    return WindowSystemType::X11;
-  else if (platform_name == QStringLiteral("wayland"))
-    return WindowSystemType::Wayland;
-  else if (platform_name == QStringLiteral("haiku"))
-    return WindowSystemType::Haiku;
 
   ModalMessageBox::critical(
       nullptr, QStringLiteral("Error"),
@@ -235,18 +195,8 @@ static WindowSystemInfo GetWindowSystemInfo(QWindow* window)
   wsi.type = GetWindowSystemType();
 
   // Our Win32 Qt external doesn't have the private API.
-#if defined(WIN32) || defined(__APPLE__) || defined(__HAIKU__)
   wsi.render_window = window ? reinterpret_cast<void*>(window->winId()) : nullptr;
   wsi.render_surface = wsi.render_window;
-#else
-  QPlatformNativeInterface* pni = QGuiApplication::platformNativeInterface();
-  wsi.display_connection = pni->nativeResourceForWindow("display", window);
-  if (wsi.type == WindowSystemType::Wayland)
-    wsi.render_window = window ? pni->nativeResourceForWindow("surface", window) : nullptr;
-  else
-    wsi.render_window = window ? reinterpret_cast<void*>(window->winId()) : nullptr;
-  wsi.render_surface = wsi.render_window;
-#endif
   wsi.render_surface_scale = window ? static_cast<float>(window->devicePixelRatio()) : 1.0f;
 
   return wsi;
@@ -321,14 +271,6 @@ MainWindow::MainWindow(Core::System& system, std::unique_ptr<BootParameters> boo
   if (Config::Get(Config::RA_HARDCORE_ENABLED))
     OnHardcoreChanged();
 #endif  // USE_RETRO_ACHIEVEMENTS
-
-#if defined(__unix__) || defined(__unix) || defined(__APPLE__)
-  auto* daemon = new SignalDaemon(this);
-
-  connect(daemon, &SignalDaemon::InterruptReceived, this, &MainWindow::OnSignal);
-
-  InstallSignalHandler();
-#endif
 
   if (boot_parameters)
   {
@@ -1362,7 +1304,6 @@ void MainWindow::SetFullScreenResolution(bool fullscreen)
 {
   if (Config::Get(Config::MAIN_FULLSCREEN_DISPLAY_RES) == "Auto")
     return;
-#ifdef _WIN32
 
   if (!fullscreen)
   {
@@ -1380,10 +1321,6 @@ void MainWindow::SetFullScreenResolution(bool fullscreen)
 
   // Try To Set Selected Mode And Get Results.  NOTE: CDS_FULLSCREEN Gets Rid Of Start Bar.
   ChangeDisplaySettings(&screen_settings, CDS_FULLSCREEN);
-#elif defined(HAVE_XRANDR) && HAVE_XRANDR
-  if (m_xrr_config)
-    m_xrr_config->ToggleDisplayMode(fullscreen);
-#endif
 }
 
 void MainWindow::ShowRenderWidget()
@@ -1492,15 +1429,6 @@ void MainWindow::ShowSettingsWindow()
 {
   if (!m_settings_window)
   {
-#ifdef HAVE_XRANDR
-    if (GetWindowSystemType() == WindowSystemType::X11)
-    {
-      m_xrr_config = std::make_unique<X11Utils::XRRConfiguration>(
-          static_cast<Display*>(QGuiApplication::platformNativeInterface()->nativeResourceForWindow(
-              "display", windowHandle())),
-          winId());
-    }
-#endif
     m_settings_window = new SettingsWindow(this);
     InstallHotkeyFilter(m_settings_window);
   }

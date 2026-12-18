@@ -1,5 +1,6 @@
 // Copyright 2017 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 
 #include "Core/IOS/Network/IP/Top.h"
 
@@ -11,11 +12,6 @@
 #include <string>
 #include <utility>
 #include <vector>
-
-#ifndef _WIN32
-#include <netdb.h>
-#include <poll.h>
-#endif
 
 #include <fmt/format.h>
 
@@ -33,30 +29,11 @@
 #include "Core/System.h"
 #include "Core/WC24PatchEngine.h"
 
-#ifdef _WIN32
 #include <iphlpapi.h>
 #include <ws2tcpip.h>
 
 #define MALLOC(x) HeapAlloc(GetProcessHeap(), 0, (x))
 #define FREE(x) HeapFree(GetProcessHeap(), 0, (x))
-
-#else
-#include <arpa/inet.h>
-#include <ifaddrs.h>
-#include <netinet/in.h>
-#include <resolv.h>
-#include <sys/socket.h>
-#include <unistd.h>
-#endif
-
-#ifdef __ANDROID__
-#include "jni/AndroidCommon/AndroidCommon.h"
-#endif
-
-#ifdef __linux__
-#include <linux/netlink.h>
-#include <linux/rtnetlink.h>
-#endif
 
 auto format_as(addrinfo hints)
 {
@@ -76,14 +53,8 @@ namespace
 {
 const char* GaiStrError(s32 error)
 {
-#ifdef _WIN32
   // gai_strerror isn't thread safe on Windows
   return Common::DecodeNetworkError(error);
-#else
-  // Unlike Windows it doesn't return regular error codes
-  // e.g. EAI_AGAIN vs errno's EAGAIN
-  return gai_strerror(error);
-#endif
 }
 }  // namespace
 
@@ -204,7 +175,6 @@ static std::vector<InterfaceRouting> GetSystemInterfaceRouting()
 {
   std::vector<InterfaceRouting> routing_table;
 
-#ifdef _WIN32
   DWORD forward_table_size = 0;
   std::unique_ptr<MIB_IPFORWARDTABLE> forward_table;
   if (GetIpForwardTable(nullptr, &forward_table_size, FALSE) == ERROR_INSUFFICIENT_BUFFER)
@@ -232,142 +202,12 @@ static std::vector<InterfaceRouting> GetSystemInterfaceRouting()
     result = GetIpForwardTable(forward_table.get(), &forward_table_size, FALSE);
   }
 
-#elif defined(__linux__)
-  constexpr int BUFF_SIZE = 8192;
-  constexpr timeval socket_timeout{.tv_sec = 2, .tv_usec = 0};
-  unsigned int msg_seq = 0;
-  const int sock = socket(PF_NETLINK, SOCK_DGRAM, NETLINK_ROUTE);
-  if (sock < 0)
-  {
-    ERROR_LOG_FMT(IOS_NET, "Failed to open netlink socket, error {}", Common::StrNetworkError());
-    return {};
-  }
-
-  if (setsockopt(sock, SOL_SOCKET, SO_RCVTIMEO, static_cast<const void*>(&socket_timeout),
-                 sizeof(socket_timeout)) < 0)
-  {
-    ERROR_LOG_FMT(IOS_NET, "Failed to set netlink socket recv timeout: {}",
-                  Common::StrNetworkError());
-    return {};
-  }
-
-  Common::ScopeGuard socket_guard{[sock] { close(sock); }};
-  std::array<char, BUFF_SIZE> msg_buffer{};
-  auto nl_msg = reinterpret_cast<nlmsghdr*>(msg_buffer.data());
-  auto rt_msg = reinterpret_cast<rtmsg*>(NLMSG_DATA(nl_msg));
-  const unsigned int pid = getpid();
-
-  // prepare command/netlink packet
-  nl_msg->nlmsg_len = NLMSG_LENGTH(sizeof(rtmsg));  // Length of message.
-  nl_msg->nlmsg_type = RTM_GETROUTE;                // Get the routes from kernel routing table .
-
-  nl_msg->nlmsg_flags = NLM_F_DUMP | NLM_F_REQUEST;  // The message is a request for dump.
-  nl_msg->nlmsg_seq = msg_seq++;                     // Sequence of the message packet.
-  nl_msg->nlmsg_pid = pid;                           // PID of process sending the request.
-
-  // ship it
-  if (send(sock, nl_msg, nl_msg->nlmsg_len, 0) < 0)
-  {
-    ERROR_LOG_FMT(IOS_NET, "Failed to send netlink request ({})", Common::StrNetworkError());
-    return {};
-  }
-
-  // read response
-  unsigned int msg_len = 0;
-  msg_buffer.fill(0);
-
-  do
-  {
-    auto buf_ptr = msg_buffer.data() + msg_len;
-    const int read_len = recv(sock, buf_ptr, BUFF_SIZE - msg_len, 0);
-    if (read_len < 0)
-    {
-      ERROR_LOG_FMT(IOS_NET, "Failed to receive netlink response ({})", Common::StrNetworkError());
-      return {};
-    }
-
-    nl_msg = reinterpret_cast<nlmsghdr*>(buf_ptr);
-    if (NLMSG_OK(nl_msg, static_cast<unsigned int>(read_len)) == 0)
-    {
-      ERROR_LOG_FMT(IOS_NET, "Received netlink error response ({})",
-                    NLMSG_OK(nl_msg, static_cast<unsigned int>(read_len)));
-      return {};
-    }
-
-    if (nl_msg->nlmsg_type == NLMSG_ERROR)
-    {
-      auto err = reinterpret_cast<nlmsgerr*>(NLMSG_DATA(nl_msg));
-      if (nl_msg->nlmsg_len < NLMSG_LENGTH(sizeof(nlmsgerr)))
-      {
-        ERROR_LOG_FMT(IOS_NET, "Netlink message was truncated");
-      }
-      else
-      {
-        ERROR_LOG_FMT(IOS_NET, "Received netlink error {}: {}", err->error,
-                      Common::DecodeNetworkError(-err->error));
-      }
-      return {};
-    }
-
-    // if its the last msg, we are done
-    if (nl_msg->nlmsg_type == NLMSG_DONE)
-    {
-      break;
-    }
-
-    msg_len += read_len;
-    if ((nl_msg->nlmsg_flags & NLM_F_MULTI) == 0)
-    {
-      break;
-    }
-
-  } while (msg_len <= BUFF_SIZE && (nl_msg->nlmsg_seq != msg_seq || nl_msg->nlmsg_pid != pid));
-
-  // parse the response
-  nl_msg = reinterpret_cast<nlmsghdr*>(msg_buffer.data());
-  for (; NLMSG_OK(nl_msg, msg_len); nl_msg = NLMSG_NEXT(nl_msg, msg_len))
-  {
-    rt_msg = reinterpret_cast<rtmsg*>(NLMSG_DATA(nl_msg));
-
-    // only parse AF_INET, as the wii is ipv4 only
-    if (rt_msg->rtm_family != AF_INET)
-      continue;
-
-    auto rt_attr = reinterpret_cast<rtattr*>(RTM_RTA(rt_msg));
-    auto rt_len = RTM_PAYLOAD(nl_msg);
-    InterfaceRouting route = {};
-
-    // get netmask from the destination ip length and the rest from the response
-    for (; RTA_OK(rt_attr, rt_len); rt_attr = RTA_NEXT(rt_attr, rt_len))
-    {
-      switch (rt_attr->rta_type)
-      {
-      case RTA_GATEWAY:
-        route.gateway.s_addr = *reinterpret_cast<unsigned int*>(RTA_DATA(rt_attr));
-        break;
-      case RTA_DST:
-        route.destination.s_addr = *reinterpret_cast<unsigned int*>(RTA_DATA(rt_attr));
-        break;
-      case RTA_OIF:
-      default:
-        continue;
-      }
-    }
-    const auto mask = (route.destination.s_addr == 0 && rt_msg->rtm_dst_len == 0) ?
-                          0 :
-                          (1 << rt_msg->rtm_dst_len) - 1;
-    route.netmask.s_addr = mask;
-    routing_table.push_back(route);
-  }
-#endif
-
   return routing_table;
 }
 
 static std::optional<DefaultInterface> GetSystemDefaultInterface()
 {
   auto routing_table = GetSystemInterfaceRouting();
-#ifdef _WIN32
   std::unique_ptr<MIB_IPADDRTABLE> ip_table;
   DWORD ip_table_size = 0;
   if (GetIpAddrTable(nullptr, &ip_table_size, FALSE) == ERROR_INSUFFICIENT_BUFFER)
@@ -400,66 +240,6 @@ static std::optional<DefaultInterface> GetSystemDefaultInterface()
       }
     }
   }
-#elif defined(__ANDROID__)
-  const u32 addr = GetNetworkIpAddress();
-  const u32 prefix_length = GetNetworkPrefixLength();
-  const u32 netmask = (1 << prefix_length) - 1;
-  const u32 gateway = GetNetworkGateway();
-  // this isn't fully correct, but this will make calls to get the routing table at least return the
-  // gateway
-  if (routing_table.empty())
-    routing_table = {{0, 0, 0, gateway}};
-  if (addr || netmask || gateway)
-    return DefaultInterface{addr, netmask, gateway, routing_table};
-#else
-  // Assume that the address that is used to access the Internet corresponds
-  // to the default interface.
-  auto get_default_address = []() -> std::optional<in_addr> {
-    const int sock = socket(AF_INET, SOCK_DGRAM, 0);
-    Common::ScopeGuard sock_guard{[sock] { close(sock); }};
-
-    sockaddr_in addr{};
-    socklen_t length = sizeof(addr);
-    addr.sin_family = AF_INET;
-    // The address and port are irrelevant -- no packet is actually sent. These just need to be set
-    // to a valid IP and port.
-    addr.sin_addr.s_addr = inet_addr("8.8.8.8");
-    addr.sin_port = htons(53);
-    if (connect(sock, reinterpret_cast<const sockaddr*>(&addr), sizeof(addr)) == -1)
-      return {};
-    if (getsockname(sock, reinterpret_cast<sockaddr*>(&addr), &length) == -1)
-      return {};
-    return addr.sin_addr;
-  };
-
-  auto get_addr = [](const sockaddr* addr) {
-    return reinterpret_cast<const sockaddr_in*>(addr)->sin_addr;
-  };
-
-  const auto default_interface_address = get_default_address();
-  if (!default_interface_address)
-    return {};
-
-  ifaddrs* iflist;
-  if (getifaddrs(&iflist) != 0)
-    return {};
-  Common::ScopeGuard iflist_guard{[iflist] { freeifaddrs(iflist); }};
-
-  for (const ifaddrs* iface = iflist; iface; iface = iface->ifa_next)
-  {
-    if (iface->ifa_addr && iface->ifa_addr->sa_family == AF_INET &&
-        get_addr(iface->ifa_addr).s_addr == default_interface_address->s_addr)
-    {
-      // this isn't fully correct, but this will make calls to get the routing table at least return
-      // the gateway
-      if (routing_table.empty())
-        routing_table = {{0, {}, {}, get_addr(iface->ifa_dstaddr)}};
-
-      return DefaultInterface{get_addr(iface->ifa_addr), get_addr(iface->ifa_netmask),
-                              get_addr(iface->ifa_broadaddr), routing_table};
-    }
-  }
-#endif
   return std::nullopt;
 }
 
@@ -1055,7 +835,6 @@ IPCReply NetIPTopDevice::HandleGetInterfaceOptRequest(const IOCtlVRequest& reque
     const u32 default_main_dns_resolver = ntohl(::inet_addr("8.8.8.8"));
     const u32 default_backup_dns_resolver = ntohl(::inet_addr("8.8.4.4"));
     u32 address = 0;
-#ifdef _WIN32
     if (!Core::WantsDeterminism())
     {
       PIP_ADAPTER_ADDRESSES AdapterAddresses = nullptr;
@@ -1115,29 +894,6 @@ IPCReply NetIPTopDevice::HandleGetInterfaceOptRequest(const IOCtlVRequest& reque
         FREE(AdapterAddresses);
       }
     }
-#elif (defined(__linux__) && !defined(ANDROID)) || defined(__APPLE__) || defined(__FreeBSD__) ||   \
-    defined(__OpenBSD__) || defined(__NetBSD__) || defined(__HAIKU__)
-    if (!Core::WantsDeterminism())
-    {
-      if (res_init() == 0)
-      {
-        for (int i = 0; i < _res.nscount; i++)
-        {
-          // Find the first available IPv4 nameserver.
-          sockaddr_in current = _res.nsaddr_list[i];
-          if (current.sin_family == AF_INET)
-          {
-            address = ntohl(_res.nsaddr_list[i].sin_addr.s_addr);
-            break;
-          }
-        }
-      }
-      else
-      {
-        WARN_LOG_FMT(IOS_NET, "Call to res_init failed");
-      }
-    }
-#endif
     if (address == 0)
       address = default_main_dns_resolver;
 

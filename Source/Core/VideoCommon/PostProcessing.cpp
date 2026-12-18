@@ -1,5 +1,6 @@
 // Copyright 2014 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 
 #include "VideoCommon/PostProcessing.h"
 
@@ -144,12 +145,6 @@ void PostProcessingConfiguration::LoadOptions(const std::string& code)
   while (std::getline(in, line_str))
   {
     std::string_view line = line_str;
-
-#ifndef _WIN32
-    // Check for CRLF eol and convert it to LF
-    if (!line.empty() && line.at(line.size() - 1) == '\r')
-      line.remove_suffix(1);
-#endif
 
     if (!line.empty())
     {

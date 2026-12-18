@@ -1,3 +1,4 @@
+# Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 add_library(common
   Analytics.cpp
   Analytics.h
@@ -102,7 +103,6 @@ add_library(common
   LazyMemoryRegionBitSet.cpp
   LazyMemoryRegionBitSet.h
   LinearDiskCache.h
-  UnixUtil.h
   LocaleUtil.cpp
   LocaleUtil.h
   Logging/ConsoleListener.h
@@ -195,65 +195,28 @@ PRIVATE
   FatFs
   spng::spng
   watcher
-  ${VTUNE_LIBRARIES}
 )
 
-if ((DEFINED CMAKE_ANDROID_ARCH_ABI AND CMAKE_ANDROID_ARCH_ABI MATCHES "x86|x86_64") OR
-    (NOT DEFINED CMAKE_ANDROID_ARCH_ABI AND _M_X86_64))
+if(_M_X86_64)
   target_link_libraries(common PRIVATE bdisasm)
 endif()
 
-if (APPLE)
-  target_link_libraries(common
-  PRIVATE
-    ${APPKIT_LIBRARY}
-    ${COREFOUNDATION_LIBRARY}
-    ${FOUNDATION_LIBRARY}
-    ${IOK_LIBRARY}
-  )
-elseif(WIN32)
-  target_link_libraries(common
-  PRIVATE
-    kernel32.lib
-    shlwapi.lib
-    winmm.lib
-  )
-  if (_M_X86_64)
-    target_link_libraries(common PRIVATE opengl32.lib)
-  endif()
-elseif (ANDROID)
-  target_link_libraries(common
-  PRIVATE
-    androidcommon
-  )
-elseif(HAIKU)
-  target_link_libraries(common PRIVATE be GL)
+target_link_libraries(common
+PRIVATE
+  kernel32.lib
+  shlwapi.lib
+  winmm.lib
+)
+if (_M_X86_64)
+  target_link_libraries(common PRIVATE opengl32.lib)
 endif()
 
-if(ANDROID)
-  target_sources(common PRIVATE
-    Logging/ConsoleListenerDroid.cpp
-    MemArenaAndroid.cpp
-  )
-elseif(WIN32)
-  target_sources(common PRIVATE
-    LdrWatcher.cpp
-    LdrWatcher.h
-    Logging/ConsoleListenerWin.cpp
-    MemArenaWin.cpp
-  )
-elseif(APPLE)
-  target_sources(common PRIVATE
-    CommonFuncsObjC.mm
-    Logging/ConsoleListenerNix.cpp
-    MemArenaDarwin.cpp
-  )
-else()
-  target_sources(common PRIVATE
-    Logging/ConsoleListenerNix.cpp
-    MemArenaUnix.cpp
-  )
-endif()
+target_sources(common PRIVATE
+  LdrWatcher.cpp
+  LdrWatcher.h
+  Logging/ConsoleListenerWin.cpp
+  MemArenaWin.cpp
+)
 
 if(_M_ARM_64)
   target_sources(common PRIVATE
@@ -292,61 +255,16 @@ target_sources(common PRIVATE
   GL/GLExtensions/GLExtensions.h
 )
 
-if(ENABLE_EGL AND EGL_FOUND)
-  target_sources(common PRIVATE
-    GL/GLInterface/EGL.cpp
-    GL/GLInterface/EGL.h
-  )
-  if(ANDROID)
-    target_sources(common PRIVATE
-      GL/GLInterface/EGLAndroid.cpp
-      GL/GLInterface/EGLAndroid.h
-    )
-  elseif(ENABLE_X11 AND X11_FOUND)
-    target_sources(common PRIVATE
-      GL/GLInterface/EGLX11.cpp
-      GL/GLInterface/EGLX11.h
-    )
-  endif()
-  target_include_directories(common PRIVATE ${EGL_INCLUDE_DIRS})
-  target_link_libraries(common PUBLIC ${EGL_LIBRARIES})
-endif()
+target_sources(common PRIVATE
+  CompatPatches.cpp
+  GL/GLInterface/WGL.cpp
+  GL/GLInterface/WGL.h
+  WindowsDevice.cpp
+  WindowsDevice.h
+  WindowsRegistry.cpp
+)
 
-if(WIN32)
-  target_sources(common PRIVATE
-    CompatPatches.cpp
-    GL/GLInterface/WGL.cpp
-    GL/GLInterface/WGL.h
-    WindowsDevice.cpp
-    WindowsDevice.h
-    WindowsRegistry.cpp
-  )
-elseif(APPLE)
-  target_sources(common PRIVATE
-    GL/GLInterface/AGL.h
-    GL/GLInterface/AGL.mm
-  )
-elseif(HAIKU)
-  target_sources(common PRIVATE
-    GL/GLInterface/BGL.h
-    GL/GLInterface/BGL.cpp
-  )
-elseif(ENABLE_X11 AND X11_FOUND)
-  target_sources(common PRIVATE
-    GL/GLX11Window.cpp
-    GL/GLX11Window.h
-  )
-endif()
-
-if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
-  target_link_libraries(common PUBLIC dl rt)
-endif()
-
-if(WIN32)
-  target_sources(common PRIVATE HRWrap.h HRWrap.cpp)
-else()
-  target_link_libraries(common PRIVATE Iconv::Iconv)
-endif()
+target_sources(common PRIVATE HRWrap.h HRWrap.cpp)
 
 if(USE_UPNP)
   target_link_libraries(common PRIVATE Miniupnpc::miniupnpc)
@@ -362,8 +280,6 @@ if(ENABLE_LLVM)
     # https://groups.google.com/g/llvm-dev/c/YeEVe7HTasQ?pli=1
     #
     # However, you have to read the source code in any case.
-    # Look for LLVM-Config.cmake in your (Unix) system:
-    # $ find /usr -name LLVM-Config\\.cmake 2>/dev/null
     llvm_expand_pseudo_components(LLVM_EXPAND_COMPONENTS
       AllTargetsInfos AllTargetsDisassemblers AllTargetsCodeGens
     )
@@ -374,27 +290,18 @@ if(ENABLE_LLVM)
   endif()
 endif()
 
-if(UNIX)
-  # Posix networking code needs to be fixed for Windows
-  add_executable(traversal_server TraversalServer.cpp)
-  target_link_libraries(traversal_server PRIVATE common fmt::fmt)
-  if(SYSTEMD_FOUND)
-    target_link_libraries(traversal_server PRIVATE ${SYSTEMD_LIBRARIES})
-  endif()
-elseif(WIN32)
-  find_package(PowerShell REQUIRED)
-  execute_process(
-    COMMAND ${POWERSHELL_EXE} -Command "[System.Diagnostics.FileVersionInfo]::GetVersionInfo('$ENV{VCToolsRedistDir}vc_redist.x64.exe').ProductVersion"
-    OUTPUT_VARIABLE VC_TOOLS_VERSION
-    OUTPUT_STRIP_TRAILING_WHITESPACE
-    )
-  configure_file(
-    "${CMAKE_CURRENT_SOURCE_DIR}/build_info.txt.in"
-    "${CMAKE_BINARY_DIR}/build_info.txt"
-    )
+find_package(PowerShell REQUIRED)
+execute_process(
+  COMMAND ${POWERSHELL_EXE} -Command "[System.Diagnostics.FileVersionInfo]::GetVersionInfo('$ENV{VCToolsRedistDir}vc_redist.x64.exe').ProductVersion"
+  OUTPUT_VARIABLE VC_TOOLS_VERSION
+  OUTPUT_STRIP_TRAILING_WHITESPACE
+  )
+configure_file(
+  "${CMAKE_CURRENT_SOURCE_DIR}/build_info.txt.in"
+  "${CMAKE_BINARY_DIR}/build_info.txt"
+  )
 
-  target_link_libraries(common PRIVATE "-INCLUDE:enableCompatPatches")
-endif()
+target_link_libraries(common PRIVATE "-INCLUDE:enableCompatPatches")
 
 if(MSVC)
   # Add precompiled header

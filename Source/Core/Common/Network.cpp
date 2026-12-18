@@ -1,5 +1,6 @@
 // Copyright 2014 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 
 #include "Common/Network.h"
 
@@ -8,13 +9,7 @@
 #include <string_view>
 #include <vector>
 
-#ifndef _WIN32
-#include <cstring>
-#include <netinet/in.h>
-#include <sys/socket.h>
-#else
 #include <winsock2.h>
-#endif
 
 #include <fmt/format.h>
 #include <fmt/ranges.h>
@@ -28,7 +23,6 @@
 
 namespace Common
 {
-
 static constexpr auto GetMaskFromNetworkPrefixLength(u32 network_prefix_length)
 {
   return (network_prefix_length == 0) ?
@@ -761,55 +755,35 @@ NetworkErrorState SaveNetworkErrorState()
 {
   return {
       errno,
-#ifdef _WIN32
       WSAGetLastError(),
-#endif
   };
 }
 
 void RestoreNetworkErrorState(const NetworkErrorState& state)
 {
   errno = state.error;
-#ifdef _WIN32
   WSASetLastError(state.wsa_error);
-#endif
 }
 
 const char* DecodeNetworkError(s32 error_code)
 {
   thread_local char buffer[1024];
 
-#ifdef _WIN32
   FormatMessageA(FORMAT_MESSAGE_FROM_SYSTEM | FORMAT_MESSAGE_IGNORE_INSERTS |
                      FORMAT_MESSAGE_MAX_WIDTH_MASK,
                  nullptr, error_code, MAKELANGID(LANG_NEUTRAL, SUBLANG_DEFAULT), buffer,
                  sizeof(buffer), nullptr);
   return buffer;
-#else
-  return Common::StrErrorWrapper(error_code, buffer, sizeof(buffer));
-#endif
 }
 
 const char* StrNetworkError()
 {
-#ifdef _WIN32
   const s32 error_code = WSAGetLastError();
-#else
-  const s32 error_code = errno;
-#endif
   return DecodeNetworkError(error_code);
 }
 
 bool SetPlatformSocketOptions(int fd [[maybe_unused]])
 {
-#if defined(__APPLE__) || defined(__FreeBSD__) || defined(__NetBSD__)
-  int opt_no_sigpipe = 1;
-  if (setsockopt(fd, SOL_SOCKET, SO_NOSIGPIPE, &opt_no_sigpipe, sizeof(opt_no_sigpipe)) < 0)
-  {
-    ERROR_LOG_FMT(COMMON, "Failed to set SO_NOSIGPIPE on socket: {}", StrNetworkError());
-    return false;
-  }
-#endif
   return true;
 }
 

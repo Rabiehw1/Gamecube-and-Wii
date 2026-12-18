@@ -1,5 +1,6 @@
 // Copyright 2024 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 
 #ifdef USE_RETRO_ACHIEVEMENTS
 
@@ -41,9 +42,6 @@ TEST(PatchAllowlist, VerifyHashes)
   // Iterate over GameSettings directory
   picojson::object new_allowlist;
   std::string cur_directory = File::GetExeDirectory()
-#if defined(__APPLE__)
-                              + DIR_SEP "Tests"  // FIXME: Ugly hack.
-#endif
       ;
   std::string sys_directory = cur_directory + DIR_SEP "Sys";
   auto directory =

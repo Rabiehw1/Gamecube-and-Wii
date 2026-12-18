@@ -1,5 +1,6 @@
 // Copyright 2025 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 
 #include "AudioCommon/Microphone.h"
 
@@ -20,13 +21,7 @@
 #include "Core/Core.h"
 #include "Core/System.h"
 
-#ifdef _WIN32
 #include <objbase.h>
-#endif
-
-#ifdef ANDROID
-#include "jni/AndroidCommon/IDCache.h"
-#endif
 
 namespace AudioCommon
 {
@@ -98,18 +93,6 @@ void Microphone::StreamStart(u32 sampling_rate)
     return;
 
   m_worker.Execute([this, sampling_rate] {
-#ifdef ANDROID
-    JNIEnv* env = IDCache::GetEnvForThread();
-    if (jboolean result = env->CallStaticBooleanMethod(
-            IDCache::GetPermissionHandlerClass(),
-            IDCache::GetPermissionHandlerHasRecordAudioPermission(), nullptr);
-        result == JNI_FALSE)
-    {
-      env->CallStaticVoidMethod(IDCache::GetPermissionHandlerClass(),
-                                IDCache::GetPermissionHandlerRequestRecordAudioPermission(),
-                                nullptr);
-    }
-#endif
 
     cubeb_stream_params params{};
     params.format = CUBEB_SAMPLE_S16LE;

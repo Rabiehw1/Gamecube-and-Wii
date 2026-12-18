@@ -1,5 +1,6 @@
 // Copyright 2008 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 
 #pragma once
 
@@ -25,13 +26,7 @@
 
 std::string StringFromFormatV(const char* format, va_list args);
 
-std::string StringFromFormat(const char* format, ...)
-#if !defined _WIN32
-    // On compilers that support function attributes, this gives StringFromFormat
-    // the same errors and warnings that printf would give.
-    __attribute__((__format__(printf, 1, 2)))
-#endif
-    ;
+std::string StringFromFormat(const char* format, ...);
 
 // Cheap!
 bool CharArrayFromFormatV(char* out, int outsize, const char* format, va_list args);
@@ -241,8 +236,6 @@ std::string UTF16BEToUTF8(const char16_t* str, size_t max_size);  // Stops at \0
 std::string UTF16ToUTF8(std::u16string_view input);
 std::u16string UTF8ToUTF16(std::string_view input);
 
-#ifdef _WIN32
-
 std::wstring UTF8ToWString(std::string_view str);
 
 #ifdef _UNICODE
@@ -265,8 +258,6 @@ inline std::string UTF8ToTStr(std::string_view str)
 {
   return str;
 }
-#endif
-
 #endif
 
 std::filesystem::path StringToPath(std::string_view path);
@@ -319,24 +310,14 @@ inline char ToUpper(char ch)
 template <typename I>
 std::string ThousandSeparate(I value, int spaces = 0)
 {
-#ifdef _WIN32
   std::wostringstream stream;
-#else
-  std::ostringstream stream;
-#endif
 
   stream << std::setw(spaces) << value;
 
-#ifdef _WIN32
   return WStringToUTF8(stream.str());
-#else
-  return stream.str();
-#endif
 }
 
-#ifdef _WIN32
 std::vector<std::string> CommandLineToUtf8Argv(const wchar_t* command_line);
-#endif
 
 std::string GetEscapedHtml(std::string html);
 

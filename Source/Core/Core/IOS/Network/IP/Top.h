@@ -1,5 +1,6 @@
 // Copyright 2017 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 
 #pragma once
 
@@ -11,16 +12,10 @@
 #include "Common/WorkQueueThread.h"
 #include "Core/IOS/Device.h"
 
-#ifdef _WIN32
 #include <ws2tcpip.h>
-#endif
 
 // WSAPoll doesn't support POLLPRI and POLLWRBAND flags
-#ifdef _WIN32
 constexpr int UNSUPPORTED_WSAPOLL = POLLPRI | POLLWRBAND;
-#else
-constexpr int UNSUPPORTED_WSAPOLL = 0;
-#endif
 
 namespace IOS::HLE
 {

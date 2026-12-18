@@ -1,5 +1,6 @@
 // Copyright 2017 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 
 #pragma once
 
@@ -10,9 +11,7 @@
 #include <utility>
 #include <vector>
 
-#ifdef _WIN32
 #include "Common/WorkQueueThread.h"
-#endif
 
 struct cubeb;
 
@@ -38,11 +37,9 @@ public:
 
   bool Execute(FunctionType f);
 
-#ifdef _WIN32
 private:
   Common::AsyncWorkThread m_work_queue;
   bool m_coinit_success = false;
   bool m_should_couninit = false;
-#endif
 };
 }  // namespace CubebUtils

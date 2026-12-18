@@ -1,11 +1,10 @@
 // Copyright 2008 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 
 #include "Core/HW/DSPHLE/UCodes/ROM.h"
 
-#ifdef _WIN32
 #include <windows.h>
-#endif
 
 #include "Common/ChunkFile.h"
 #include "Common/CommonTypes.h"

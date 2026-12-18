@@ -1,5 +1,6 @@
 // Copyright 2016 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 // Modified by Gekko and Broadway contributors on 2026-12-18 for product identity and services.
 
 #include "Common/Product.h"
@@ -359,25 +360,6 @@ bool VulkanContext::SelectInstanceExtensions(std::vector<const char*>* extension
     return false;
   }
 #endif
-#if defined(VK_USE_PLATFORM_XLIB_KHR)
-  if (wstype == WindowSystemType::X11 && !AddExtension(VK_KHR_XLIB_SURFACE_EXTENSION_NAME, true))
-  {
-    return false;
-  }
-#endif
-#if defined(VK_USE_PLATFORM_ANDROID_KHR)
-  if (wstype == WindowSystemType::Android &&
-      !AddExtension(VK_KHR_ANDROID_SURFACE_EXTENSION_NAME, true))
-  {
-    return false;
-  }
-#endif
-#if defined(VK_USE_PLATFORM_METAL_EXT)
-  if (wstype == WindowSystemType::MacOS && !AddExtension(VK_EXT_METAL_SURFACE_EXTENSION_NAME, true))
-  {
-    return false;
-  }
-#endif
 
   AddExtension(VK_KHR_GET_PHYSICAL_DEVICE_PROPERTIES_2_EXTENSION_NAME, false);
   if (wstype != WindowSystemType::Headless)
@@ -489,8 +471,7 @@ void VulkanContext::PopulateBackendInfoFeatures(BackendInfo* backend_info, VkPhy
   backend_info->bSupportsSSAA = info.sampleRateShading;
   backend_info->bSupportsLogicOp = info.logicOp;
 
-  // Metal doesn't support this.
-  backend_info->bSupportsLodBiasInSampler = info.driverID != VK_DRIVER_ID_MOLTENVK;
+  backend_info->bSupportsLodBiasInSampler = true;
 
   // Disable geometry shader when shaderTessellationAndGeometryPointSize is not supported.
   // Seems this is needed for gl_Layer.
@@ -523,17 +504,8 @@ void VulkanContext::PopulateBackendInfoFeatures(BackendInfo* backend_info, VkPhy
   if (DriverDetails::HasBug(DriverDetails::BUG_BROKEN_REVERSED_DEPTH_RANGE))
     backend_info->bSupportsReversedDepthRange = false;
 
-  // Dynamic sampler indexing locks up Intel GPUs on MoltenVK/Metal
   if (DriverDetails::HasBug(DriverDetails::BUG_BROKEN_DYNAMIC_SAMPLER_INDEXING))
     backend_info->bSupportsDynamicSamplerIndexing = false;
-
-  if (DriverDetails::HasBug(DriverDetails::BUG_BROKEN_DISCARD_WITH_EARLY_Z))
-  {
-    PanicAlertFmtT(
-        "You are attempting to use the Vulkan backend on an unsupported operating system. "
-        "To prevent visual glitches and artifacts, please use the Metal backend or update "
-        "to macOS Sonoma 14 or newer.");
-  }
 }
 
 void VulkanContext::PopulateBackendInfoMultisampleModes(BackendInfo* backend_info,
@@ -1008,16 +980,8 @@ void VulkanContext::InitDriverDetails()
   }
   else if (vendor_id == 0x8086 || vendor_id == 0x8087 || device_name.contains("Intel"))
   {
-// Apart from the driver version, Intel does not appear to provide a way to
-// differentiate between anv and the binary driver (Skylake+). Assume to be
-// using anv if we're not running on Windows or macOS.
-#if defined(WIN32) || defined(__APPLE__)
     vendor = DriverDetails::VENDOR_INTEL;
     driver = DriverDetails::DRIVER_INTEL;
-#else
-    vendor = DriverDetails::VENDOR_MESA;
-    driver = DriverDetails::DRIVER_I965;
-#endif
   }
   else if (vendor_id == 0x5143 || device_name.contains("Adreno"))
   {
@@ -1037,11 +1001,6 @@ void VulkanContext::InitDriverDetails()
     vendor = DriverDetails::VENDOR_IMGTEC;
     driver = DriverDetails::DRIVER_IMGTEC;
   }
-  else if (device_name.contains("Apple"))
-  {
-    vendor = DriverDetails::VENDOR_APPLE;
-    driver = DriverDetails::DRIVER_PORTABILITY;
-  }
   else
   {
     WARN_LOG_FMT(VIDEO, "Unknown Vulkan driver vendor, please report it to us.");
@@ -1049,12 +1008,6 @@ void VulkanContext::InitDriverDetails()
     vendor = DriverDetails::VENDOR_UNKNOWN;
     driver = DriverDetails::DRIVER_UNKNOWN;
   }
-
-  // Vulkan on macOS goes through Metal, and is not susceptible to the same bugs
-  // as the vendor's native Vulkan drivers. We use a different driver fields to
-  // differentiate MoltenVK.
-  if (driver_id == VK_DRIVER_ID_MOLTENVK)
-    driver = DriverDetails::DRIVER_PORTABILITY;
 
   DriverDetails::Init(DriverDetails::API_VULKAN, vendor, driver,
                       static_cast<double>(m_device_info.driverVersion),
@@ -1098,7 +1051,6 @@ bool VulkanContext::SupportsExclusiveFullscreen(const WindowSystemInfo& wsi, VkS
 #endif
 }
 
-#ifdef WIN32
 VkSurfaceFullScreenExclusiveWin32InfoEXT
 VulkanContext::GetPlatformExclusiveFullscreenInfo(const WindowSystemInfo& wsi)
 {
@@ -1108,6 +1060,5 @@ VulkanContext::GetPlatformExclusiveFullscreenInfo(const WindowSystemInfo& wsi)
       MonitorFromWindow(static_cast<HWND>(wsi.render_surface), MONITOR_DEFAULTTOPRIMARY);
   return info;
 }
-#endif
 
 }  // namespace Vulkan

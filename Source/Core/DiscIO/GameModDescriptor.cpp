@@ -1,5 +1,6 @@
 // Copyright 2021 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 
 #include "DiscIO/GameModDescriptor.h"
 
@@ -32,11 +33,7 @@ std::optional<GameModDescriptor> ParseGameModDescriptorFile(const std::string& f
   if (!f.ReadBytes(data.data(), data.size()))
     return std::nullopt;
 
-#ifdef _WIN32
   std::string path = ReplaceAll(filename, "\\", "/");
-#else
-  const std::string& path = filename;
-#endif
   return ParseGameModDescriptorString(std::string_view(data.data(), data.size()), path);
 }
 

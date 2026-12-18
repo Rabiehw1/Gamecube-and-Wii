@@ -1,5 +1,6 @@
 // Copyright 2008 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 
 // This header contains type definitions that are shared between the Dolphin core and
 // other parts of the code. Any definitions that are only used by the core should be
@@ -10,13 +11,7 @@
 #include <chrono>
 #include <cstdint>
 
-#ifdef _WIN32
 #include <tchar.h>
-#else
-// For using Windows lock code
-#define TCHAR char
-#define LONG int
-#endif
 
 using u8 = std::uint8_t;
 using u16 = std::uint16_t;

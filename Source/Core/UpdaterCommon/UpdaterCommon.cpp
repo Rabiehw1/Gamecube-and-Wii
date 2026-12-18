@@ -1,5 +1,6 @@
 // Copyright 2019 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 // Modified by Gekko and Broadway contributors on 2026-12-18 for product identity and services.
 
 #include "UpdaterCommon/UpdaterCommon.h"
@@ -16,9 +17,7 @@
 #include <mbedtls/sha256.h>
 #include <zlib.h>
 
-#ifdef _WIN32
 #include "Common/CommonFuncs.h"
-#endif
 #include "Common/CommonPaths.h"
 #include "Common/FileUtil.h"
 #include "Common/HttpRequest.h"
@@ -28,15 +27,8 @@
 #include "UpdaterCommon/Platform.h"
 #include "UpdaterCommon/UI.h"
 
-#ifndef _WIN32
-#include <sys/stat.h>
-#include <sys/types.h>
-#endif
-
-#ifdef _WIN32
 #include <windows.h>
 #include <filesystem>
-#endif
 
 // Refer to docs/autoupdate_overview.md for a detailed overview of the autoupdate process
 
@@ -377,10 +369,8 @@ static bool DeleteObsoleteFiles(std::span<const TodoList::DeleteOp> to_delete,
 static bool UpdateFiles(std::span<const TodoList::UpdateOp> to_update,
                         const std::string& install_base_path, const std::string& temp_path)
 {
-#ifdef _WIN32
   const auto self_path = std::filesystem::path(Common::GetModuleName(nullptr).value());
   const auto self_filename = self_path.filename();
-#endif
 
   for (const auto& op : to_update)
   {
@@ -391,30 +381,9 @@ static bool UpdateFiles(std::span<const TodoList::UpdateOp> to_update,
       return false;
     }
 
-#ifndef _WIN32
-    // TODO: A new updater protocol version is required to properly mark executable files. For
-    // now, copy executable bits from existing files. This will break for newly added executables.
-    std::optional<mode_t> permission;
-#endif
-
     if (File::Exists(path))
     {
-#ifndef _WIN32
-      struct stat file_stats;
 
-      if (lstat(path.c_str(), &file_stats) != 0)
-        continue;
-
-      if (S_ISLNK(file_stats.st_mode))
-      {
-        LogToFile("%s is symlink, skipping\n", path.c_str());
-        continue;
-      }
-
-      permission = file_stats.st_mode;
-#endif
-
-#ifdef _WIN32
       // If incoming file would overwrite the currently executing file, rename ourself to allow the
       // overwrite to complete. Renaming ourself while executing is fine, but deleting ourself is
       // rather tricky. The best way to handle that would be to execute the newly-placed Updater.exe
@@ -422,10 +391,6 @@ static bool UpdateFiles(std::span<const TodoList::UpdateOp> to_update,
       // just let the relocated file hang around.
       // It is enough to match based on filename, don't need File/VolumeId etc.
       const bool is_self = op.filename == self_filename;
-#else
-      // On other platforms, the renaming is handled by Dolphin before running the Updater.
-      const bool is_self = false;
-#endif
 
       std::string contents;
       if (!File::ReadFileToString(path, contents))
@@ -450,35 +415,12 @@ static bool UpdateFiles(std::span<const TodoList::UpdateOp> to_update,
     std::string content_filename = HexEncode(op.new_hash.data(), op.new_hash.size());
     LogToFile("Updating file %s from content %s...\n", op.filename.c_str(),
               content_filename.c_str());
-#ifdef __APPLE__
-    // macOS caches the code signature of Mach-O executables when they're first loaded.
-    // Unfortunately, there is a quirk in the kernel with how it handles the cache: if the file is
-    // simply overwritten, the cache isn't invalidated and the old code signature is used to verify
-    // the new file. This causes macOS to kill the process with a code signing error. To workaround
-    // this, we use File::Rename() instead of File::CopyRegularFile(). However, this also means that
-    // if two files have the same hash, the first file will succeed, but the second file will fail
-    // because the source file no longer exists. To deal with this, we copy the content file to a
-    // temporary file and then rename the temporary file to the destination path.
-    const std::string temporary_file = temp_path + DIR_SEP + "temporary_file";
-    if (!File::CopyRegularFile(temp_path + DIR_SEP + content_filename, temporary_file))
-    {
-      LogToFile("Could not copy %s to %s.\n", content_filename.c_str(), temporary_file.c_str());
-      return false;
-    }
-
-    if (!File::Rename(temporary_file, path))
-#else
     if (!File::CopyRegularFile(temp_path + DIR_SEP + content_filename, path))
-#endif
     {
       LogToFile("Could not update file %s.\n", op.filename.c_str());
       return false;
     }
 
-#ifndef _WIN32
-    if (permission.has_value() && chmod(path.c_str(), permission.value()) != 0)
-      return false;
-#endif
   }
   return true;
 }

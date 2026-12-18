@@ -1,5 +1,6 @@
 // Copyright 2008 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 
 #include "Core/PowerPC/JitCommon/JitBase.h"
 
@@ -24,12 +25,8 @@
 #include "Core/PowerPC/PowerPC.h"
 #include "Core/System.h"
 
-#ifdef _WIN32
 #include <windows.h>
 #include <processthreadsapi.h>
-#else
-#include <unistd.h>
-#endif
 
 // The BLR optimization is nice, but it means that JITted code can overflow the
 // native stack by repeatedly running BL.  (The chance of this happening in any
@@ -200,7 +197,6 @@ void JitBase::ProtectStack()
   if (!m_enable_blr_optimization)
     return;
 
-#ifdef _WIN32
   ULONG reserveSize = SAFE_STACK_SIZE;
   if (!SetThreadStackGuarantee(&reserveSize))
   {
@@ -208,56 +204,10 @@ void JitBase::ProtectStack()
     m_enable_blr_optimization = false;
     return;
   }
-#else
-  auto [stack_addr, stack_size] = Common::GetCurrentThreadStack();
-
-  const uintptr_t stack_base_addr = reinterpret_cast<uintptr_t>(stack_addr);
-  const uintptr_t stack_middle_addr = reinterpret_cast<uintptr_t>(&stack_addr);
-  if (stack_middle_addr < stack_base_addr || stack_middle_addr >= stack_base_addr + stack_size)
-  {
-    PanicAlertFmt("Failed to get correct stack base");
-    m_enable_blr_optimization = false;
-    return;
-  }
-
-  const long page_size = sysconf(_SC_PAGESIZE);
-  if (page_size <= 0)
-  {
-    PanicAlertFmt("Failed to get page size");
-    m_enable_blr_optimization = false;
-    return;
-  }
-
-  const uintptr_t stack_guard_addr = Common::AlignUp(stack_base_addr + GUARD_OFFSET, page_size);
-  if (stack_guard_addr >= stack_middle_addr ||
-      stack_middle_addr - stack_guard_addr < GUARD_SIZE + MIN_UNSAFE_STACK_SIZE)
-  {
-    PanicAlertFmt("Stack is too small for BLR optimization (size {:x}, base {:x}, current stack "
-                  "pointer {:x}, alignment {:x})",
-                  stack_size, stack_base_addr, stack_middle_addr, page_size);
-    m_enable_blr_optimization = false;
-    return;
-  }
-
-  m_stack_guard = reinterpret_cast<u8*>(stack_guard_addr);
-  if (!Common::ReadProtectMemory(m_stack_guard, GUARD_SIZE))
-  {
-    m_stack_guard = nullptr;
-    m_enable_blr_optimization = false;
-    return;
-  }
-#endif
 }
 
 void JitBase::UnprotectStack()
 {
-#ifndef _WIN32
-  if (m_stack_guard)
-  {
-    Common::UnWriteProtectMemory(m_stack_guard, GUARD_SIZE);
-    m_stack_guard = nullptr;
-  }
-#endif
 }
 
 bool JitBase::HandleStackFault()
@@ -293,10 +243,8 @@ void JitBase::CleanUpAfterStackFault()
   {
     ClearCache();
     m_cleanup_after_stackfault = false;
-#ifdef _WIN32
     // The stack is in an invalid state with no guard page, reset it.
     _resetstkoflw();
-#endif
   }
 }
 

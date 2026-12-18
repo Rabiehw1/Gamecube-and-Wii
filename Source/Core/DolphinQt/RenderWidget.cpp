@@ -1,5 +1,6 @@
 // Copyright 2015 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 
 #include "Common/ArcadiaOpening.h"
 #include "DolphinQt/RenderWidget.h"
@@ -34,10 +35,8 @@
 
 #include "VideoCommon/Present.h"
 
-#ifdef _WIN32
 #include <windows.h>
 #include <dwmapi.h>
-#endif
 
 RenderWidget::RenderWidget(QWidget* parent) : QWidget(parent)
 {
@@ -137,12 +136,10 @@ void RenderWidget::OnHandleChanged(void* handle)
 {
   if (handle)
   {
-#ifdef _WIN32
     // Remove rounded corners from the render window on Windows 11
     const DWM_WINDOW_CORNER_PREFERENCE corner_preference = DWMWCP_DONOTROUND;
     DwmSetWindowAttribute(static_cast<HWND>(handle), DWMWA_WINDOW_CORNER_PREFERENCE,
                           &corner_preference, sizeof(corner_preference));
-#endif
   }
   Host::GetInstance()->SetRenderHandle(handle);
 }
@@ -268,7 +265,6 @@ void RenderWidget::SetCursorLocked(bool locked, bool follow_aspect_ratio)
 
   if (locked)
   {
-#ifdef _WIN32
     RECT rect;
     rect.left = render_rect.left();
     rect.right = render_rect.right();
@@ -276,20 +272,6 @@ void RenderWidget::SetCursorLocked(bool locked, bool follow_aspect_ratio)
     rect.bottom = render_rect.bottom();
 
     if (ClipCursor(&rect))
-#else
-    // TODO: Implement on other platforms. XGrabPointer on Linux X11 should be equivalent to
-    // ClipCursor on Windows, though XFixesCreatePointerBarrier and XFixesDestroyPointerBarrier
-    // may also work. On Wayland zwp_pointer_constraints_v1::confine_pointer and
-    // zwp_pointer_constraints_v1::destroy provide this functionality.
-    // More info:
-    // https://stackoverflow.com/a/36269507
-    // https://tronche.com/gui/x/xlib/input/XGrabPointer.html
-    // https://www.x.org/releases/X11R7.7/doc/fixesproto/fixesproto.txt
-    // https://wayland.app/protocols/pointer-constraints-unstable-v1
-
-    // The setting is hidden in the UI if not implemented
-    if (false)
-#endif
     {
       m_cursor_locked = true;
 
@@ -303,9 +285,7 @@ void RenderWidget::SetCursorLocked(bool locked, bool follow_aspect_ratio)
   }
   else
   {
-#ifdef _WIN32
     ClipCursor(nullptr);
-#endif
 
     if (m_cursor_locked)
     {

@@ -1,5 +1,6 @@
 // Copyright 2023 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 // Modified by Gekko and Broadway contributors on 2026-12-18 for product identity and services.
 
 #ifdef USE_RETRO_ACHIEVEMENTS
@@ -54,13 +55,8 @@
 #include <shlwapi.h>
 #endif  // RC_CLIENT_SUPPORTS_RAINTEGRATION
 
-#ifdef ANDROID
-static const Common::HttpRequest::Headers USER_AGENT_HEADER = {
-    {"User-Agent", Common::GetUserAgentStr() + " (Android)"}};
-#else   // ANDROID
 static const Common::HttpRequest::Headers USER_AGENT_HEADER = {
     {"User-Agent", Common::GetUserAgentStr()}};
-#endif  // ANDROID
 
 AchievementManager& AchievementManager::GetInstance()
 {

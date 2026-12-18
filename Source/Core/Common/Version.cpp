@@ -1,5 +1,6 @@
 // Copyright 2008 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 
 #include "Common/Version.h"
 
@@ -68,17 +69,7 @@ const std::string& GetScmUpdateTrackStr()
 
 const std::string& GetNetplayDolphinVer()
 {
-#ifdef _WIN32
   static const std::string netplay_dolphin_ver = SCM_DESC_STR " Windows";
-#elif __APPLE__
-  static const std::string netplay_dolphin_ver = SCM_DESC_STR " macOS";
-#elif ANDROID
-  static const std::string netplay_dolphin_ver = SCM_DESC_STR " Android";
-#elif __linux__
-  static const std::string netplay_dolphin_ver = SCM_DESC_STR " Linux";
-#else
-  static const std::string netplay_dolphin_ver = SCM_DESC_STR;
-#endif
   return netplay_dolphin_ver;
 }
 

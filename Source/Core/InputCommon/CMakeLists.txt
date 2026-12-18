@@ -1,3 +1,4 @@
+# Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 add_library(inputcommon
   DynamicInputTextureManager.cpp
   DynamicInputTextureManager.h
@@ -87,91 +88,28 @@ PRIVATE
   spng::spng
 )
 
-if(WIN32)
-  target_sources(inputcommon PRIVATE
-    ControllerInterface/DInput/DInput.cpp
-    ControllerInterface/DInput/DInput.h
-    ControllerInterface/DInput/DInput8.h
-    ControllerInterface/DInput/DInputJoystick.cpp
-    ControllerInterface/DInput/DInputJoystick.h
-    ControllerInterface/DInput/DInputKeyboardMouse.cpp
-    ControllerInterface/DInput/DInputKeyboardMouse.h
-    ControllerInterface/DInput/NamedKeys.h
-    ControllerInterface/DInput/XInputFilter.cpp
-    ControllerInterface/DInput/XInputFilter.h
-    ControllerInterface/Win32/Win32.cpp
-    ControllerInterface/Win32/Win32.h
-    ControllerInterface/WGInput/WGInput.cpp
-    ControllerInterface/WGInput/WGInput.h
-    ControllerInterface/XInput/XInput.cpp
-    ControllerInterface/XInput/XInput.h
-    ControllerInterface/ForceFeedback/ForceFeedbackDevice.cpp
-    ControllerInterface/ForceFeedback/ForceFeedbackDevice.h
-  )
-elseif(APPLE)
-  target_sources(inputcommon PRIVATE
-    ControllerInterface/Quartz/Quartz.h
-    ControllerInterface/Quartz/Quartz.mm
-    ControllerInterface/Quartz/QuartzKeyboardAndMouse.h
-    ControllerInterface/Quartz/QuartzKeyboardAndMouse.mm
-  )
-  target_link_libraries(inputcommon PRIVATE
-    ${COREFOUNDATION_LIBRARY}
-    ${CARBON_LIBRARY}
-    ${COCOA_LIBRARY}
-    ${FORCEFEEDBACK_LIBRARY}
-  )
-  target_compile_options(inputcommon PRIVATE
-    -fobjc-arc
-  )
-elseif(X11_FOUND)
-  target_include_directories(inputcommon PUBLIC ${X11_INPUT_INCLUDE_DIRS})
-  target_sources(inputcommon PRIVATE
-    ControllerInterface/Xlib/XInput2.cpp
-    ControllerInterface/Xlib/XInput2.h
-  )
-  target_link_libraries(inputcommon PRIVATE PkgConfig::X11_INPUT)
-elseif(ANDROID)
-  target_compile_definitions(inputcommon PRIVATE -DCIFACE_USE_ANDROID)
-  target_sources(inputcommon PRIVATE
-    ControllerInterface/Android/Android.cpp
-    ControllerInterface/Android/Android.h
-    ControllerInterface/Touch/InputOverrider.cpp
-    ControllerInterface/Touch/InputOverrider.h
-  )
-  target_link_libraries(inputcommon PRIVATE
-    androidcommon
-  )
-endif()
+target_sources(inputcommon PRIVATE
+  ControllerInterface/DInput/DInput.cpp
+  ControllerInterface/DInput/DInput.h
+  ControllerInterface/DInput/DInput8.h
+  ControllerInterface/DInput/DInputJoystick.cpp
+  ControllerInterface/DInput/DInputJoystick.h
+  ControllerInterface/DInput/DInputKeyboardMouse.cpp
+  ControllerInterface/DInput/DInputKeyboardMouse.h
+  ControllerInterface/DInput/NamedKeys.h
+  ControllerInterface/DInput/XInputFilter.cpp
+  ControllerInterface/DInput/XInputFilter.h
+  ControllerInterface/Win32/Win32.cpp
+  ControllerInterface/Win32/Win32.h
+  ControllerInterface/WGInput/WGInput.cpp
+  ControllerInterface/WGInput/WGInput.h
+  ControllerInterface/XInput/XInput.cpp
+  ControllerInterface/XInput/XInput.h
+  ControllerInterface/ForceFeedback/ForceFeedbackDevice.cpp
+  ControllerInterface/ForceFeedback/ForceFeedbackDevice.h
+)
 
-if(NOT ANDROID)
-  target_link_libraries(inputcommon PUBLIC LibUSB::LibUSB)
-endif()
-
-if(LIBEVDEV_FOUND AND LIBUDEV_FOUND)
-  target_sources(inputcommon
-  PRIVATE
-    ControllerInterface/evdev/evdev.cpp
-    ControllerInterface/evdev/evdev.h
-  )
-  target_include_directories(inputcommon
-  PRIVATE
-    ${LIBEVDEV_INCLUDE_DIR}
-    ${LIBUDEV_INCLUDE_DIR}
-  )
-  target_link_libraries(inputcommon
-  PRIVATE
-    ${LIBEVDEV_LIBRARY}
-    ${LIBUDEV_LIBRARY}
-  )
-endif()
-
-if(UNIX)
-  target_sources(inputcommon PRIVATE
-    ControllerInterface/Pipes/Pipes.cpp
-    ControllerInterface/Pipes/Pipes.h
-  )
-endif()
+target_link_libraries(inputcommon PUBLIC LibUSB::LibUSB)
 
 if(ENABLE_SDL)
   target_sources(inputcommon PRIVATE

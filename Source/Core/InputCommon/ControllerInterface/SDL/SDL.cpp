@@ -1,5 +1,6 @@
 // Copyright 2010 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 
 #include "InputCommon/ControllerInterface/SDL/SDL.h"
 
@@ -8,9 +9,7 @@
 #include <thread>
 #include <vector>
 
-#ifdef _WIN32
 #include <windows.h>
-#endif
 
 #include <SDL3/SDL.h>
 
@@ -28,7 +27,6 @@
 
 namespace ciface::SDL
 {
-
 class InputBackend final : public ciface::InputBackend
 {
 public:

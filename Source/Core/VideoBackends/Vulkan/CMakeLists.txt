@@ -1,3 +1,4 @@
+# Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 add_library(videovulkan
   CommandBufferManager.cpp
   CommandBufferManager.h
@@ -46,19 +47,11 @@ PRIVATE
   xxhash::xxhash
 )
 
-if (ANDROID AND _M_ARM_64)
-  target_link_libraries(videovulkan
-  PRIVATE
-      adrenotools
-  )
-endif()
-
 # Only include the Vulkan headers when building the Vulkan backend
 target_include_directories(videovulkan
 PRIVATE
   ${PROJECT_SOURCE_DIR}/Externals/Vulkan-Headers/include
   ${PROJECT_SOURCE_DIR}/Externals/VulkanMemoryAllocator/include
-  ${PROJECT_SOURCE_DIR}/Externals/libadrenotools/include
 )
 
 if(MSVC)

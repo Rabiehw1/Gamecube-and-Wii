@@ -1,5 +1,6 @@
 // Copyright 2008 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 
 #include "Common/Timer.h"
 
@@ -7,11 +8,9 @@
 #include <thread>
 #include "Common/CommonFuncs.h"
 
-#ifdef _WIN32
 #include <windows.h>
 #include <ctime>
 #include <timeapi.h>
-#endif
 
 #include "Common/CommonTypes.h"
 #include "Common/Logging/Log.h"
@@ -92,7 +91,6 @@ static constexpr int TIMER_RESOLUTION_MS = 1;
 
 void Timer::IncreaseResolution()
 {
-#ifdef _WIN32
   // Disable execution speed and timer resolution throttling process-wide.
   // This mainly will keep Dolphin marked as high performance if it's in the background. The OS
   // should make it high performance if it's in the foreground anyway (or for some specific
@@ -110,19 +108,15 @@ void Timer::IncreaseResolution()
 
   // Not actually sure how useful this is these days.. :')
   timeBeginPeriod(TIMER_RESOLUTION_MS);
-#endif
 }
 
 void Timer::RestoreResolution()
 {
-#ifdef _WIN32
   timeEndPeriod(TIMER_RESOLUTION_MS);
-#endif
 }
 
 PrecisionTimer::PrecisionTimer()
 {
-#if defined(_WIN32)
   // "TIMER_HIGH_RESOLUTION" requires Windows 10, version 1803, and later.
   m_timer_handle =
       CreateWaitableTimerExW(NULL, NULL, CREATE_WAITABLE_TIMER_HIGH_RESOLUTION, TIMER_ALL_ACCESS);
@@ -136,14 +130,11 @@ PrecisionTimer::PrecisionTimer()
     if (m_timer_handle == NULL)
       ERROR_LOG_FMT(COMMON, "CreateWaitableTimerExW: Error:{}", GetLastError());
   }
-#endif
 }
 
 PrecisionTimer::~PrecisionTimer()
 {
-#if defined(_WIN32)
   CloseHandle(m_timer_handle);
-#endif
 }
 
 void PrecisionTimer::SleepUntil(Clock::time_point target)
@@ -151,7 +142,6 @@ void PrecisionTimer::SleepUntil(Clock::time_point target)
   constexpr auto SPIN_TIME =
       std::chrono::milliseconds{TIMER_RESOLUTION_MS} + std::chrono::microseconds{20};
 
-#if defined(_WIN32)
   while (true)
   {
     // SetWaitableTimerEx takes time in "100 nanosecond intervals".
@@ -171,19 +161,11 @@ void PrecisionTimer::SleepUntil(Clock::time_point target)
     SetWaitableTimerEx(m_timer_handle, &due_time, 0, NULL, NULL, NULL, 0);
     WaitForSingleObject(m_timer_handle, INFINITE);
   }
-#else
-  // Sleeping on Linux generally isn't as terrible as it is on Windows.
-  std::this_thread::sleep_until(target - SPIN_TIME);
-#endif
 
   // Spin for the remaining time.
   while (Clock::now() < target)
   {
-#if defined(_WIN32)
     YieldProcessor();
-#else
-    std::this_thread::yield();
-#endif
   }
 }
 
@@ -191,7 +173,6 @@ void PrecisionTimer::SleepUntil(Clock::time_point target)
 // Clocks with that functionality seem to not be available there.
 auto SteadyAwakeClock::now() -> time_point
 {
-#if defined(_WIN32)
   // The count is system time "in units of 100 nanoseconds".
   using InterruptDuration = std::chrono::duration<ULONGLONG, std::ratio<100, std::nano::den>::type>;
 
@@ -200,24 +181,6 @@ auto SteadyAwakeClock::now() -> time_point
     ERROR_LOG_FMT(COMMON, "QueryUnbiasedInterruptTime");
 
   return time_point{InterruptDuration{interrupt_time}};
-#else
-  // Note that Linux's CLOCK_MONOTONIC "does not count time that the system is suspended".
-  // This is in contrast to the behavior on macOS and FreeBSD.
-  static constexpr auto clock_id =
-#if defined(__linux__)
-      CLOCK_MONOTONIC;
-#elif defined(__APPLE__)
-      CLOCK_UPTIME_RAW;
-#else
-      CLOCK_UPTIME;
-#endif
-
-  timespec ts{};
-  if (clock_gettime(clock_id, &ts) != 0)
-    ERROR_LOG_FMT(COMMON, "clock_gettime: {}", LastStrerrorString());
-
-  return time_point{std::chrono::seconds{ts.tv_sec} + std::chrono::nanoseconds{ts.tv_nsec}};
-#endif
 }
 
 }  // Namespace Common

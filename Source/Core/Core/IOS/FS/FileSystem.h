@@ -1,5 +1,6 @@
 // Copyright 2018 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 
 #pragma once
 
@@ -10,10 +11,8 @@
 #include <string_view>
 #include <vector>
 
-#ifdef _WIN32
 // TODO: Horrible hack, remove ASAP!
 #include <windows.h>
-#endif
 
 #include "Common/CommonTypes.h"
 #include "Common/EnumFormatter.h"

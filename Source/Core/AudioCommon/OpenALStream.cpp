@@ -1,7 +1,6 @@
 // Copyright 2008 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
-
-#ifdef _WIN32
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 
 #include "AudioCommon/OpenALStream.h"
 
@@ -376,5 +375,3 @@ void OpenALStream::SoundLoop()
     }
   }
 }
-
-#endif  // _WIN32

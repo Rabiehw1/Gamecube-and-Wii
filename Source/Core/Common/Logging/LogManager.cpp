@@ -1,5 +1,6 @@
 // Copyright 2009 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 // Modified by Gekko and Broadway contributors on 2026-12-18 for product identity and services.
 
 #include "Common/Product.h"
@@ -77,11 +78,7 @@ void GenericLogFmtImpl(LogLevel level, LogType type, const char* file, int line,
 static consteval size_t GetPathCutOffPoint()
 {
   constexpr std::string_view pattern =
-#if defined(_WIN32)
       "Common\\Logging\\LogManager.cpp";
-#else
-      "Common/Logging/LogManager.cpp";
-#endif
   constexpr std::string_view filename = __FILE__;
   static_assert(filename.ends_with(pattern));
   return filename.length() - pattern.length();

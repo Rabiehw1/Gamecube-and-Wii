@@ -1,5 +1,6 @@
 // Copyright 2016 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 // Modified by Gekko and Broadway contributors on 2026-12-18 for product identity and services.
 
 #include "Core/DolphinAnalytics.h"
@@ -13,18 +14,8 @@
 
 #include <fmt/format.h>
 
-#if defined(_WIN32)
 #include <windows.h>
 #include "Common/WindowsRegistry.h"
-#endif
-
-#if defined(ANDROID)
-#include <functional>
-#endif
-
-#if defined(__APPLE__)
-#include "Common/CommonFuncs.h"
-#endif
 
 #include "Common/Analytics.h"
 #include "Common/CPUDetect.h"
@@ -45,14 +36,6 @@
 #include "InputCommon/InputConfig.h"
 #include "VideoCommon/VideoBackendBase.h"
 #include "VideoCommon/VideoConfig.h"
-
-#if defined(ANDROID)
-static std::function<std::string(std::string)> s_get_val_func;
-void DolphinAnalytics::AndroidSetGetValFunc(std::function<std::string(std::string)> func)
-{
-  s_get_val_func = std::move(func);
-}
-#endif
 
 DolphinAnalytics::DolphinAnalytics()
 {
@@ -271,38 +254,12 @@ void DolphinAnalytics::MakeBaseBuilder()
   builder.AddData("cpu-summary", cpu_info.Summarize());
 
 // OS information.
-#if defined(_WIN32)
   builder.AddData("os-type", "windows");
 
   const auto winver = WindowsRegistry::GetOSVersion();
   builder.AddData("win-ver-major", static_cast<u32>(winver.dwMajorVersion));
   builder.AddData("win-ver-minor", static_cast<u32>(winver.dwMinorVersion));
   builder.AddData("win-ver-build", static_cast<u32>(winver.dwBuildNumber));
-#elif defined(ANDROID)
-  builder.AddData("os-type", "android");
-  builder.AddData("android-manufacturer", s_get_val_func("DEVICE_MANUFACTURER"));
-  builder.AddData("android-model", s_get_val_func("DEVICE_MODEL"));
-  builder.AddData("android-version", s_get_val_func("DEVICE_OS"));
-#elif defined(__APPLE__)
-  builder.AddData("os-type", "osx");
-
-  Common::MacOSVersion version = Common::GetMacOSVersion();
-  builder.AddData("osx-ver-major", version.major);
-  builder.AddData("osx-ver-minor", version.minor);
-  builder.AddData("osx-ver-bugfix", version.patch);
-#elif defined(__linux__)
-  builder.AddData("os-type", "linux");
-#elif defined(__FreeBSD__)
-  builder.AddData("os-type", "freebsd");
-#elif defined(__OpenBSD__)
-  builder.AddData("os-type", "openbsd");
-#elif defined(__NetBSD__)
-  builder.AddData("os-type", "netbsd");
-#elif defined(__HAIKU__)
-  builder.AddData("os-type", "haiku");
-#else
-  builder.AddData("os-type", "unknown");
-#endif
 
   m_base_builder = builder;
 }

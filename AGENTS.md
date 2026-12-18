@@ -5,6 +5,8 @@ Gekko and Broadway are independently maintained. The initial source came from
 `f581ec5f32`. Preserve original copyright notices and license headers, and
 date modifications. See [Contributing.md](Contributing.md) for local guidance.
 
+- **Windows only**. Keep shared changes compatible with both Windows executables.
+  Preserve Win32 input, audio, networking, Direct3D, Vulkan and OpenGL.
 - **Two apps, one codebase:** `gekko.exe` (GameCube) and `broadway.exe` (Wii) are the same
   build; the file name picks the app (`Source/Core/Common/Product.h`). Changes must keep both
   working.

@@ -1,36 +1,17 @@
 // Copyright 2016 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 
 #pragma once
 
 #define VK_NO_PROTOTYPES
 
-#if defined(_WIN32)
 #define VK_USE_PLATFORM_WIN32_KHR
-#endif
-
-#if defined(HAVE_X11)
-#define VK_USE_PLATFORM_XLIB_KHR
-#endif
-
-#if defined(ANDROID)
-#define VK_USE_PLATFORM_ANDROID_KHR
-#endif
-
-#if defined(__APPLE__)
-#define VK_USE_PLATFORM_METAL_EXT
-#endif
 
 #include "vulkan/vulkan.h"
 
-#ifdef ANDROID
-#include <unistd.h>
-#endif
-
 // Currently, exclusive fullscreen is only supported on Windows.
-#if defined(WIN32)
 #define SUPPORTS_VULKAN_EXCLUSIVE_FULLSCREEN 1
-#endif
 
 // We abuse the preprocessor here to only need to specify function names once.
 #define VULKAN_MODULE_ENTRY_POINT(name, required) extern PFN_##name name;
@@ -85,14 +66,10 @@
 
 namespace Vulkan
 {
-bool LoadVulkanLibrary(bool force_system_library = false);
+bool LoadVulkanLibrary();
 bool LoadVulkanInstanceFunctions(VkInstance instance);
 bool LoadVulkanDeviceFunctions(VkDevice device);
 void UnloadVulkanLibrary();
-
-#ifdef ANDROID
-bool SupportsCustomDriver();
-#endif
 
 const char* VkResultToString(VkResult res);
 void LogVulkanResult(Common::Log::LogLevel level, const char* func_name, const int line,

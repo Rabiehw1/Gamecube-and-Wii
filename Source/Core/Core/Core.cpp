@@ -1,5 +1,6 @@
 // Copyright 2008 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 
 #include "Common/ArcadiaOpening.h"
 #include "Core/Core.h"
@@ -17,9 +18,7 @@
 #include <fmt/chrono.h>
 #include <fmt/format.h>
 
-#ifdef _WIN32
 #include <windows.h>
-#endif
 
 #include "AudioCommon/AudioCommon.h"
 
@@ -74,10 +73,6 @@
 #include "Core/System.h"
 #include "Core/WiiRoot.h"
 
-#ifdef USE_MEMORYWATCHER
-#include "Core/MemoryWatcher.h"
-#endif
-
 #include "DiscIO/RiivolutionPatcher.h"
 
 #include "InputCommon/ControlReference/ControlReference.h"
@@ -113,10 +108,6 @@ static std::recursive_mutex s_core_mutex;
 // the Paused state if this variable is Running and the CPU reports that it's stepping.
 static std::atomic<State> s_state = State::Uninitialized;
 
-#ifdef USE_MEMORYWATCHER
-static std::unique_ptr<MemoryWatcher> s_memory_watcher;
-#endif
-
 static void Callback_FramePresented(const PresentInfo& present_info);
 
 struct HostJob
@@ -151,15 +142,6 @@ void FrameUpdateOnCPUThread()
 
 void OnFrameEnd(Core::System& system)
 {
-#ifdef USE_MEMORYWATCHER
-  if (s_memory_watcher)
-  {
-    ASSERT(IsCPUThread());
-    const CPUThreadGuard guard(system);
-
-    s_memory_watcher->Step(guard);
-  }
-#endif
 }
 
 // Display messages and return values
@@ -338,10 +320,6 @@ static void CpuThread(Core::System& system, const std::optional<std::string>& sa
   if (exception_handler)
     EMM::InstallExceptionHandler();
 
-#ifdef USE_MEMORYWATCHER
-  s_memory_watcher = std::make_unique<MemoryWatcher>();
-#endif
-
   if (savestate_path)
   {
     ::State::LoadAs(system, *savestate_path);
@@ -359,15 +337,6 @@ static void CpuThread(Core::System& system, const std::optional<std::string>& sa
   }
 
   {
-#ifndef _WIN32
-    std::string gdb_socket = Config::Get(Config::MAIN_GDB_SOCKET);
-    if (!gdb_socket.empty() && !AchievementManager::GetInstance().IsHardcoreModeActive())
-    {
-      GDBStub::InitLocal(gdb_socket.data());
-      CPUSetInitialExecutionState(system, true);
-    }
-    else
-#endif
     {
       int gdb_port = Config::Get(Config::MAIN_GDB_PORT);
       if (gdb_port > 0 && !AchievementManager::GetInstance().IsHardcoreModeActive())
@@ -384,10 +353,6 @@ static void CpuThread(Core::System& system, const std::optional<std::string>& sa
 
   // Enter CPU run loop. When we leave it - we are done.
   system.GetCPU().Run();
-
-#ifdef USE_MEMORYWATCHER
-  s_memory_watcher.reset();
-#endif
 
   if (exception_handler)
     EMM::UninstallExceptionHandler();

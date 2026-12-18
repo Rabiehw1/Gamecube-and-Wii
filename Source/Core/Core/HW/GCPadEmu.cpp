@@ -1,5 +1,6 @@
 // Copyright 2010 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 
 #include "Core/HW/GCPadEmu.h"
 
@@ -191,26 +192,13 @@ void GCPad::LoadDefaults(const ControllerInterface& ciface)
 {
   EmulatedController::LoadDefaults(ciface);
 
-#ifdef ANDROID
-  // Rumble
-  m_rumble->SetControlExpression(0, "`Android/0/Device Sensors:Motor 0`");
-
-  // Triforce Coin
-  m_triforce->SetControlExpression(2, "pulse(`Android/0/Device Sensors:Accel Down` > 15, 0.1)");
-#else
   // Buttons: A, B, X, Y, Z
   m_buttons->SetControlExpression(0, "`X`");
   m_buttons->SetControlExpression(1, "`Z`");
   m_buttons->SetControlExpression(2, "`C`");
   m_buttons->SetControlExpression(3, "`S`");
   m_buttons->SetControlExpression(4, "`D`");
-#ifdef _WIN32
   m_buttons->SetControlExpression(5, "`RETURN`");  // Start
-#else
-  // OS X/Linux
-  // Start
-  m_buttons->SetControlExpression(5, "`Return`");
-#endif
 
   // D-Pad
   m_dpad->SetControlExpression(0, "`T`");  // Up
@@ -232,22 +220,10 @@ void GCPad::LoadDefaults(const ControllerInterface& ciface)
   m_c_stick->SetControlExpression(4, "`Ctrl`");
 
   // Control Stick
-#ifdef _WIN32
   m_main_stick->SetControlExpression(0, "`UP`");     // Up
   m_main_stick->SetControlExpression(1, "`DOWN`");   // Down
   m_main_stick->SetControlExpression(2, "`LEFT`");   // Left
   m_main_stick->SetControlExpression(3, "`RIGHT`");  // Right
-#elif __APPLE__
-  m_main_stick->SetControlExpression(0, "`Up Arrow`");     // Up
-  m_main_stick->SetControlExpression(1, "`Down Arrow`");   // Down
-  m_main_stick->SetControlExpression(2, "`Left Arrow`");   // Left
-  m_main_stick->SetControlExpression(3, "`Right Arrow`");  // Right
-#else
-  m_main_stick->SetControlExpression(0, "`Up`");     // Up
-  m_main_stick->SetControlExpression(1, "`Down`");   // Down
-  m_main_stick->SetControlExpression(2, "`Left`");   // Left
-  m_main_stick->SetControlExpression(3, "`Right`");  // Right
-#endif
   // Modifier
   m_main_stick->SetControlExpression(4, "`Shift`");
 
@@ -258,7 +234,6 @@ void GCPad::LoadDefaults(const ControllerInterface& ciface)
   // Triggers
   m_triggers->SetControlExpression(0, "`Q`");  // L
   m_triggers->SetControlExpression(1, "`W`");  // R
-#endif
 }
 
 bool GCPad::GetMicButton() const

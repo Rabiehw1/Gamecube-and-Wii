@@ -1,5 +1,6 @@
 // Copyright 2008 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 // Modified by Gekko and Broadway contributors on 2026-12-18 for product identity and services.
 
 #include "Common/Product.h"
@@ -8,16 +9,10 @@
 #include <cstdlib>
 #include <string>
 
-#ifdef _WIN32
 #include <windows.h>
-#else
-#include <fmt/format.h>
-#endif
 
 #include "Common/Logging/Log.h"
-#ifdef _WIN32
 #include "Common/StringUtil.h"
-#endif
 
 namespace Common
 {
@@ -26,7 +21,6 @@ namespace
 // Default non library dependent panic alert
 bool DefaultMsgHandler(const char* caption, const char* text, bool yes_no, MsgType style)
 {
-#ifdef _WIN32
   int window_style = MB_ICONINFORMATION;
   if (style == MsgType::Question)
     window_style = MB_ICONQUESTION;
@@ -35,12 +29,6 @@ bool DefaultMsgHandler(const char* caption, const char* text, bool yes_no, MsgTy
 
   return IDYES == MessageBox(0, UTF8ToTStr(text).c_str(), UTF8ToTStr(caption).c_str(),
                              window_style | (yes_no ? MB_YESNO : MB_OK));
-#else
-  fmt::print(stderr, "{}\n", text);
-
-  // Return no to any question (which will in general crash the emulator)
-  return false;
-#endif
 }
 
 // Default (non) translator

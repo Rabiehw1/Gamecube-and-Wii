@@ -1,3 +1,4 @@
+# Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 add_library(videoogl
   OGLBoundingBox.cpp
   OGLBoundingBox.h
@@ -27,9 +28,6 @@ add_library(videoogl
 )
 
 target_link_libraries(videoogl PUBLIC common videocommon)
-if(X11_FOUND)
-  target_link_libraries(videoogl PRIVATE PkgConfig::X11)
-endif()
 
 if(MSVC)
   # Add precompiled header

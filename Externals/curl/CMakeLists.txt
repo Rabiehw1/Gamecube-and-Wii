@@ -1,3 +1,4 @@
+# Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 set(BUILD_CURL_EXE OFF)
 set(BUILD_EXAMPLES OFF)
 set(BUILD_LIBCURL_DOCS OFF)
@@ -21,38 +22,6 @@ set(BROTLI_FOUND FALSE) # TODO: Same as above
 set(USE_LIBIDN2 OFF)
 set(USE_NGHTTP2 OFF)
 
-if(UNIX)
-  # We use mbedtls on Unix(-like) systems and Android.
-  set(CURL_USE_OPENSSL OFF)
-
-  # This is set if the dolphin_find_optional_system_library call from the main CMakeLists.txt
-  # is able to find mbedtls on the system.
-  if(MBEDTLS_FOUND)
-    # We can just enable CURL_USE_MBEDTLS.
-    set(CURL_USE_MBEDTLS ON)
-  else()
-    # HACK: Set some internal variables to pretend like mbedtls was found on the system.
-    # We can't use CURL_USE_MBEDTLS with our copy from Externals, as that flag expects
-    # mbedtls to be installed (the CMakeLists attempts to search for it with find_package).
-    set(_ssl_enabled ON)
-    set(USE_MBEDTLS ON)
-    set(_curl_ca_bundle_supported TRUE)
-  endif()
-endif()
-
-if(WIN32)
-  set(CURL_USE_SCHANNEL ON)
-endif()
-
-if(ANDROID)
-  set(CURL_CA_PATH "/system/etc/security/cacerts" CACHE STRING "")
-endif()
+set(CURL_USE_SCHANNEL ON)
 
 add_subdirectory(curl)
-
-if(UNIX AND NOT MBEDTLS_FOUND)
-  # HACK: Manually link with the mbedtls libraries.
-  target_link_libraries(libcurl_static PRIVATE
-    MbedTLS::mbedtls
-    MbedTLS::mbedx509)
-endif()

@@ -1,5 +1,6 @@
 // Copyright 2022 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 // Modified by Gekko and Broadway contributors on 2026-12-18 for product identity and services.
 
 #include "VideoCommon/Spirv.h"
@@ -170,7 +171,7 @@ CompileShaderToSPV(EShLanguage stage, APIType api_type,
   glslang::TShader::ForbidIncluder forbid_includer;
   EProfile profile = ECoreProfile;
   EShMessages messages = static_cast<EShMessages>(EShMsgDefault | EShMsgSpvRules);
-  if (api_type == APIType::Vulkan || api_type == APIType::Metal)
+  if (api_type == APIType::Vulkan)
     messages = static_cast<EShMessages>(messages | EShMsgVulkanRules);
   int default_version = 450;
 

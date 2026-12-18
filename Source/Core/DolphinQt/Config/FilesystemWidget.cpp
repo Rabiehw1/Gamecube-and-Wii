@@ -1,5 +1,6 @@
 // Copyright 2016 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 
 #include "DolphinQt/Config/FilesystemWidget.h"
 
@@ -75,10 +76,8 @@ void FilesystemWidget::CreateWidgets()
   header->setDefaultAlignment(Qt::AlignCenter);
 
 // Windows: Set style to (old) windows, which draws branch lines
-#ifdef _WIN32
   if (QApplication::style()->objectName() == QStringLiteral("windowsvista"))
     m_tree_view->setStyle(QStyleFactory::create(QStringLiteral("windows")));
-#endif
 
   layout->addWidget(m_tree_view);
 }

@@ -1,59 +1,45 @@
-# Modified 2026-12-18 for Gekko and Broadway.
-if (WIN32)
-  set(DOLPHIN_QT_X64_ROOT "${PROJECT_SOURCE_DIR}/Externals/Qt/Qt6.8.3/x64")
-  set(DOLPHIN_QT_ARM64_ROOT "${PROJECT_SOURCE_DIR}/Externals/Qt/Qt6.8.3/ARM64")
+# Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
+set(DOLPHIN_QT_X64_ROOT "${PROJECT_SOURCE_DIR}/Externals/Qt/Qt6.8.3/x64")
+set(DOLPHIN_QT_ARM64_ROOT "${PROJECT_SOURCE_DIR}/Externals/Qt/Qt6.8.3/ARM64")
 
-  if(_M_ARM_64)
-    set(DOLPHIN_QT_ROOT "${DOLPHIN_QT_ARM64_ROOT}")
-    set(DOLPHIN_QT_TARGET_SPEC "win32-arm64-msvc")
-  else()
-    set(DOLPHIN_QT_ROOT "${DOLPHIN_QT_X64_ROOT}")
-    set(DOLPHIN_QT_TARGET_SPEC "win32-msvc")
-  endif()
-
-  if(DOLPHIN_HOST STREQUAL "ARM64")
-    set(DOLPHIN_QT_HOST_ROOT "${DOLPHIN_QT_ARM64_ROOT}")
-  else()
-    set(DOLPHIN_QT_HOST_ROOT "${DOLPHIN_QT_X64_ROOT}")
-  endif()
-
-  list(APPEND CMAKE_PREFIX_PATH "${DOLPHIN_QT_ROOT}")
+if(_M_ARM_64)
+  set(DOLPHIN_QT_ROOT "${DOLPHIN_QT_ARM64_ROOT}")
+  set(DOLPHIN_QT_TARGET_SPEC "win32-arm64-msvc")
+else()
+  set(DOLPHIN_QT_ROOT "${DOLPHIN_QT_X64_ROOT}")
+  set(DOLPHIN_QT_TARGET_SPEC "win32-msvc")
 endif()
+
+if(DOLPHIN_HOST STREQUAL "ARM64")
+  set(DOLPHIN_QT_HOST_ROOT "${DOLPHIN_QT_ARM64_ROOT}")
+else()
+  set(DOLPHIN_QT_HOST_ROOT "${DOLPHIN_QT_X64_ROOT}")
+endif()
+
+list(APPEND CMAKE_PREFIX_PATH "${DOLPHIN_QT_ROOT}")
 
 set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTORCC ON)
 
 find_package(Qt6 6.2 REQUIRED COMPONENTS Core Gui Widgets Svg)
 
-if (Qt6_VERSION VERSION_GREATER_EQUAL 6.10.0)
-  # GuiPrivate is needed to #include qplatformnativeinterface.h in MainWindow.cpp with Qt 6.10+.
-  set(NEED_QT_GUI_PRIVATE_COMPONENT ON)
-  find_package(Qt6 REQUIRED COMPONENTS GuiPrivate)
-endif()
-
 message(STATUS "Found Qt version ${Qt6_VERSION}")
 
 set_property(TARGET Qt6::Core PROPERTY INTERFACE_COMPILE_FEATURES "")
 
 # Compile the Qt front end once. Each Windows link supplies its own shell icon.
-if(WIN32)
-  add_library(console-qt OBJECT)
-  set(qt_frontend console-qt)
-  set(qt_link_scope PUBLIC)
-  add_executable(dolphin-emu WIN32 DolphinQt.manifest DolphinQt.rc)
-  add_executable(broadway WIN32 DolphinQt.manifest Broadway.rc)
-  # Both apps use the Qt runtime deployed by the Gekko target.
-  add_dependencies(broadway dolphin-emu)
-  foreach(app IN ITEMS dolphin-emu broadway)
-    target_link_libraries(${app} PRIVATE console-qt)
-    set_target_properties(${app} PROPERTIES AUTOMOC OFF AUTORCC OFF LINKER_LANGUAGE CXX DEBUG_POSTFIX D)
-  endforeach()
-  set_target_properties(dolphin-emu PROPERTIES OUTPUT_NAME gekko)
-else()
-  add_executable(dolphin-emu)
-  set(qt_frontend dolphin-emu)
-  set(qt_link_scope PRIVATE)
-endif()
+add_library(console-qt OBJECT)
+set(qt_frontend console-qt)
+set(qt_link_scope PUBLIC)
+add_executable(dolphin-emu WIN32 DolphinQt.manifest DolphinQt.rc)
+add_executable(broadway WIN32 DolphinQt.manifest Broadway.rc)
+# Both apps use the Qt runtime deployed by the Gekko target.
+add_dependencies(broadway dolphin-emu)
+foreach(app IN ITEMS dolphin-emu broadway)
+  target_link_libraries(${app} PRIVATE console-qt)
+  set_target_properties(${app} PROPERTIES AUTOMOC OFF AUTORCC OFF LINKER_LANGUAGE CXX DEBUG_POSTFIX D)
+endforeach()
+set_target_properties(dolphin-emu PROPERTIES OUTPUT_NAME gekko)
 
 target_sources(${qt_frontend} PRIVATE
   AboutDialog.cpp
@@ -460,27 +446,18 @@ target_sources(${qt_frontend} PRIVATE
   WiiUpdate.h
 )
 
-if (WIN32)
-  target_sources(${qt_frontend} PRIVATE
-    Styles/Dark/dark.qrc
-  )
-endif()
-
-if (NOT WIN32)
-  target_sources(${qt_frontend} PRIVATE
-    QtUtils/SignalDaemon.cpp
-    QtUtils/SignalDaemon.h
-  )
-endif()
+target_sources(${qt_frontend} PRIVATE
+  Styles/Dark/dark.qrc
+)
 
 target_compile_definitions(${qt_frontend}
 PRIVATE
   -DQT_USE_QSTRINGBUILDER
   -DQT_NO_CAST_FROM_ASCII
   -DQT_NO_CAST_TO_ASCII
-  # This Qt version should match Externals/Qt.
-  # It disables deprecation warnings we can't fix yet.
-  -DQT_WARN_DEPRECATED_UP_TO=0x060501
+# This Qt version should match Externals/Qt.
+# It disables deprecation warnings we can't fix yet.
+-DQT_WARN_DEPRECATED_UP_TO=0x060501
 )
 
 target_include_directories(${qt_frontend}
@@ -498,7 +475,7 @@ ${qt_link_scope}
   implot
 )
 
-if(WIN32 AND ENABLE_SDL)
+if(ENABLE_SDL)
   target_sources(${qt_frontend} PRIVATE power-on.cpp power-on.h)
   target_compile_definitions(${qt_frontend} PRIVATE ARCADIA_OPENING)
   target_link_libraries(${qt_frontend} ${qt_link_scope} mfuuid ole32 uuid xinput9_1_0)
@@ -511,21 +488,12 @@ if(ENABLE_SDL)
   )
 endif()
 
-if (NEED_QT_GUI_PRIVATE_COMPONENT)
-  target_link_libraries(${qt_frontend}
-  ${qt_link_scope}
-    Qt6::GuiPrivate
-  )
-endif()
-
-if (WIN32)
-  target_link_libraries(${qt_frontend}
-  ${qt_link_scope}
-    gdi32.lib
-    shell32.lib
-    dwmapi.lib # Needed to set window decorations for dark theme
-  )
-endif()
+target_link_libraries(${qt_frontend}
+${qt_link_scope}
+  gdi32.lib
+  shell32.lib
+  dwmapi.lib # Needed to set window decorations for dark theme
+)
 
 if (MSVC)
   set(qtGui "")
@@ -546,103 +514,98 @@ if (MSVC)
   target_compile_options(${qt_frontend} PRIVATE "/GR")
 endif()
 
-if (NOT APPLE AND NOT ANDROID)
-  # Symlink Sys
-  add_custom_command(TARGET dolphin-emu POST_BUILD
-    COMMAND ${CMAKE_COMMAND}
-      -Dtarget="${PROJECT_SOURCE_DIR}/Data/Sys"
-      -Dlink="${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/Sys"
-      -P="${PROJECT_SOURCE_DIR}/CMake/DolphinSymlinkOrCopy.cmake"
-  )
+# Symlink Sys
+add_custom_command(TARGET dolphin-emu POST_BUILD
+  COMMAND ${CMAKE_COMMAND}
+    -Dtarget="${PROJECT_SOURCE_DIR}/Data/Sys"
+    -Dlink="${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/Sys"
+    -P="${PROJECT_SOURCE_DIR}/CMake/DolphinSymlinkOrCopy.cmake"
+)
 
-  # Symlink COPYING
-  add_custom_command(TARGET dolphin-emu POST_BUILD
-    COMMAND ${CMAKE_COMMAND}
-      -Dtarget="${PROJECT_SOURCE_DIR}/COPYING"
-      -Dlink="${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/COPYING"
-      -P="${PROJECT_SOURCE_DIR}/CMake/DolphinSymlinkOrCopy.cmake"
-  )
+# Symlink COPYING
+add_custom_command(TARGET dolphin-emu POST_BUILD
+  COMMAND ${CMAKE_COMMAND}
+    -Dtarget="${PROJECT_SOURCE_DIR}/COPYING"
+    -Dlink="${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/COPYING"
+    -P="${PROJECT_SOURCE_DIR}/CMake/DolphinSymlinkOrCopy.cmake"
+)
 
-  # Symlink Licenses dir
+# Symlink Licenses dir
+add_custom_command(TARGET dolphin-emu POST_BUILD
+  COMMAND ${CMAKE_COMMAND}
+    -Dtarget="${PROJECT_SOURCE_DIR}/LICENSES"
+    -Dlink="${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/Licenses"
+    -P="${PROJECT_SOURCE_DIR}/CMake/DolphinSymlinkOrCopy.cmake"
+)
+# Symlink qt.conf
+add_custom_command(TARGET dolphin-emu POST_BUILD
+  COMMAND ${CMAKE_COMMAND}
+    -Dtarget="${CMAKE_CURRENT_SOURCE_DIR}/qt.conf.win"
+    -Dlink="${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/qt.conf"
+    -P="${PROJECT_SOURCE_DIR}/CMake/DolphinSymlinkOrCopy.cmake"
+)
+
+if (ENABLE_AUTOUPDATE)
+  # Symlink build_info.txt
   add_custom_command(TARGET dolphin-emu POST_BUILD
     COMMAND ${CMAKE_COMMAND}
-      -Dtarget="${PROJECT_SOURCE_DIR}/LICENSES"
-      -Dlink="${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/Licenses"
+      -Dtarget="${CMAKE_BINARY_DIR}/build_info.txt"
+      -Dlink="${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/build_info.txt"
       -P="${PROJECT_SOURCE_DIR}/CMake/DolphinSymlinkOrCopy.cmake"
   )
 endif()
-if (WIN32)
-  # Symlink qt.conf
-  add_custom_command(TARGET dolphin-emu POST_BUILD
-    COMMAND ${CMAKE_COMMAND}
-      -Dtarget="${CMAKE_CURRENT_SOURCE_DIR}/qt.conf.win"
-      -Dlink="${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/qt.conf"
-      -P="${PROJECT_SOURCE_DIR}/CMake/DolphinSymlinkOrCopy.cmake"
-  )
 
-  if (ENABLE_AUTOUPDATE)
-    # Symlink build_info.txt
-    add_custom_command(TARGET dolphin-emu POST_BUILD
-      COMMAND ${CMAKE_COMMAND}
-        -Dtarget="${CMAKE_BINARY_DIR}/build_info.txt"
-        -Dlink="${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/build_info.txt"
-        -P="${PROJECT_SOURCE_DIR}/CMake/DolphinSymlinkOrCopy.cmake"
-    )
-  endif()
+# Delegate to Qt's official deployment binary on Windows to copy over the necessary Qt-specific libraries, etc.
+get_target_property(MOC_EXECUTABLE_LOCATION Qt6::moc IMPORTED_LOCATION)
+get_filename_component(QT_BINARY_DIRECTORY "${MOC_EXECUTABLE_LOCATION}" DIRECTORY)
+find_program(WINDEPLOYQT_EXE windeployqt HINTS "${QT_BINARY_DIRECTORY}" REQUIRED)
+find_program(QTPATHS_EXE NAMES qtpaths6 qtpaths HINTS "${QT_BINARY_DIRECTORY}" REQUIRED)
 
+# We don't use target_qt.conf/qtpaths.bat from a Qt build because they use absolute paths.
+configure_file(
+  "target_qt.conf.in"
+  "${CMAKE_BINARY_DIR}/target_qt.conf"
+  @ONLY
+)
+configure_file(
+  "qtpaths.bat.in"
+  "${CMAKE_BINARY_DIR}/qtpaths.bat"
+  @ONLY
+)
+set(QTPATHS_SHIM "${CMAKE_BINARY_DIR}/qtpaths.bat")
 
-  # Delegate to Qt's official deployment binary on Windows to copy over the necessary Qt-specific libraries, etc.
-  get_target_property(MOC_EXECUTABLE_LOCATION Qt6::moc IMPORTED_LOCATION)
-  get_filename_component(QT_BINARY_DIRECTORY "${MOC_EXECUTABLE_LOCATION}" DIRECTORY)
-  find_program(WINDEPLOYQT_EXE windeployqt HINTS "${QT_BINARY_DIRECTORY}" REQUIRED)
-  find_program(QTPATHS_EXE NAMES qtpaths6 qtpaths HINTS "${QT_BINARY_DIRECTORY}" REQUIRED)
-
-  # We don't use target_qt.conf/qtpaths.bat from a Qt build because they use absolute paths.
-  configure_file(
-    "target_qt.conf.in"
-    "${CMAKE_BINARY_DIR}/target_qt.conf"
-    @ONLY
-  )
-  configure_file(
-    "qtpaths.bat.in"
-    "${CMAKE_BINARY_DIR}/qtpaths.bat"
-    @ONLY
-  )
-  set(QTPATHS_SHIM "${CMAKE_BINARY_DIR}/qtpaths.bat")
-
-  # Note: We set the PATH for the duration of this command so that the
-  #       deployment application is able to locate the Qt libraries to copy.
-  #       if the necessary paths aren't already set beforehand.
-  #
-  #       For example, consider a hypothetical emulation project named Orca.
-  #       Orca supplies its own version of Qt instead of having developers actually
-  #       install the officially supported Qt libraries -- a method that would make
-  #       wrangling around with Qt through CMake much nicer and lessen the external
-  #       library maintenance burden of the project, but alas.
-  #
-  #       In this case, as Qt is not installed through the official binary, this also
-  #       means proper path variables will not be set up, thus the need to ensure they're
-  #       always set up.
-  #
-  add_custom_command(TARGET dolphin-emu POST_BUILD
-    COMMAND "${CMAKE_COMMAND}" -E env PATH="${QT_BINARY_DIRECTORY}"
-            "${WINDEPLOYQT_EXE}" --qtpaths="${QTPATHS_SHIM}"
-                                 --libdir="${CMAKE_RUNTIME_OUTPUT_DIRECTORY}"
-                                 --plugindir="${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/QtPlugins"
-                                 $<IF:$<CONFIG:Debug>,--debug,--release>
-                                 --no-translations
-                                 --no-compiler-runtime
-                                 --no-system-d3d-compiler
-                                 --no-system-dxc-compiler
-                                 --no-opengl-sw
-                                 "$<TARGET_FILE:dolphin-emu>"
-  )
-endif()
+# Note: We set the PATH for the duration of this command so that the
+#       deployment application is able to locate the Qt libraries to copy.
+#       if the necessary paths aren't already set beforehand.
+#
+#       For example, consider a hypothetical emulation project named Orca.
+#       Orca supplies its own version of Qt instead of having developers actually
+#       install the officially supported Qt libraries -- a method that would make
+#       wrangling around with Qt through CMake much nicer and lessen the external
+#       library maintenance burden of the project, but alas.
+#
+#       In this case, as Qt is not installed through the official binary, this also
+#       means proper path variables will not be set up, thus the need to ensure they're
+#       always set up.
+#
+add_custom_command(TARGET dolphin-emu POST_BUILD
+  COMMAND "${CMAKE_COMMAND}" -E env PATH="${QT_BINARY_DIRECTORY}"
+          "${WINDEPLOYQT_EXE}" --qtpaths="${QTPATHS_SHIM}"
+                               --libdir="${CMAKE_RUNTIME_OUTPUT_DIRECTORY}"
+                               --plugindir="${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/QtPlugins"
+                               $<IF:$<CONFIG:Debug>,--debug,--release>
+                               --no-translations
+                               --no-compiler-runtime
+                               --no-system-d3d-compiler
+                               --no-system-dxc-compiler
+                               --no-opengl-sw
+                               "$<TARGET_FILE:dolphin-emu>"
+)
 
 # Handle localization
 find_package(Gettext)
 
-if(WIN32 AND NOT Gettext_FOUND)
+if(NOT Gettext_FOUND)
   message(STATUS "Using Gettext from Externals")
   set(GETTEXT_MSGFMT_EXECUTABLE "${PROJECT_SOURCE_DIR}/Externals/gettext/msgfmt.exe")
 endif()
@@ -658,24 +621,13 @@ if(GETTEXT_MSGFMT_EXECUTABLE)
   foreach(po ${LINGUAS})
     get_filename_component(lang ${po} NAME_WE)
 
-    if(APPLE)
-      # set_source_files_properties for MACOSX_PACKAGE_LOCATION won't work with CMAKE_RUNTIME_OUTPUT_DIRECTORY
-      # because it contains a generator expression, which won't be evaluated. We don't need to place translations
-      # next to the binary on macOS anyway, so just use a staging directory in CMAKE_CURRENT_BINARY_DIR.
-      set(mo_dir "${CMAKE_CURRENT_BINARY_DIR}/Languages/${lang}")
-    else()
-      set(mo_dir "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/Languages/${lang}")
-    endif()
+    set(mo_dir "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/Languages/${lang}")
     set(mo ${mo_dir}/dolphin-emu.mo)
 
     target_sources(dolphin-emu PRIVATE ${mo})
     source_group("Localization\\\\Generated" FILES ${mo})
 
-    if(CMAKE_SYSTEM_NAME STREQUAL "Darwin")
-      set_source_files_properties(${mo} PROPERTIES MACOSX_PACKAGE_LOCATION "Resources/${lang}.lproj")
-    else()
-      install(FILES ${mo} DESTINATION share/locale/${lang}/LC_MESSAGES)
-    endif()
+    install(FILES ${mo} DESTINATION share/locale/${lang}/LC_MESSAGES)
 
     add_custom_command(OUTPUT ${mo}
       COMMAND ${CMAKE_COMMAND} -E make_directory ${mo_dir}
@@ -683,94 +635,6 @@ if(GETTEXT_MSGFMT_EXECUTABLE)
       DEPENDS ${po}
     )
   endforeach()
-endif()
-
-if(APPLE)
-  include(BundleUtilities)
-
-  # Ask for an application bundle.
-  set_target_properties(dolphin-emu PROPERTIES
-    MACOSX_BUNDLE true
-    MACOSX_BUNDLE_INFO_PLIST "${CMAKE_CURRENT_SOURCE_DIR}/Info.plist.in"
-    XCODE_ATTRIBUTE_CODE_SIGN_IDENTITY ""
-    OUTPUT_NAME Gekko
-    )
-
-  # Copy qt.conf into the bundle
-  target_sources(dolphin-emu PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/qt.conf")
-  set_source_files_properties("${CMAKE_CURRENT_SOURCE_DIR}/qt.conf" PROPERTIES MACOSX_PACKAGE_LOCATION Resources)
-
-  # Copy icon into the bundle
-  target_sources(dolphin-emu PRIVATE "${PROJECT_SOURCE_DIR}/Data/Gekko.icns")
-  set_source_files_properties("${PROJECT_SOURCE_DIR}/Data/Gekko.icns" PROPERTIES MACOSX_PACKAGE_LOCATION Resources)
-
-  # Manually include plugins
-  find_package(Qt6QMacStylePlugin REQUIRED PATHS ${Qt6Widgets_DIR})
-  find_package(Qt6QCocoaIntegrationPlugin REQUIRED PATHS ${Qt6Gui_DIR})
-
-  # Copy Qt plugins into the bundle
-  get_target_property(qtcocoa_location Qt6::QCocoaIntegrationPlugin LOCATION)
-  target_sources(dolphin-emu PRIVATE "${qtcocoa_location}")
-  set_source_files_properties("${qtcocoa_location}" PROPERTIES MACOSX_PACKAGE_LOCATION MacOS/platforms)
-
-  get_target_property(qtmacstyle_location Qt6::QMacStylePlugin LOCATION)
-  target_sources(dolphin-emu PRIVATE "${qtmacstyle_location}")
-  set_source_files_properties("${qtmacstyle_location}" PROPERTIES MACOSX_PACKAGE_LOCATION MacOS/styles)
-
-  # Copy resources into the bundle
-  set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${PROJECT_SOURCE_DIR}/Data/Sys")
-  file(GLOB_RECURSE resources RELATIVE "${PROJECT_SOURCE_DIR}/Data" "${PROJECT_SOURCE_DIR}/Data/Sys/*")
-  foreach(res ${resources})
-    target_sources(dolphin-emu PRIVATE "${PROJECT_SOURCE_DIR}/Data/${res}")
-    get_filename_component(resdir "${res}" DIRECTORY)
-    set_source_files_properties("${PROJECT_SOURCE_DIR}/Data/${res}" PROPERTIES
-      MACOSX_PACKAGE_LOCATION "Resources/${resdir}")
-    source_group("Resources" FILES "${PROJECT_SOURCE_DIR}/Data/${res}")
-  endforeach()
-
-  include(DolphinInjectVersionInfo)
-  dolphin_inject_version_info(dolphin-emu)
-
-  # Copy MoltenVK into the bundle
-  if(ENABLE_VULKAN)
-    if(USE_BUNDLED_MOLTENVK)
-      add_dependencies(dolphin-emu MoltenVK)
-      ExternalProject_Get_Property(MoltenVK SOURCE_DIR)
-      target_sources(dolphin-emu PRIVATE "${SOURCE_DIR}/Package/Release/MoltenVK/dynamic/dylib/macOS/libMoltenVK.dylib")
-      set_source_files_properties("${SOURCE_DIR}/Package/Release/MoltenVK/dynamic/dylib/macOS/libMoltenVK.dylib" PROPERTIES MACOSX_PACKAGE_LOCATION Frameworks GENERATED ON)
-    else()
-      find_file(MOLTENVK_DYLIB NAMES libMoltenVK.dylib PATH_SUFFIXES lib)
-      if(NOT MOLTENVK_DYLIB)
-        message(FATAL_ERROR "Couldn't find libMoltenVK.dylib.  Enable USE_BUNDLED_MOLTENVK?")
-      endif()
-      target_sources(dolphin-emu PRIVATE ${MOLTENVK_DYLIB})
-      set_source_files_properties(${MOLTENVK_DYLIB} PROPERTIES MACOSX_PACKAGE_LOCATION Frameworks)
-    endif()
-  endif()
-
-  if(POSTPROCESS_BUNDLE)
-    # Update library references to make the bundle portable
-    include(DolphinPostprocessBundle)
-    dolphin_postprocess_bundle(dolphin-emu)
-    # Fix rpath
-    add_custom_command(TARGET dolphin-emu
-      POST_BUILD COMMAND
-      ${CMAKE_INSTALL_NAME_TOOL} -add_rpath "@executable_path/../Frameworks/"
-      $<TARGET_FILE:dolphin-emu>)
-  endif()
-
-  if(MACOS_CODE_SIGNING)
-    add_custom_command(TARGET dolphin-emu
-      POST_BUILD
-      COMMAND "${PROJECT_SOURCE_DIR}/Tools/mac-codesign.sh"
-      "-e" "${CMAKE_CURRENT_SOURCE_DIR}/DolphinEmu$<$<CONFIG:Debug>:Debug>.entitlements"
-      "${MACOS_CODE_SIGNING_IDENTITY}"
-      "$<TARGET_BUNDLE_DIR:dolphin-emu>"
-    )
-  endif()
-elseif (NOT WIN32)
-  set_target_properties(dolphin-emu PROPERTIES OUTPUT_NAME gekko)
-  install(TARGETS dolphin-emu RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 endif()
 
 if(USE_MGBA)

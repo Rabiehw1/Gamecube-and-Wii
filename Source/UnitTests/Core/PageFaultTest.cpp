@@ -1,5 +1,6 @@
 // Copyright 2014 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 
 #include <chrono>
 
@@ -17,11 +18,7 @@
 
 enum
 {
-#ifdef _WIN32
   PAGE_GRAN = 0x10000
-#else
-  PAGE_GRAN = 0x1000
-#endif
 };
 
 class PageFaultFakeJit : public StubJit

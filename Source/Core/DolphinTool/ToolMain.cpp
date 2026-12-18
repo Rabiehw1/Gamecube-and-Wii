@@ -1,5 +1,6 @@
 // Copyright 2021 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 // Modified by Gekko and Broadway contributors on 2026-12-18 for product identity and services.
 
 #include <cstdlib>
@@ -15,9 +16,7 @@
 #include "DolphinTool/HeaderCommand.h"
 #include "DolphinTool/VerifyCommand.h"
 
-#ifdef _WIN32
 #include "Common/StringUtil.h"
-#endif
 
 static void PrintUsage()
 {
@@ -26,9 +25,7 @@ static void PrintUsage()
                         "commands supported: [convert, verify, header, extract]\n");
 }
 
-#ifdef _WIN32
 #define main app_main
-#endif
 
 int main(int argc, char* argv[])
 {
@@ -54,7 +51,6 @@ int main(int argc, char* argv[])
   return EXIT_FAILURE;
 }
 
-#ifdef _WIN32
 int wmain(int, wchar_t*[], wchar_t*[])
 {
   std::vector<std::string> args = Common::CommandLineToUtf8Argv(GetCommandLineW());
@@ -67,4 +63,3 @@ int wmain(int, wchar_t*[], wchar_t*[])
 }
 
 #undef main
-#endif

@@ -1,3 +1,4 @@
+# Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 # - Find libusb-1.0 library
 # This module defines
 #  LIBUSB_INCLUDE_DIR, where to find bluetooth.h
@@ -7,12 +8,6 @@
 # Copyright (c) 2009, Michal Cihar, <michal@cihar.com>
 #
 # vim: expandtab sw=4 ts=4 sts=4:
-
-if(ANDROID)
-  set(LIBUSB_FOUND FALSE CACHE INTERNAL "libusb-1.0 found")
-  message(STATUS "libusb-1.0 not found.")
-  return()
-endif()
 
 if(TARGET LibUSB::LibUSB)
   return()
@@ -39,7 +34,6 @@ if(NOT LIBUSB_FOUND)
 
   mark_as_advanced(LIBUSB_INCLUDE_DIR LIBUSB_LIBRARIES)
 endif()
-
 
 if(LIBUSB_INCLUDE_DIR AND LIBUSB_LIBRARIES)
   add_library(LibUSB::LibUSB UNKNOWN IMPORTED)

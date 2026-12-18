@@ -1,11 +1,8 @@
 // Copyright 2016 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 
 #include "Core/HW/WiimoteReal/IOhidapi.h"
-
-#if defined(__linux__)
-#include <filesystem>
-#endif
 
 #include "Common/Assert.h"
 #include "Common/Logging/Log.h"
@@ -13,50 +10,6 @@
 
 using namespace WiimoteCommon;
 using namespace WiimoteReal;
-
-#if defined(__linux__)
-// Here we check the currently attached Linux driver just for logging purposes.
-// Maybe in the future we'll be able to bind the desired HID driver somehow.
-static void LogLinuxDriverName(const char* device_path)
-{
-  namespace fs = std::filesystem;
-
-  const auto sys_device = "/sys/class/hidraw" / fs::path(device_path).filename() / "device";
-
-  // "driver" is a symlink to a path that contains the driver name.
-  //  usually /sys/bus/hid/drivers/hid-generic (what we want)
-  //  or this /sys/bus/hid/drivers/wiimote (what we don't want)
-  std::error_code err;
-  const auto sys_driver = fs::canonical(sys_device / "driver", err);
-
-  if (err)
-  {
-    WARN_LOG_FMT(WIIMOTE, "Could not determine current driver of {}. error: {}", device_path,
-                 err.message());
-    return;
-  }
-
-  const auto driver_name = sys_driver.filename();
-  if (driver_name == "wiimote")
-  {
-    // If Linux's 'wiimote' driver is attached, we will be forever fighting with it.
-    // It's not going to work very well.
-
-    // One could write fs::canonical(sys_device).filename() to (sys_driver / "unbind")
-    // And then also write it to "/sys/bus/hid/drivers/hid-generic/bind"
-    // This should create a new hidraw device with the 'hid-generic' driver.
-
-    // But that requires elevated permissions.. Linux is annoying.
-
-    ERROR_LOG_FMT(WIIMOTE, "Wii remote at {} has the Linux 'wiimote' driver attached.",
-                  device_path);
-  }
-  else
-  {
-    DEBUG_LOG_FMT(WIIMOTE, "Wii remote at {} has driver: {}", device_path, driver_name.string());
-  }
-}
-#endif
 
 static bool IsDeviceUsable(const std::string& device_path)
 {
@@ -86,13 +39,6 @@ namespace WiimoteReal
 {
 WiimoteScannerHidapi::WiimoteScannerHidapi()
 {
-#ifdef __OpenBSD__
-  // OpenBSD renamed libhidapi's hidapi_init function because the system has its own USB library
-  // which contains a symbol with the same name. See:
-  // https://cvsweb.openbsd.org/ports/comms/libhidapi/patches/patch-hidapi_hidapi_h?rev=1.3&content-type=text/x-cvsweb-markup
-  // https://man.openbsd.org/usbhid.3
-#define hid_init hidapi_hid_init
-#endif
   int ret = hid_init();
   ASSERT_MSG(WIIMOTE, ret == 0, "Couldn't initialise hidapi.");
 }
@@ -115,10 +61,6 @@ auto WiimoteScannerHidapi::FindAttachedWiimotes() -> FindResults
         IsValidDeviceName(name) || IsKnownDeviceId({device->vendor_id, device->product_id});
     if (!is_wiimote || !IsNewWiimote(device->path) || !IsDeviceUsable(device->path))
       continue;
-
-#if defined(__linux__)
-    LogLinuxDriverName(device->path);
-#endif
 
     auto wiimote = std::make_unique<WiimoteHidapi>(device->path);
     const bool is_balance_board = IsBalanceBoardName(name) || wiimote->IsBalanceBoard();

@@ -1,5 +1,6 @@
 // Copyright 2025 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 
 #include "Core/IOS/USB/USBScanner.h"
 
@@ -211,10 +212,6 @@ void USBScanner::WakeupSantrollerDevice(libusb_device* device)
   libusb_device_handle* lusb_handle;
   if (libusb_open(device, &lusb_handle) == LIBUSB_SUCCESS)
   {
-#ifdef __linux__
-    libusb_set_auto_detach_kernel_driver(lusb_handle, true);
-    libusb_claim_interface(lusb_handle, 2);
-#endif
     libusb_control_transfer(
         lusb_handle, +LIBUSB_ENDPOINT_IN | +LIBUSB_REQUEST_TYPE_CLASS | +LIBUSB_RECIPIENT_INTERFACE,
         0x01, 0x03f2, 2, nullptr, 0x11, 5000);

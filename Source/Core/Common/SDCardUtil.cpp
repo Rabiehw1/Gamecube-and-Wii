@@ -1,5 +1,6 @@
 // Copyright 2009 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 
 /* mksdcard.c
 **
@@ -44,10 +45,6 @@
 #include "Common/CommonTypes.h"
 #include "Common/IOFile.h"
 #include "Common/Logging/Log.h"
-
-#ifndef _WIN32
-#include <unistd.h>  // for unlink()
-#endif
 
 namespace Common
 {

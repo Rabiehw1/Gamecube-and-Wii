@@ -1,5 +1,6 @@
 // Copyright 2008 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 // Modified by Gekko and Broadway contributors on 2026-12-18 for product identity and services.
 
 #pragma once
@@ -12,29 +13,10 @@
 #define ROOT_DIR "."
 
 // The normal user directory
-#ifdef _WIN32
 #define NORMAL_USER_DIR "Gekko"
-#elif defined(__APPLE__)
-#define NORMAL_USER_DIR "Library/Application Support/Gekko"
-#elif defined(ANDROID)
-#define NORMAL_USER_DIR "/sdcard/gekko"
-#else
-#define NORMAL_USER_DIR "gekko"
-#endif
 
 // The portable user directory
-#ifdef _WIN32
 #define PORTABLE_USER_DIR "User"
-#elif defined(__APPLE__)
-#define PORTABLE_USER_DIR "User"
-#define EMBEDDED_USER_DIR "Contents/Resources/User"
-#else
-#define PORTABLE_USER_DIR "user"
-#define EMBEDDED_USER_DIR PORTABLE_USER_DIR
-#endif
-
-// Flag file to prevent media scanning from indexing a directory
-#define NOMEDIA_FILE ".nomedia"
 
 // Dirs in both User and Sys
 // Legacy setups used /JAP/ while newer setups use /JPN/ by default.
@@ -82,8 +64,6 @@
 #define GBASAVES_DIR "Saves"
 #define ANAGLYPH_DIR "Anaglyph"
 #define PASSIVE_DIR "Passive"
-#define PIPES_DIR "Pipes"
-#define MEMORYWATCHER_DIR "MemoryWatcher"
 #define WFSROOT_DIR "WFS"
 #define BACKUP_DIR "Backup"
 #define RESOURCEPACK_DIR "ResourcePacks"
@@ -124,10 +104,6 @@
 #define MEM2_DUMP "mem2.raw"
 #define ARAM_DUMP "aram.raw"
 #define FAKEVMEM_DUMP "fakevmem.raw"
-
-// Files in the directory returned by GetUserPath(D_MEMORYWATCHER_IDX)
-#define MEMORYWATCHER_LOCATIONS "Locations.txt"
-#define MEMORYWATCHER_SOCKET "MemoryWatcher"
 
 // Sys files
 #define TOTALDB "totaldb.dsy"

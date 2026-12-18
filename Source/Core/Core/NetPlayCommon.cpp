@@ -1,5 +1,6 @@
 // Copyright 2021 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 
 #include "Core/NetPlayCommon.h"
 
@@ -249,10 +250,8 @@ static bool DecompressPacketIntoFolderInternal(NetPacket& packet, const std::str
 
     if (name.contains('/'))
       return false;
-#ifdef _WIN32
     if (name.contains('\\'))
       return false;
-#endif
     if (std::ranges::all_of(name, [](char c) { return c == '.'; }))
       return false;
 

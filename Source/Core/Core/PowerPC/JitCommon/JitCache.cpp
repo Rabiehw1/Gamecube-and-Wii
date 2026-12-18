@@ -1,5 +1,6 @@
 // Copyright 2008 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 
 #include "Core/PowerPC/JitCommon/JitCache.h"
 
@@ -25,9 +26,7 @@
 #include "Core/PowerPC/PPCSymbolDB.h"
 #include "Core/PowerPC/PowerPC.h"
 
-#ifdef _WIN32
 #include <windows.h>
-#endif
 
 using namespace Gen;
 

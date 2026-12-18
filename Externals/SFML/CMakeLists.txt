@@ -1,3 +1,4 @@
+# Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 set(SRC_NETWORK
   SFML/src/SFML/Network/Http.cpp
   SFML/src/SFML/Network/IpAddress.cpp
@@ -9,11 +10,7 @@ set(SRC_NETWORK
   SFML/src/SFML/Network/UdpSocket.cpp
 )
 
-if(WIN32)
-  list(APPEND SRC_NETWORK SFML/src/SFML/Network/Win32/SocketImpl.cpp)
-else()
-  list(APPEND SRC_NETWORK SFML/src/SFML/Network/Unix/SocketImpl.cpp)
-endif()
+list(APPEND SRC_NETWORK SFML/src/SFML/Network/Win32/SocketImpl.cpp)
 
 set(SRC_SYSTEM
   SFML/src/SFML/System/Err.cpp

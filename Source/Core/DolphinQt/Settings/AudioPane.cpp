@@ -1,5 +1,6 @@
 // Copyright 2017 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 
 #include "DolphinQt/Settings/AudioPane.h"
 
@@ -146,7 +147,6 @@ void AudioPane::CreateWidgets()
   backend_layout->setFieldGrowthPolicy(QFormLayout::AllNonFixedFieldsGrow);
   backend_layout->addRow(m_backend_label, m_backend_combo);
 
-#ifdef _WIN32
   std::vector<std::pair<QString, QString>> wasapi_options;
   const auto default_device_config_value =
       QString::fromStdString(Config::MAIN_WASAPI_DEVICE.GetDefaultValue());
@@ -162,7 +162,6 @@ void AudioPane::CreateWidgets()
   m_wasapi_device_combo = new ConfigStringChoice(wasapi_options, Config::MAIN_WASAPI_DEVICE);
 
   backend_layout->addRow(m_wasapi_device_label, m_wasapi_device_combo);
-#endif
 
   if (m_latency_control_supported)
   {
@@ -364,11 +363,9 @@ void AudioPane::OnBackendChanged()
     m_latency_slider->setEnabled(AudioCommon::SupportsLatencyControl(backend));
   }
 
-#ifdef _WIN32
   bool is_wasapi = backend == BACKEND_WASAPI;
   m_wasapi_device_label->setHidden(!is_wasapi);
   m_wasapi_device_combo->setHidden(!is_wasapi);
-#endif
 
   m_volume_slider->setEnabled(AudioCommon::SupportsVolumeChanges(backend));
   m_volume_indicator->setEnabled(AudioCommon::SupportsVolumeChanges(backend));
@@ -416,9 +413,7 @@ void AudioPane::OnEmulationStateChanged(bool running)
     m_latency_slider->setEnabled(!running);
   }
 
-#ifdef _WIN32
   m_wasapi_device_combo->setEnabled(!running);
-#endif
 
 #ifdef HAVE_CUBEB
   UpdateWiimoteRoutingEnabled();
@@ -542,13 +537,11 @@ void AudioPane::AddDescriptions()
   m_dolby_quality_combo->SetTitle(tr("Decoding Quality"));
   m_dolby_quality_combo->SetDescription(tr(TR_DOLBY_OPTIONS_DESCRIPTION));
 
-#ifdef _WIN32
   static const char TR_WASAPI_DEVICE_DESCRIPTION[] =
       QT_TR_NOOP("Selects an output device to use.<br><br><dolphin_emphasis>If unsure, select "
                  "Default Device.</dolphin_emphasis>");
   m_wasapi_device_combo->SetTitle(tr("Output Device"));
   m_wasapi_device_combo->SetDescription(tr(TR_WASAPI_DEVICE_DESCRIPTION));
-#endif
 
   m_volume_slider->SetTitle(tr("Volume"));
   m_volume_slider->SetDescription(tr(TR_VOLUME_DESCRIPTION));

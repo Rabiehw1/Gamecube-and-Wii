@@ -1,9 +1,8 @@
 // Copyright 2018 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 
 #pragma once
-
-#ifdef _WIN32
 
 // clang-format off
 #include <windows.h>
@@ -25,11 +24,8 @@ struct IAudioRenderClient;
 struct IMMDevice;
 struct IMMDeviceEnumerator;
 
-#endif
-
 class WASAPIStream final : public SoundStream
 {
-#ifdef _WIN32
 public:
   explicit WASAPIStream();
   ~WASAPIStream() override;
@@ -56,5 +52,4 @@ private:
   Microsoft::WRL::ComPtr<IAudioRenderClient> m_audio_renderer;
   wil::unique_event_nothrow m_need_data_event;
   WAVEFORMATEXTENSIBLE m_format;
-#endif  // _WIN32
 };

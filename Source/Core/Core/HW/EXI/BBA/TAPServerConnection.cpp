@@ -1,21 +1,14 @@
 // Copyright 2020 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 
 #include <cstdlib>
 #include <cstring>
 #include <optional>
 #include <utility>
 
-#ifdef _WIN32
 #include <winsock2.h>
 #include <ws2ipdef.h>
-#else
-#include <netinet/in.h>
-#include <sys/select.h>
-#include <sys/socket.h>
-#include <sys/un.h>
-#include <unistd.h>
-#endif
 
 #include "Common/Logging/Log.h"
 #include "Common/Network.h"
@@ -25,13 +18,7 @@
 
 namespace ExpansionInterface
 {
-
-#ifdef _WIN32
 using ws_ssize_t = int;
-#else
-#define closesocket close
-using ws_ssize_t = ssize_t;
-#endif
 
 using Common::SEND_FLAGS;
 
@@ -83,27 +70,11 @@ static int ConnectToDestination(const std::string& destination)
     }
     sin->sin_port = htons(dest_port);
     ss_size = sizeof(*sin);
-#ifndef _WIN32
-  }
-  else
-  {
-    // UNIX socket
-    sockaddr_un* sun = reinterpret_cast<sockaddr_un*>(&ss);
-    if (destination.size() + 1 > sizeof(sun->sun_path))
-    {
-      ERROR_LOG_FMT(SP1, "Socket path is too long; unable to create tapserver connection\n");
-      return -1;
-    }
-    sun->sun_family = AF_UNIX;
-    std::strcpy(sun->sun_path, destination.c_str());
-    ss_size = sizeof(*sun);
-#else
   }
   else
   {
     ERROR_LOG_FMT(SP1, "UNIX sockets are not supported on Windows\n");
     return -1;
-#endif
   }
 
   const int fd = socket(ss.ss_family, SOCK_STREAM, (ss.ss_family == AF_INET) ? IPPROTO_TCP : 0);

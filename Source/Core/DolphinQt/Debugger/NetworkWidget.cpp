@@ -1,5 +1,6 @@
 // Copyright 2020 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 
 #include "DolphinQt/Debugger/NetworkWidget.h"
 
@@ -15,11 +16,7 @@
 #include <QUrl>
 #include <QVBoxLayout>
 
-#ifdef _WIN32
 #include <winsock2.h>
-#else
-#include <sys/socket.h>
-#endif
 
 #include <bit>
 

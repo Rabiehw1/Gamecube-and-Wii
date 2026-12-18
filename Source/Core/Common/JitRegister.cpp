@@ -1,5 +1,6 @@
 // Copyright 2014 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 
 #include "Common/JitRegister.h"
 
@@ -12,11 +13,7 @@
 #include "Common/CommonTypes.h"
 #include "Common/IOFile.h"
 
-#ifdef _WIN32
 #include <process.h>
-#else
-#include <unistd.h>
-#endif
 
 #if defined USE_VTUNE
 #include <jitprofiling.h>

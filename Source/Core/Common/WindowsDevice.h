@@ -1,9 +1,8 @@
 // Copyright 2025 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 
 #pragma once
-
-#ifdef _WIN32
 
 #include <iterator>
 #include <memory>
@@ -100,5 +99,3 @@ private:
 };
 
 }  // namespace Common
-
-#endif

@@ -1,5 +1,6 @@
 // Copyright 2015 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 // Modified by Gekko and Broadway contributors on 2026-12-18 to reserve Escape for the game menu.
 
 #include "Core/HotkeyManager.h"
@@ -32,9 +33,6 @@ constexpr std::array<const char*, NUM_HOTKEYS> s_hotkey_labels{{
     _trans("Toggle Pause"),
     _trans("Stop"),
     _trans("Reset"),
-#ifdef ANDROID
-    _trans("Emulation Menu"),
-#endif
     _trans("Toggle Fullscreen"),
     _trans("Take Screenshot"),
     _trans("Exit"),
@@ -427,7 +425,6 @@ void HotkeyManager::LoadDefaults(const ControllerInterface& ciface)
 {
   EmulatedController::LoadDefaults(ciface);
 
-#ifndef ANDROID
   auto set_key_expression = [this](int index, const std::string& expression) {
     m_keys[FindGroupByID(index)]
         ->controls[GetIndexForGroup(FindGroupByID(index), index)]
@@ -442,11 +439,7 @@ void HotkeyManager::LoadDefaults(const ControllerInterface& ciface)
   set_key_expression(HK_OPEN, hotkey_string({"Ctrl", "O"}));
   set_key_expression(HK_PLAY_PAUSE, "F10");
   // Escape opens the game menu; Stop is in the menu (Return to library).
-#ifdef _WIN32
   set_key_expression(HK_FULLSCREEN, hotkey_string({"Alt", "RETURN"}));
-#else
-  set_key_expression(HK_FULLSCREEN, hotkey_string({"Alt", "Return"}));
-#endif
 #ifdef USE_RETRO_ACHIEVEMENTS
   set_key_expression(HK_OPEN_ACHIEVEMENTS, hotkey_string({"Alt", "A"}));
 #endif  // USE_RETRO_ACHIEVEMENTS
@@ -460,11 +453,7 @@ void HotkeyManager::LoadDefaults(const ControllerInterface& ciface)
   set_key_expression(HK_WIIMOTE3_CONNECT, hotkey_string({"Alt", "F7"}));
   set_key_expression(HK_WIIMOTE4_CONNECT, hotkey_string({"Alt", "F8"}));
   set_key_expression(HK_BALANCEBOARD_CONNECT, hotkey_string({"Alt", "F9"}));
-#ifdef _WIN32
   set_key_expression(HK_TOGGLE_THROTTLE, "TAB");
-#else
-  set_key_expression(HK_TOGGLE_THROTTLE, "Tab");
-#endif
 
   // Savestates
   for (int i = 0; i < 8; i++)
@@ -481,28 +470,15 @@ void HotkeyManager::LoadDefaults(const ControllerInterface& ciface)
   set_key_expression(HK_GBA_UNLOAD, hotkey_string({"`Ctrl`", "`Shift`", "`W`"}));
   set_key_expression(HK_GBA_RESET, hotkey_string({"`Ctrl`", "`Shift`", "`R`"}));
 
-#ifdef _WIN32
   set_key_expression(HK_GBA_VOLUME_DOWN, "`SUBTRACT`");
   set_key_expression(HK_GBA_VOLUME_UP, "`ADD`");
-#else
-  set_key_expression(HK_GBA_VOLUME_DOWN, "`KP_Subtract`");
-  set_key_expression(HK_GBA_VOLUME_UP, "`KP_Add`");
-#endif
   set_key_expression(HK_GBA_TOGGLE_MUTE, "`M`");
 
-#ifdef _WIN32
   set_key_expression(HK_GBA_1X, "`NUMPAD1`");
   set_key_expression(HK_GBA_2X, "`NUMPAD2`");
   set_key_expression(HK_GBA_3X, "`NUMPAD3`");
   set_key_expression(HK_GBA_4X, "`NUMPAD4`");
-#else
-  set_key_expression(HK_GBA_1X, "`KP_1`");
-  set_key_expression(HK_GBA_2X, "`KP_2`");
-  set_key_expression(HK_GBA_3X, "`KP_3`");
-  set_key_expression(HK_GBA_4X, "`KP_4`");
-#endif
 
   set_key_expression(HK_SKYLANDERS_PORTAL, hotkey_string({"Ctrl", "P"}));
   set_key_expression(HK_INFINITY_BASE, hotkey_string({"Ctrl", "I"}));
-#endif
 }

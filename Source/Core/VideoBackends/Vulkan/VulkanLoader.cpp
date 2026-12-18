@@ -1,22 +1,11 @@
 // Copyright 2016 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 
 #define VMA_IMPLEMENTATION
 #include "VideoBackends/Vulkan/VulkanLoader.h"
 
-#if defined(ANDROID)
-#include <adrenotools/driver.h>
-#include <dlfcn.h>
-#endif
-
 #include "Common/DynamicLibrary.h"
-#if defined(__APPLE__)
-#include "Common/FileUtil.h"
-#elif defined(ANDROID) && _M_ARM_64
-#include "Common/FileUtil.h"
-
-#include "VideoCommon/VideoConfig.h"
-#endif
 
 #define VULKAN_MODULE_ENTRY_POINT(name, required) PFN_##name name;
 #define VULKAN_INSTANCE_ENTRY_POINT(name, required) PFN_##name name;
@@ -41,60 +30,21 @@ static void ResetVulkanLibraryFunctionPointers()
 
 static Common::DynamicLibrary s_vulkan_module;
 
-static bool OpenVulkanLibrary(bool force_system_library)
+static bool OpenVulkanLibrary()
 {
-#if defined(__APPLE__)
-  // Check if a path to a specific Vulkan library has been specified.
-  char* libvulkan_env = getenv("LIBVULKAN_PATH");
-  if (libvulkan_env && s_vulkan_module.Open(libvulkan_env))
-    return true;
-
-  // Use the libMoltenVK.dylib from the application bundle.
-  std::string filename = File::GetBundleDirectory() + "/Contents/Frameworks/libMoltenVK.dylib";
-  return s_vulkan_module.Open(filename.c_str());
-#else
-
-#if defined(ANDROID) && _M_ARM_64
-  const std::string& driver_lib_name = g_Config.customDriverLibraryName;
-
-  if (!force_system_library && !driver_lib_name.empty() && SupportsCustomDriver())
-  {
-    std::string tmp_dir = File::GetGpuDriverDirectory(D_GPU_DRIVERS_TMP);
-    std::string hook_dir = File::GetGpuDriverDirectory(D_GPU_DRIVERS_HOOKS);
-    std::string file_redirect_dir = File::GetGpuDriverDirectory(D_GPU_DRIVERS_FILE_REDIRECT);
-    std::string driver_dir = File::GetGpuDriverDirectory(D_GPU_DRIVERS_EXTRACTED);
-    INFO_LOG_FMT(HOST_GPU, "Loading driver: {}", driver_lib_name);
-
-    s_vulkan_module = adrenotools_open_libvulkan(
-        RTLD_NOW, ADRENOTOOLS_DRIVER_FILE_REDIRECT | ADRENOTOOLS_DRIVER_CUSTOM, tmp_dir.c_str(),
-        hook_dir.c_str(), driver_dir.c_str(), driver_lib_name.c_str(), file_redirect_dir.c_str(),
-        nullptr);
-    if (s_vulkan_module.IsOpen())
-    {
-      INFO_LOG_FMT(HOST_GPU, "Successfully loaded driver: {}", driver_lib_name);
-      return true;
-    }
-    else
-    {
-      WARN_LOG_FMT(HOST_GPU, "Loading driver {} failed.", driver_lib_name);
-    }
-  }
-#endif
-
   WARN_LOG_FMT(HOST_GPU, "Loading system driver");
   std::string filename = Common::DynamicLibrary::GetVersionedFilename("vulkan", 1);
   if (s_vulkan_module.Open(filename.c_str()))
     return true;
 
-  // Android devices may not have libvulkan.so.1, only libvulkan.so.
+  // Preserve support for an unversioned vulkan.dll.
   filename = Common::DynamicLibrary::GetVersionedFilename("vulkan");
   return s_vulkan_module.Open(filename.c_str());
-#endif
 }
 
-bool LoadVulkanLibrary(bool force_system_library)
+bool LoadVulkanLibrary()
 {
-  if (!s_vulkan_module.IsOpen() && !OpenVulkanLibrary(force_system_library))
+  if (!s_vulkan_module.IsOpen() && !OpenVulkanLibrary())
     return false;
 
 #define VULKAN_MODULE_ENTRY_POINT(name, required)                                                  \
@@ -245,16 +195,5 @@ void LogVulkanResult(Common::Log::LogLevel level, const char* func_name, const i
   GENERIC_LOG_FMT(Common::Log::LogType::VIDEO, level, "({}:{}) {} ({}: {})", func_name, line, msg,
                   static_cast<int>(res), VkResultToString(res));
 }
-
-#ifdef ANDROID
-bool SupportsCustomDriver()
-{
-#if _M_ARM_64
-  return android_get_device_api_level() >= 28;
-#else
-  return false;
-#endif
-}
-#endif
 
 }  // namespace Vulkan

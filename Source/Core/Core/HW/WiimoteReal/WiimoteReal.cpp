@@ -1,5 +1,6 @@
 // Copyright 2010 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 
 #include "Core/HW/WiimoteReal/WiimoteReal.h"
 
@@ -19,8 +20,6 @@
 #include "Core/HW/Wiimote.h"
 #include "Core/HW/WiimoteCommon/DataReport.h"
 #include "Core/HW/WiimoteCommon/WiimoteHid.h"
-#include "Core/HW/WiimoteReal/IOAndroid.h"
-#include "Core/HW/WiimoteReal/IOLinux.h"
 #include "Core/HW/WiimoteReal/IOWin.h"
 #include "Core/HW/WiimoteReal/IOhidapi.h"
 #include "Core/System.h"
@@ -624,15 +623,10 @@ void WiimoteScanner::ThreadFunc()
 
   NOTICE_LOG_FMT(WIIMOTE, "Wiimote scanning thread has started.");
 
-  // Create and destroy scanner backends here to ensure all operations stay on the same thread. The
-  // HIDAPI backend on macOS has an error condition when IOHIDManagerCreate and IOHIDManagerClose
-  // are called on different threads (and so reference different CFRunLoops) which can cause an
-  // EXC_BAD_ACCES crash.
+  // Keep scanner creation and teardown on the same thread.
   {
     std::lock_guard lg(m_backends_mutex);
 
-    m_backends.emplace_back(std::make_unique<WiimoteScannerLinux>());
-    m_backends.emplace_back(std::make_unique<WiimoteScannerAndroid>());
     m_backends.emplace_back(std::make_unique<WiimoteScannerWindows>());
     m_backends.emplace_back(std::make_unique<WiimoteScannerHidapi>());
   }

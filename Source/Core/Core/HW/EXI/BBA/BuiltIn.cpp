@@ -1,5 +1,6 @@
 // Copyright 2022 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 // Modified by Gekko and Broadway contributors on 2026-12-18 for product identity and services.
 
 #include "Core/HW/EXI/BBA/BuiltIn.h"
@@ -9,12 +10,7 @@
 #include "SFML/Network/IpAddress.hpp"
 #include "SFML/Network/Socket.hpp"
 
-#ifdef _WIN32
 #include <ws2ipdef.h>
-#else
-#include <sys/select.h>
-#include <sys/socket.h>
-#endif
 
 #include "Common/BitUtils.h"
 #include "Common/Logging/Log.h"

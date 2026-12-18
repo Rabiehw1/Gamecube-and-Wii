@@ -1,5 +1,6 @@
 // Copyright 2009 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 
 #include "VideoCommon/TextureConversionShader.h"
 
@@ -520,31 +521,6 @@ UBO_BINDING(std140, 1) uniform UBO {
   uint u_palette_offset;
 };
 
-#if defined(API_METAL)
-
-#if defined(TEXEL_BUFFER_FORMAT_R8)
-  SSBO_BINDING(0) readonly buffer Input { uint8_t s_input_buffer[]; };
-  #define FETCH(offset) uint(s_input_buffer[offset])
-#elif defined(TEXEL_BUFFER_FORMAT_R16)
-  SSBO_BINDING(0) readonly buffer Input { uint16_t s_input_buffer[]; };
-  #define FETCH(offset) uint(s_input_buffer[offset])
-#elif defined(TEXEL_BUFFER_FORMAT_RGBA8)
-  SSBO_BINDING(0) readonly buffer Input { u8vec4 s_input_buffer[]; };
-  #define FETCH(offset) uvec4(s_input_buffer[offset])
-#elif defined(TEXEL_BUFFER_FORMAT_R32G32)
-  SSBO_BINDING(0) readonly buffer Input { uvec2 s_input_buffer[]; };
-  #define FETCH(offset) s_input_buffer[offset]
-#else
-  #error No texel buffer?
-#endif
-
-#ifdef HAS_PALETTE
-  SSBO_BINDING(1) readonly buffer Palette { uint16_t s_palette_buffer[]; };
-  #define FETCH_PALETTE(offset) uint(s_palette_buffer[offset])
-#endif
-
-#else
-
 TEXEL_BUFFER_BINDING(0) uniform usamplerBuffer s_input_buffer;
 
 #if defined(TEXEL_BUFFER_FORMAT_R8) || defined(TEXEL_BUFFER_FORMAT_R16)
@@ -562,7 +538,6 @@ TEXEL_BUFFER_BINDING(0) uniform usamplerBuffer s_input_buffer;
   #define FETCH_PALETTE(offset) texelFetch(s_palette_buffer, int((offset) + u_palette_offset)).r
 #endif
 
-#endif // defined(API_METAL)
 IMAGE_BINDING(rgba8, 0) uniform writeonly image2DArray output_image;
 
 #define GROUP_MEMORY_BARRIER_WITH_SYNC memoryBarrierShared(); barrier();
@@ -1050,8 +1025,7 @@ std::pair<u32, u32> GetDispatchCount(const DecodingShaderInfo* info, u32 width, 
           (height + (info->group_size_y - 1)) / info->group_size_y};
 }
 
-std::string GenerateDecodingShader(TextureFormat format, std::optional<TLUTFormat> palette_format,
-                                   APIType api_type)
+std::string GenerateDecodingShader(TextureFormat format, std::optional<TLUTFormat> palette_format)
 {
   const DecodingShaderInfo* info = GetDecodingShaderInfo(format);
   if (!info)
@@ -1099,7 +1073,7 @@ std::string GenerateDecodingShader(TextureFormat format, std::optional<TLUTForma
   return ss.str();
 }
 
-std::string GeneratePaletteConversionShader(TLUTFormat palette_format, APIType api_type)
+std::string GeneratePaletteConversionShader(TLUTFormat palette_format)
 {
   std::ostringstream ss;
 
@@ -1180,10 +1154,7 @@ float4 DecodePixel(int val)
 
   ss << "\n";
 
-  if (api_type == APIType::Metal)
-    ss << "SSBO_BINDING(0) readonly buffer Palette { uint16_t palette[]; };\n";
-  else
-    ss << "TEXEL_BUFFER_BINDING(0) uniform usamplerBuffer samp0;\n";
+  ss << "TEXEL_BUFFER_BINDING(0) uniform usamplerBuffer samp0;\n";
   ss << "SAMPLER_BINDING(1) uniform sampler2DArray samp1;\n";
   ss << "UBO_BINDING(std140, 1) uniform PSBlock {\n";
 
@@ -1205,10 +1176,7 @@ float4 DecodePixel(int val)
   ss << "void main() {\n";
   ss << "  float3 coords = v_tex0;\n";
   ss << "  int src = int(round(texture(samp1, coords).r * multiplier));\n";
-  if (api_type == APIType::Metal)
-    ss << "  src = int(palette[uint(src)]);\n";
-  else
-    ss << "  src = int(texelFetch(samp0, src + texel_buffer_offset).r);\n";
+  ss << "  src = int(texelFetch(samp0, src + texel_buffer_offset).r);\n";
 
   ss << "  src = ((src << 8) | (src >> 8)) & 0xFFFF;\n";
   ss << "  ocol0 = DecodePixel(src);\n";

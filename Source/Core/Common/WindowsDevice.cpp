@@ -1,7 +1,6 @@
 // Copyright 2025 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
-
-#ifdef _WIN32
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 
 #include "Common/WindowsDevice.h"
 
@@ -150,5 +149,3 @@ void DeviceChangeNotification::Unregister()
 }
 
 }  // namespace Common
-
-#endif

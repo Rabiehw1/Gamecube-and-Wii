@@ -1,5 +1,6 @@
 // Copyright 2016 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 
 #include "DolphinQt/Config/SettingsWindow.h"
 
@@ -54,11 +55,7 @@ StackedSettingsWindow::StackedSettingsWindow(QWidget* parent) : QDialog{parent}
 
   // FYI: "base" is the window color on Windows and "alternate-base" is very high contrast on macOS.
   const auto* const list_background =
-#if !defined(__APPLE__)
       "palette(alternate-base)";
-#else
-      "palette(base)";
-#endif
 
   m_navigation_list->setStyleSheet(
       QString::fromUtf8(
@@ -146,16 +143,6 @@ void StackedSettingsWindow::UpdateNavigationListStyle()
 
   QColor highlight_color = app_palette.color(QPalette::Active, QPalette::Highlight);
   QColor highlighted_text = app_palette.color(QPalette::Active, QPalette::HighlightedText);
-
-#if defined(__APPLE__)
-  const bool is_dark_theme = Settings::Instance().IsThemeDark();
-  // The default macOS accent is quite light in our list; darken it for readability in light mode.
-  if (!is_dark_theme)
-  {
-    highlight_color = highlight_color.darker(130);
-    highlighted_text = QColor(Qt::white);
-  }
-#endif
 
   for (const QPalette::ColorGroup group : {QPalette::Active, QPalette::Inactive})
   {

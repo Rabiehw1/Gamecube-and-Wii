@@ -1,5 +1,6 @@
 // Copyright 2008 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 
 #include "Common/FileSearch.h"
 
@@ -11,11 +12,7 @@
 #include "Common/Logging/Log.h"
 #include "Common/StringUtil.h"
 
-#ifdef _WIN32
 #include <windows.h>
-#elifdef ANDROID
-#include "jni/AndroidCommon/AndroidCommon.h"
-#endif
 
 namespace fs = std::filesystem;
 
@@ -38,12 +35,8 @@ std::vector<std::string> DoFileSearch(std::span<const std::string_view> director
       if (native_path.length() < compare_len)
         return false;
       const auto substr_to_compare = native_path.substr(native_path.length() - compare_len);
-#ifdef _WIN32
       return CompareStringOrdinal(substr_to_compare.data(), static_cast<int>(compare_len),
                                   ext.c_str(), static_cast<int>(compare_len), TRUE) == CSTR_EQUAL;
-#else
-      return strncasecmp(substr_to_compare.data(), ext.c_str(), compare_len) == 0;
-#endif
     });
   };
 
@@ -55,17 +48,6 @@ std::vector<std::string> DoFileSearch(std::span<const std::string_view> director
   };
   for (const auto& directory : directories)
   {
-#ifdef ANDROID
-    if (IsPathAndroidContent(directory))
-    {
-      const std::vector<std::string> partial_result =
-          DoFileSearchAndroidContent(directory, exts, recursive);
-
-      result.insert(result.end(), std::make_move_iterator(partial_result.begin()),
-                    std::make_move_iterator(partial_result.end()));
-    }
-    else
-#endif
     {
       fs::path directory_path = StringToPath(directory);
       std::error_code error;

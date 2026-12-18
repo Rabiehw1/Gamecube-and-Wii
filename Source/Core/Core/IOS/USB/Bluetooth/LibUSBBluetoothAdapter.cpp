@@ -1,5 +1,6 @@
 // Copyright 2025 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 // Modified by Gekko and Broadway contributors on 2026-12-18 for product identity and services.
 
 #include "Core/IOS/USB/Bluetooth/LibUSBBluetoothAdapter.h"
@@ -494,7 +495,6 @@ bool LibUSBBluetoothAdapter::OpenDevice(const libusb_device_descriptor& device_d
 
 // Detaching always fails as a regular user on FreeBSD
 // https://lists.freebsd.org/pipermail/freebsd-usb/2016-March/014161.html
-#ifndef __FreeBSD__
   int result = libusb_set_auto_detach_kernel_driver(m_handle, 1);
   if (result != LIBUSB_SUCCESS)
   {
@@ -507,7 +507,6 @@ bool LibUSBBluetoothAdapter::OpenDevice(const libusb_device_descriptor& device_d
       return false;
     }
   }
-#endif
   if (const int result2 = libusb_claim_interface(m_handle, INTERFACE); result2 != LIBUSB_SUCCESS)
   {
     m_last_open_error = Common::FmtFormatT("Failed to claim interface for BT passthrough: {0}",

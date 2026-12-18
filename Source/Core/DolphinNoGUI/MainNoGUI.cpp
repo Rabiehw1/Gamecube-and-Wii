@@ -1,5 +1,6 @@
 // Copyright 2008 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 // Modified by Gekko and Broadway contributors on 2026-12-18 for product identity and services.
 
 #include "DolphinNoGUI/Platform.h"
@@ -10,11 +11,7 @@
 #include <string>
 #include <vector>
 
-#ifndef _WIN32
-#include <unistd.h>
-#else
 #include <windows.h>
-#endif
 
 #include "Common/ScopeGuard.h"
 #include "Core/Boot/Boot.h"
@@ -35,13 +32,7 @@ static std::unique_ptr<Platform> s_platform;
 static void signal_handler(int)
 {
   constexpr char message[] = "A signal was received. A second signal will force the emulator to stop.\n";
-#ifdef _WIN32
   puts(message);
-#else
-  if (write(STDERR_FILENO, message, sizeof(message)) < 0)
-  {
-  }
-#endif
 
   s_platform->RequestShutdown();
 }
@@ -156,24 +147,8 @@ static std::unique_ptr<Platform> GetPlatform(const optparse::Values& options)
 {
   std::string platform_name = static_cast<const char*>(options.get("platform"));
 
-#if HAVE_X11
-  if (platform_name == "x11" || platform_name.empty())
-    return Platform::CreateX11Platform();
-#endif
-
-#ifdef __linux__
-  if (platform_name == "fbdev" || platform_name.empty())
-    return Platform::CreateFBDevPlatform();
-#endif
-
-#ifdef _WIN32
   if (platform_name == "win32" || platform_name.empty())
     return Platform::CreateWin32Platform();
-#endif
-#ifdef __APPLE__
-  if (platform_name == "macos" || platform_name.empty())
-    return Platform::CreateMacOSPlatform();
-#endif
 
   if (platform_name == "headless" || platform_name.empty())
     return Platform::CreateHeadlessPlatform();
@@ -181,9 +156,7 @@ static std::unique_ptr<Platform> GetPlatform(const optparse::Values& options)
   return nullptr;
 }
 
-#ifdef _WIN32
 #define main app_main
-#endif
 
 int main(const int argc, char* argv[])
 {
@@ -193,22 +166,8 @@ int main(const int argc, char* argv[])
       .action("store")
       .help("Window platform to use [%choices]")
       .choices({"headless"
-#ifdef __linux__
-                ,
-                "fbdev"
-#endif
-#if HAVE_X11
-                ,
-                "x11"
-#endif
-#ifdef _WIN32
                 ,
                 "win32"
-#endif
-#ifdef __APPLE__
-                ,
-                "macos"
-#endif
       });
 
   optparse::Values& options = CommandLineParse::ParseArguments(parser.get(), argc, argv);
@@ -289,18 +248,8 @@ int main(const int argc, char* argv[])
       s_platform->Stop();
   });
 
-#ifdef _WIN32
   std::signal(SIGINT, signal_handler);
   std::signal(SIGTERM, signal_handler);
-#else
-  // Shut down cleanly on SIGINT and SIGTERM
-  struct sigaction sa;
-  sa.sa_handler = signal_handler;
-  sigemptyset(&sa.sa_mask);
-  sa.sa_flags = SA_RESTART | SA_RESETHAND;
-  sigaction(SIGINT, &sa, nullptr);
-  sigaction(SIGTERM, &sa, nullptr);
-#endif
 
   DolphinAnalytics::Instance().ReportDolphinStart("nogui");
 
@@ -323,7 +272,6 @@ int main(const int argc, char* argv[])
   return 0;
 }
 
-#ifdef _WIN32
 int wmain(int, wchar_t*[], wchar_t*[])
 {
   std::vector<std::string> args = Common::CommandLineToUtf8Argv(GetCommandLineW());
@@ -336,4 +284,3 @@ int wmain(int, wchar_t*[], wchar_t*[])
 }
 
 #undef main
-#endif

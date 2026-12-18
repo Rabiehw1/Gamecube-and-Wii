@@ -1,3 +1,4 @@
+# Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 add_library(core
   AchievementManager.cpp
   AchievementManager.h
@@ -405,7 +406,7 @@ add_library(core
   IOS/MIOS.cpp
   IOS/MIOS.h
   IOS/Network/ICMP.h
-  IOS/Network/ICMPLin.cpp
+  IOS/Network/ICMPStub.cpp
   IOS/Network/IP/Top.cpp
   IOS/Network/IP/Top.h
   IOS/Network/KD/NetKDRequest.cpp
@@ -703,26 +704,6 @@ PRIVATE
   ZLIB::ZLIB
 )
 
-if(LIBUDEV_FOUND)
-  target_include_directories(core PRIVATE ${LIBUDEV_INCLUDE_DIR})
-  target_link_libraries(core PRIVATE ${LIBUDEV_LIBRARY})
-endif()
-
-if (APPLE)
-  target_link_libraries(core
-  PRIVATE
-    ${CORESERV_LIBRARY}
-    ${IOB_LIBRARY}
-    ${IOK_LIBRARY}
-    resolv
-  )
-elseif (ANDROID)
-  target_link_libraries(core
-  PRIVATE
-    androidcommon
-  )
-endif()
-
 if(ENABLE_CUBEB)
   target_link_libraries(core PUBLIC cubeb)
   target_sources(core PRIVATE
@@ -749,10 +730,6 @@ if(ENABLE_VULKAN)
   target_link_libraries(core PUBLIC videovulkan)
 endif()
 
-if(APPLE)
-  target_link_libraries(core PUBLIC videometal)
-endif()
-
 if(USE_MGBA)
   target_sources(core PRIVATE
     HW/GBACore.cpp
@@ -764,63 +741,19 @@ if(USE_MGBA)
   target_compile_definitions(core PUBLIC -DHAS_LIBMGBA)
 endif()
 
-if(WIN32)
-  target_sources(core PRIVATE
-    HW/EXI/BBA/TAP_Win32.cpp
-    HW/EXI/BBA/TAP_Win32.h
-    HW/WiimoteReal/IOWin.cpp
-    HW/WiimoteReal/IOWin.h
-  )
-  target_link_libraries(core PUBLIC
-    videod3d
-    videod3d12
-    setupapi.lib
-    iphlpapi.lib
-  )
-  target_compile_definitions(core PRIVATE "-D_WINSOCK_DEPRECATED_NO_WARNINGS")
-elseif(APPLE)
-  target_sources(core PRIVATE
-    HW/EXI/BBA/TAP_Apple.cpp
-  )
-  target_link_libraries(core PUBLIC ${IOB_LIBRARY})
-elseif(UNIX)
-  target_sources(core PRIVATE
-    HW/EXI/BBA/TAP_Unix.cpp
-  )
-  if(ANDROID)
-    target_sources(core PRIVATE
-      HW/WiimoteReal/IOAndroid.cpp
-      HW/WiimoteReal/IOAndroid.h
-    )
-  endif()
-endif()
-
-# Bluez doesn't support all the communication modes on FreeBSD, so only using it on Linux
-if(LINUX)
-  option(ENABLE_BLUEZ "Enables bluetooth support" ON)
-  if(ENABLE_BLUEZ)
-    find_package(BlueZ)
-    if(BlueZ_FOUND)
-      message(STATUS "BlueZ found, enabling bluetooth support")
-      target_sources(core PRIVATE
-        HW/WiimoteReal/IOLinux.cpp
-        HW/WiimoteReal/IOLinux.h
-      )
-      target_link_libraries(core PUBLIC BlueZ::BlueZ)
-      target_compile_definitions(core PRIVATE -DHAVE_BLUEZ=1)
-    else()
-      message(STATUS "BlueZ NOT found, disabling bluetooth support")
-    endif()
-  else()
-    message(STATUS "BlueZ explicitly disabled, disabling bluetooth support")
-  endif()
-endif()
-
-if(CMAKE_SYSTEM_NAME MATCHES "OpenBSD")
-  # OpenBSD doesn't allow memory to be both writable and executable by default.
-  # The JIT currently needs this.
-  target_link_options(core PUBLIC -Wl,-zwxneeded)
-endif()
+target_sources(core PRIVATE
+  HW/EXI/BBA/TAP_Win32.cpp
+  HW/EXI/BBA/TAP_Win32.h
+  HW/WiimoteReal/IOWin.cpp
+  HW/WiimoteReal/IOWin.h
+)
+target_link_libraries(core PUBLIC
+  videod3d
+  videod3d12
+  setupapi.lib
+  iphlpapi.lib
+)
+target_compile_definitions(core PRIVATE "-D_WINSOCK_DEPRECATED_NO_WARNINGS")
 
 if(TARGET Hidapi::Hidapi)
   target_sources(core PRIVATE
@@ -829,13 +762,6 @@ if(TARGET Hidapi::Hidapi)
   )
   target_link_libraries(core PUBLIC Hidapi::Hidapi)
   target_compile_definitions(core PRIVATE -DHAVE_HIDAPI=1)
-endif()
-
-if(UNIX)
-  target_sources(core PRIVATE
-    MemoryWatcher.cpp
-    MemoryWatcher.h
-  )
 endif()
 
 if(TARGET cpp-ipc::ipc)

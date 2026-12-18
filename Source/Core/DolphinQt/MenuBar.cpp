@@ -1,5 +1,6 @@
 // Copyright 2015 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 // Modified by Gekko and Broadway contributors on 2026-12-18 for product identity and services.
 
 #include "DolphinQt/MenuBar.h"
@@ -693,9 +694,7 @@ void MenuBar::AddHelpMenu()
     help_menu->addAction(tr("&Check for Updates..."), this, &MenuBar::InstallUpdateManually);
   }
 
-#ifndef __APPLE__
   help_menu->addSeparator();
-#endif
 
   help_menu->addAction(tr("&About"), this, &MenuBar::ShowAboutDialog);
 }

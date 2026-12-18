@@ -1,5 +1,6 @@
 // Copyright 2019 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 
 #pragma once
 #include <atomic>
@@ -41,8 +42,6 @@ public:
   // Major/minor versions will not be included if set to -1.
   // If libname already contains the "lib" prefix, it will not be added again.
   // Windows: LIBNAME-MAJOR-MINOR.dll
-  // Linux: libLIBNAME.so.MAJOR.MINOR
-  // Mac: libLIBNAME.MAJOR.MINOR.dylib
   static std::string GetVersionedFilename(const char* libname, int major = -1, int minor = -1);
 
   // Returns true if a module is loaded, otherwise false.

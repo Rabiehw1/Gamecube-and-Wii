@@ -1,5 +1,6 @@
 // Copyright 2023 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 
 #pragma once
 
@@ -90,7 +91,7 @@ public:
 
   VideoCommon::PostProcessing* GetPostProcessor() const { return m_post_processor.get(); }
   // Final surface changing
-  // This is called when the surface is resized (WX) or the window changes (Android).
+  // This is called when the surface is resized or the window changes.
   void ChangeSurface(void* new_surface_handle);
   void ResizeSurface();
   bool SurfaceResizedTestAndClear() { return m_surface_resized.TestAndClear(); }

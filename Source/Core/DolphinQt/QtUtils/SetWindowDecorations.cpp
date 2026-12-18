@@ -1,7 +1,6 @@
 // Copyright 2023 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
-
-#if defined(_WIN32)
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 
 #include "DolphinQt/QtUtils/SetWindowDecorations.h"
 
@@ -15,7 +14,6 @@
 
 namespace
 {
-
 void SetQWidgetWindowDecorations(QWidget* widget)
 {
   if (!Settings::Instance().IsThemeDark())
@@ -70,12 +68,9 @@ private:
 
 namespace QtUtils
 {
-
 void InstallWindowDecorationFilter(QApplication* app)
 {
   app->installEventFilter(new WindowDecorationFilterInstaller{app});
 }
 
 }  // namespace QtUtils
-
-#endif

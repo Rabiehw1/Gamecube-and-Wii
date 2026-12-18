@@ -1,9 +1,8 @@
 // Copyright 2018 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 
 #include "AudioCommon/WASAPIStream.h"
-
-#ifdef _WIN32
 
 // clang-format off
 #include <initguid.h>
@@ -359,5 +358,3 @@ void WASAPIStream::SoundLoop()
     m_audio_renderer->ReleaseBuffer(m_frames_in_buffer, is_muted ? AUDCLNT_BUFFERFLAGS_SILENT : 0);
   }
 }
-
-#endif  // _WIN32

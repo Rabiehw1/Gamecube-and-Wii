@@ -1,25 +1,16 @@
 // Copyright 2008 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 
 #include "Common/IOFile.h"
 
 #include <cstdio>
 #include <string>
 
-#ifdef _WIN32
 #include <io.h>
 
 #include "Common/CommonFuncs.h"
 #include "Common/StringUtil.h"
-#else
-#include <unistd.h>
-#endif
-
-#ifdef ANDROID
-#include <algorithm>
-
-#include "jni/AndroidCommon/AndroidCommon.h"
-#endif
 
 #include "Common/CommonTypes.h"
 #include "Common/FileUtil.h"
@@ -67,7 +58,6 @@ bool IOFile::Open(const std::string& filename, const char openmode[],
 {
   Close();
 
-#ifdef _WIN32
   if (sh == SharedAccess::Default)
   {
     m_good = _tfopen_s(&m_file, UTF8ToTStr(filename).c_str(), UTF8ToTStr(openmode).c_str()) == 0;
@@ -77,16 +67,6 @@ bool IOFile::Open(const std::string& filename, const char openmode[],
     m_file = _tfsopen(UTF8ToTStr(filename).c_str(), UTF8ToTStr(openmode).c_str(), SH_DENYWR);
     m_good = m_file != nullptr;
   }
-#else
-#ifdef ANDROID
-  if (IsPathAndroidContent(filename))
-    m_file = fdopen(OpenAndroidContent(filename, OpenModeToAndroid(openmode)), openmode);
-  else
-#endif
-    m_file = std::fopen(filename.c_str(), openmode);
-
-  m_good = m_file != nullptr;
-#endif
 
   return m_good;
 }
@@ -157,12 +137,7 @@ bool IOFile::Flush()
 
 bool IOFile::Resize(u64 size)
 {
-#ifdef _WIN32
   if (!IsOpen() || 0 != _chsize_s(_fileno(m_file), size))
-#else
-  // TODO: handle 64bit and growing
-  if (!IsOpen() || 0 != ftruncate(fileno(m_file), size))
-#endif
     m_good = false;
 
   return m_good;

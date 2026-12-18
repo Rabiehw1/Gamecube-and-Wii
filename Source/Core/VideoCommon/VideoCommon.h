@@ -1,5 +1,6 @@
 // Copyright 2008 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 
 #pragma once
 
@@ -46,8 +47,7 @@ enum class APIType
   OpenGL,
   D3D,
   Vulkan,
-  Metal,
-  Nothing
+  Nothing = 4  // Keep the existing identifier for software and null rendering.
 };
 
 inline u32 RGBA8ToRGBA6ToRGBA8(u32 src)

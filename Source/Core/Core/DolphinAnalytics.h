@@ -1,5 +1,6 @@
 // Copyright 2016 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 
 #pragma once
 
@@ -13,9 +14,6 @@
 #include "Common/CommonTypes.h"
 #include "Common/Config/Config.h"
 
-#if defined(ANDROID)
-#include <functional>
-#endif
 // Non generic part of the Dolphin Analytics framework. See Common/Analytics.h
 // for the main documentation.
 
@@ -113,10 +111,6 @@ public:
   DolphinAnalytics& operator=(const DolphinAnalytics&) = delete;
   ~DolphinAnalytics();
 
-#if defined(ANDROID)
-  // Get value from java.
-  static void AndroidSetGetValFunc(std::function<std::string(std::string)> function);
-#endif
   // Resets and recreates the analytics system in order to reload
   // configuration.
   void ReloadConfig();

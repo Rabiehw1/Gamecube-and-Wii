@@ -1,10 +1,7 @@
+# Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 # Based on CMake's FindIconv.cmake
 # Modified to prefer non-built-in iconv over the built-in one
 # See https://gitlab.kitware.com/cmake/cmake/-/issues/24695 for details
-# This file can be deleted once that issue has been closed and the fix has
-# made it into a satisfactory number of cmake versions.  FreeBSD is the only
-# system known to hit this so far, so "satisfactory" can probably be defined
-# as "enough that most FreeBSD users have a fixed cmake".
 
 find_path(Iconv_INCLUDE_DIR
   NAMES "iconv.h"
@@ -17,49 +14,8 @@ find_library(Iconv_LIBRARY
   DOC "iconv library (if not in the C library)")
 mark_as_advanced(Iconv_LIBRARY)
 
-# iconv can only be provided in libc on a POSIX system.
-if(UNIX AND (NOT Iconv_INCLUDE_DIR OR NOT Iconv_LIBRARY))
-  include(CMakePushCheckState)
-  include(CheckCXXSourceCompiles)
-  cmake_push_check_state(RESET)
-  # We always suppress the message here: Otherwise on supported systems
-  # not having iconv in their C library (e.g. those using libiconv)
-  # would always display a confusing "Looking for iconv - not found" message
-  set(CMAKE_FIND_QUIETLY TRUE)
-  # The following code will not work, but it's sufficient to see if it compiles.
-  # Note: libiconv will define the iconv functions as macros, so CheckSymbolExists
-  # will not yield correct results.
-  set(Iconv_IMPLICIT_TEST_CODE
-    "
-    #include <stddef.h>
-    #include <iconv.h>
-    int main() {
-      char *a, *b;
-      size_t i, j;
-      iconv_t ic;
-      ic = iconv_open(\"to\", \"from\");
-      iconv(ic, &a, &i, &b, &j);
-      iconv_close(ic);
-    }
-    "
-  )
-  check_cxx_source_compiles("${Iconv_IMPLICIT_TEST_CODE}" Iconv_IS_BUILT_IN)
-  cmake_pop_check_state()
-  if(Iconv_IS_BUILT_IN)
-    unset(Iconv_INCLUDE_DIR)
-    unset(Iconv_LIBRARY)
-  endif()
-else()
-  set(Iconv_IS_BUILT_IN FALSE)
-endif()
-
-set(_Iconv_REQUIRED_VARS)
-if(Iconv_IS_BUILT_IN)
-  set(_Iconv_REQUIRED_VARS _Iconv_IS_BUILT_IN_MSG)
-  set(_Iconv_IS_BUILT_IN_MSG "built in to C library")
-else()
-  set(_Iconv_REQUIRED_VARS Iconv_LIBRARY Iconv_INCLUDE_DIR)
-endif()
+set(Iconv_IS_BUILT_IN FALSE)
+set(_Iconv_REQUIRED_VARS Iconv_LIBRARY Iconv_INCLUDE_DIR)
 
 # NOTE: glibc's iconv.h does not define _LIBICONV_VERSION
 if(Iconv_INCLUDE_DIR AND EXISTS "${Iconv_INCLUDE_DIR}/iconv.h")

@@ -1,5 +1,6 @@
 // Copyright 2017 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 // Modified by Gekko and Broadway contributors on 2026-12-18 for product identity and services.
 
 #include "Common/Product.h"
@@ -17,9 +18,7 @@
 
 #include <cubeb/cubeb.h>
 
-#ifdef _WIN32
 #include <objbase.h>
-#endif
 
 static void LogCallback(const char* format, ...)
 {
@@ -310,22 +309,17 @@ std::string_view GetCubebBackendDisplayName(std::string_view backend_name)
 }
 
 CoInitSyncWorker::CoInitSyncWorker([[maybe_unused]] std::string worker_name)
-#ifdef _WIN32
     : m_work_queue{std::move(worker_name)}
-#endif
 {
-#ifdef _WIN32
   m_work_queue.PushBlocking([this] {
     const auto result = ::CoInitializeEx(nullptr, COINIT_MULTITHREADED | COINIT_DISABLE_OLE1DDE);
     m_coinit_success = result == S_OK;
     m_should_couninit = m_coinit_success || result == S_FALSE;
   });
-#endif
 }
 
 CoInitSyncWorker::~CoInitSyncWorker()
 {
-#ifdef _WIN32
   if (m_should_couninit)
   {
     m_work_queue.PushBlocking([this] {
@@ -334,19 +328,14 @@ CoInitSyncWorker::~CoInitSyncWorker()
     });
   }
   m_coinit_success = false;
-#endif
 }
 
 bool CoInitSyncWorker::Execute(FunctionType f)
 {
-#ifdef _WIN32
   if (!m_coinit_success)
     return false;
 
   m_work_queue.PushBlocking(std::move(f));
-#else
-  f();
-#endif
   return true;
 }
 }  // namespace CubebUtils

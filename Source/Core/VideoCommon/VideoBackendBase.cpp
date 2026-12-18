@@ -1,5 +1,6 @@
 // Copyright 2011 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 
 #include "VideoCommon/VideoBackendBase.h"
 
@@ -26,10 +27,8 @@
 #include "Core/System.h"
 
 // TODO: ugly
-#ifdef _WIN32
 #include "VideoBackends/D3D/VideoBackend.h"
 #include "VideoBackends/D3D12/VideoBackend.h"
-#endif
 #include "VideoBackends/Null/VideoBackend.h"
 #ifdef HAS_OPENGL
 #include "VideoBackends/OGL/VideoBackend.h"
@@ -37,9 +36,6 @@
 #endif
 #ifdef HAS_VULKAN
 #include "VideoBackends/Vulkan/VideoBackend.h"
-#endif
-#ifdef __APPLE__
-#include "VideoBackends/Metal/VideoBackend.h"
 #endif
 
 #include "VideoCommon/AbstractGfx.h"
@@ -71,7 +67,6 @@
 
 VideoBackendBase* g_video_backend = nullptr;
 
-#ifdef _WIN32
 #include <windows.h>
 
 // Nvidia drivers >= v302 will check if the application exports a global
@@ -83,7 +78,6 @@ extern "C" {
 __declspec(dllexport) DWORD NvOptimusEnablement = 1;
 __declspec(dllexport) int AmdPowerXpressRequestHighPerformance = 1;
 }
-#endif
 
 std::string VideoBackendBase::BadShaderFilename(const char* shader_stage, int counter)
 {
@@ -204,24 +198,13 @@ const std::vector<std::unique_ptr<VideoBackendBase>>& VideoBackendBase::GetAvail
   static auto s_available_backends = [] {
     std::vector<std::unique_ptr<VideoBackendBase>> backends;
 
-#ifdef _WIN32
     backends.push_back(std::make_unique<DX11::VideoBackend>());
     backends.push_back(std::make_unique<DX12::VideoBackend>());
-#endif
 #ifdef HAS_VULKAN
     backends.push_back(std::make_unique<Vulkan::VideoBackend>());
 #endif
 #ifdef HAS_OPENGL
-#ifdef ANDROID
-    // Emplace the OpenGL backend at the beginning so it takes precedence over Vulkan.
-    // On Android, we prefer OpenGL over Vulkan due to OpenGL supporting more features.
-    backends.emplace(backends.begin(), std::make_unique<OGL::VideoBackend>());
-#else
     backends.push_back(std::make_unique<OGL::VideoBackend>());
-#endif
-#endif
-#ifdef __APPLE__
-    backends.emplace(backends.begin(), std::make_unique<Metal::VideoBackend>());
 #endif
 #ifdef HAS_OPENGL
     backends.push_back(std::make_unique<SW::VideoSoftware>());

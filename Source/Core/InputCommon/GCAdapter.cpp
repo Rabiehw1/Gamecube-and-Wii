@@ -1,15 +1,10 @@
 // Copyright 2014 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 
 #include "InputCommon/GCAdapter.h"
 
-#ifndef ANDROID
 #define GCADAPTER_USE_LIBUSB_IMPLEMENTATION true
-#define GCADAPTER_USE_ANDROID_IMPLEMENTATION false
-#else
-#define GCADAPTER_USE_LIBUSB_IMPLEMENTATION false
-#define GCADAPTER_USE_ANDROID_IMPLEMENTATION true
-#endif
 
 #include <array>
 #include <chrono>
@@ -21,8 +16,6 @@ using namespace std::chrono_literals;
 
 #if GCADAPTER_USE_LIBUSB_IMPLEMENTATION
 #include <libusb.h>
-#elif GCADAPTER_USE_ANDROID_IMPLEMENTATION
-#include <jni.h>
 #endif
 
 #include "Common/BitUtils.h"
@@ -43,8 +36,6 @@ using namespace std::chrono_literals;
 #if GCADAPTER_USE_LIBUSB_IMPLEMENTATION
 #include "Common/ScopeGuard.h"
 #include "Core/LibusbUtils.h"
-#elif GCADAPTER_USE_ANDROID_IMPLEMENTATION
-#include "jni/AndroidCommon/IDCache.h"
 #endif
 
 #if GCADAPTER_USE_LIBUSB_IMPLEMENTATION
@@ -86,12 +77,6 @@ enum class AdapterStatus
 static std::atomic<AdapterStatus> s_status = AdapterStatus::NotDetected;
 static std::atomic<libusb_error> s_adapter_error = LIBUSB_SUCCESS;
 static libusb_device_handle* s_handle = nullptr;
-#elif GCADAPTER_USE_ANDROID_IMPLEMENTATION
-// Java classes
-static jclass s_adapter_class;
-
-static bool s_detected = false;
-static int s_fd = 0;
 #endif
 
 enum class ControllerType : u8
@@ -132,9 +117,6 @@ static Common::Event s_write_happened;
 
 static std::mutex s_init_mutex;
 static std::mutex s_read_mutex;
-#if GCADAPTER_USE_ANDROID_IMPLEMENTATION
-static std::mutex s_write_mutex;
-#endif
 
 static std::thread s_adapter_detect_thread;
 static Common::Flag s_adapter_detect_thread_running;
@@ -147,11 +129,7 @@ static Common::Flag s_adapter_reads_failing;
 #if GCADAPTER_USE_LIBUSB_IMPLEMENTATION
 static std::function<void(void)> s_detect_callback;
 
-#if defined(__FreeBSD__) && __FreeBSD__ >= 11
-static bool s_libusb_hotplug_enabled = true;
-#else
 static bool s_libusb_hotplug_enabled = false;
-#endif
 #if LIBUSB_API_HAS_HOTPLUG
 static libusb_hotplug_callback_handle s_hotplug_handle;
 #endif
@@ -175,31 +153,6 @@ static void ReadThreadFunc()
 {
   Common::SetCurrentThreadName("GCAdapter Read Thread");
   NOTICE_LOG_FMT(CONTROLLERINTERFACE, "GCAdapter read thread started");
-
-#if GCADAPTER_USE_ANDROID_IMPLEMENTATION
-  bool first_read = true;
-  JNIEnv* const env = IDCache::GetEnvForThread();
-
-  const jfieldID payload_field = env->GetStaticFieldID(s_adapter_class, "controllerPayload", "[B");
-  jobject payload_object = env->GetStaticObjectField(s_adapter_class, payload_field);
-  auto* const java_controller_payload = reinterpret_cast<jbyteArray*>(&payload_object);
-
-  // Get function pointers
-  const jmethodID getfd_func = env->GetStaticMethodID(s_adapter_class, "getFd", "()I");
-  const jmethodID input_func = env->GetStaticMethodID(s_adapter_class, "input", "()I");
-  const jmethodID openadapter_func = env->GetStaticMethodID(s_adapter_class, "openAdapter", "()Z");
-
-  const bool connected = env->CallStaticBooleanMethod(s_adapter_class, openadapter_func);
-
-  if (!connected)
-  {
-    s_fd = 0;
-    s_detected = false;
-
-    NOTICE_LOG_FMT(CONTROLLERINTERFACE, "GC Adapter failed to open!");
-    return;
-  }
-#endif
 
   s_write_adapter_thread_running.Set(true);
   s_write_adapter_thread = std::thread(WriteThreadFunc);
@@ -258,19 +211,6 @@ static void ReadThreadFunc()
       }
     }
 
-#elif GCADAPTER_USE_ANDROID_IMPLEMENTATION
-    const int payload_size = env->CallStaticIntMethod(s_adapter_class, input_func);
-    jbyte* const java_data = env->GetByteArrayElements(*java_controller_payload, nullptr);
-
-    ProcessInputPayload(reinterpret_cast<const u8*>(java_data), payload_size);
-
-    env->ReleaseByteArrayElements(*java_controller_payload, java_data, 0);
-
-    if (first_read)
-    {
-      first_read = false;
-      s_fd = env->CallStaticIntMethod(s_adapter_class, getfd_func);
-    }
 #endif
 
     // Update poll rate measurement.
@@ -296,11 +236,6 @@ static void ReadThreadFunc()
     s_write_adapter_thread.join();
   }
 
-#if GCADAPTER_USE_ANDROID_IMPLEMENTATION
-  s_fd = 0;
-  s_detected = false;
-#endif
-
   s_adapter_poll_rate.store(0.0, std::memory_order_relaxed);
 
   NOTICE_LOG_FMT(CONTROLLERINTERFACE, "GCAdapter read thread stopped");
@@ -313,9 +248,6 @@ static void WriteThreadFunc()
 
 #if GCADAPTER_USE_LIBUSB_IMPLEMENTATION
   int size = 0;
-#elif GCADAPTER_USE_ANDROID_IMPLEMENTATION
-  JNIEnv* const env = IDCache::GetEnvForThread();
-  const jmethodID output_func = env->GetStaticMethodID(s_adapter_class, "output", "([B)I");
 #endif
 
   while (s_write_adapter_thread_running.IsSet())
@@ -334,17 +266,6 @@ static void WriteThreadFunc()
         ERROR_LOG_FMT(CONTROLLERINTERFACE, "Write: libusb_interrupt_transfer failed: {}",
                       LibusbUtils::ErrorWrap(error));
       }
-#elif GCADAPTER_USE_ANDROID_IMPLEMENTATION
-      const jbyteArray jrumble_array = env->NewByteArray(CONTROLLER_OUTPUT_RUMBLE_PAYLOAD_SIZE);
-      jbyte* const jrumble = env->GetByteArrayElements(jrumble_array, nullptr);
-
-      {
-        std::lock_guard lk(s_write_mutex);
-        memcpy(jrumble, s_controller_write_payload.data(), write_size);
-      }
-
-      env->ReleaseByteArrayElements(jrumble_array, jrumble, 0);
-      env->CallStaticIntMethod(s_adapter_class, output_func, jrumble_array);
 #endif
     }
 
@@ -380,25 +301,6 @@ static int HotplugCallback(libusb_context* ctx, libusb_device* dev, libusb_hotpl
   return 0;
 }
 #endif
-#elif GCADAPTER_USE_ANDROID_IMPLEMENTATION
-extern "C" {
-
-JNIEXPORT void JNICALL
-Java_org_dolphinemu_dolphinemu_utils_GCAdapter_onAdapterConnected(JNIEnv* env, jclass)
-{
-  INFO_LOG_FMT(CONTROLLERINTERFACE, "GC adapter connected");
-  if (!s_detected)
-    s_hotplug_event.Set();
-}
-
-JNIEXPORT void JNICALL
-Java_org_dolphinemu_dolphinemu_utils_GCAdapter_onAdapterDisconnected(JNIEnv* env, jclass)
-{
-  INFO_LOG_FMT(CONTROLLERINTERFACE, "GC adapter disconnected");
-  if (s_detected)
-    Reset();
-}
-}
 #endif
 
 static void ScanThreadFunc()
@@ -408,11 +310,9 @@ static void ScanThreadFunc()
 
 #if GCADAPTER_USE_LIBUSB_IMPLEMENTATION
 #if LIBUSB_API_HAS_HOTPLUG
-#ifndef __FreeBSD__
   s_libusb_hotplug_enabled = libusb_has_capability(LIBUSB_CAP_HAS_HOTPLUG) != 0;
   // As of v1.0.23-rc1 (2026/02) libusb has hotplug event capability on Linux & MacOS, but not on
   // Windows
-#endif
   if (s_libusb_hotplug_enabled)
   {
     const int error = libusb_hotplug_register_callback(
@@ -450,27 +350,6 @@ static void ScanThreadFunc()
     if (s_read_thread_has_init.IsSet() && s_adapter_reads_failing.IsSet())
       Reset();
   }
-#elif GCADAPTER_USE_ANDROID_IMPLEMENTATION
-  JNIEnv* const env = IDCache::GetEnvForThread();
-
-  const jmethodID enable_hotplug_callback_func =
-      env->GetStaticMethodID(s_adapter_class, "enableHotplugCallback", "()V");
-  env->CallStaticVoidMethod(s_adapter_class, enable_hotplug_callback_func);
-
-  const jmethodID is_usb_device_available_func =
-      env->GetStaticMethodID(s_adapter_class, "isUsbDeviceAvailable", "()Z");
-
-  while (s_adapter_detect_thread_running.IsSet())
-  {
-    if (!s_detected && s_is_adapter_wanted.load(std::memory_order_relaxed) &&
-        env->CallStaticBooleanMethod(s_adapter_class, is_usb_device_available_func))
-    {
-      std::lock_guard lk(s_init_mutex);
-      Setup();
-    }
-
-    s_hotplug_event.Wait();
-  }
 #endif
 
 #if GCADAPTER_USE_LIBUSB_IMPLEMENTATION
@@ -478,10 +357,6 @@ static void ScanThreadFunc()
   if (s_libusb_hotplug_enabled)
     libusb_hotplug_deregister_callback(*s_libusb_context, s_hotplug_handle);
 #endif
-#elif GCADAPTER_USE_ANDROID_IMPLEMENTATION
-  const jmethodID disable_hotplug_callback_func =
-      env->GetStaticMethodID(s_adapter_class, "disableHotplugCallback", "()V");
-  env->CallStaticVoidMethod(s_adapter_class, disable_hotplug_callback_func);
 #endif
 
   NOTICE_LOG_FMT(CONTROLLERINTERFACE, "GC Adapter scanning thread stopped");
@@ -542,9 +417,6 @@ void Init()
     return;
 
   s_libusb_context = std::make_unique<LibusbUtils::Context>();
-#elif GCADAPTER_USE_ANDROID_IMPLEMENTATION
-  if (s_fd)
-    return;
 #endif
 
   auto& system = Core::System::GetInstance();
@@ -561,11 +433,6 @@ void Init()
 #if GCADAPTER_USE_LIBUSB_IMPLEMENTATION
   s_status = AdapterStatus::NotDetected;
   s_adapter_error = LIBUSB_SUCCESS;
-#elif GCADAPTER_USE_ANDROID_IMPLEMENTATION
-  JNIEnv* const env = IDCache::GetEnvForThread();
-
-  const jclass adapter_class = env->FindClass("org/dolphinemu/dolphinemu/utils/GCAdapter");
-  s_adapter_class = reinterpret_cast<jclass>(env->NewGlobalRef(adapter_class));
 #endif
 
   if (!s_config_callback_id)
@@ -600,16 +467,6 @@ static void Setup()
   if (s_status != AdapterStatus::Detected && prev_status != s_status &&
       s_detect_callback != nullptr)
     s_detect_callback();
-#elif GCADAPTER_USE_ANDROID_IMPLEMENTATION
-  s_fd = 0;
-  s_detected = true;
-
-  // Make sure the thread isn't in the middle of shutting down while starting a new one
-  if (s_read_adapter_thread_running.TestAndClear())
-    s_read_adapter_thread.join();
-
-  s_read_adapter_thread_running.Set(true);
-  s_read_adapter_thread = std::thread(ReadThreadFunc);
 #endif
 }
 
@@ -662,11 +519,9 @@ static bool CheckDeviceAccess(libusb_device* device)
   {
     // On macos detaching would fail without root or entitlement.
     // We assume user is using GCAdapterDriver and therefore don't want to detach anything
-#if !defined(__APPLE__)
     ret = libusb_detach_kernel_driver(s_handle, 0);
     detach_failed =
         ret < LIBUSB_SUCCESS && ret != LIBUSB_ERROR_NOT_FOUND && ret != LIBUSB_ERROR_NOT_SUPPORTED;
-#endif
     if (detach_failed)
     {
       ERROR_LOG_FMT(CONTROLLERINTERFACE, "libusb_detach_kernel_driver failed: {}",
@@ -794,9 +649,6 @@ static void Reset()
 #if GCADAPTER_USE_LIBUSB_IMPLEMENTATION
   if (s_status != AdapterStatus::Detected)
     return;
-#elif GCADAPTER_USE_ANDROID_IMPLEMENTATION
-  if (!s_detected)
-    return;
 #endif
 
   if (s_read_adapter_thread_running.TestAndClear())
@@ -823,9 +675,6 @@ static void Reset()
   }
   if (s_detect_callback != nullptr)
     s_detect_callback();
-#elif GCADAPTER_USE_ANDROID_IMPLEMENTATION
-  s_detected = false;
-  s_fd = 0;
 #endif
 
   NOTICE_LOG_FMT(CONTROLLERINTERFACE, "GC Adapter detached");
@@ -838,9 +687,6 @@ GCPadStatus Input(int chan)
 
 #if GCADAPTER_USE_LIBUSB_IMPLEMENTATION
   if (s_handle == nullptr || s_status != AdapterStatus::Detected)
-    return {};
-#elif GCADAPTER_USE_ANDROID_IMPLEMENTATION
-  if (!s_detected || !s_fd)
     return {};
 #endif
 
@@ -978,14 +824,6 @@ void ResetRumble()
   if (!lock.try_lock())
     return;
   ResetRumbleLockNeeded();
-#elif GCADAPTER_USE_ANDROID_IMPLEMENTATION
-  std::array<u8, CONTROLLER_OUTPUT_RUMBLE_PAYLOAD_SIZE> rumble = {0x11, 0, 0, 0, 0};
-  {
-    std::lock_guard lk(s_write_mutex);
-    s_controller_write_payload = rumble;
-    s_controller_write_payload_size.store(CONTROLLER_OUTPUT_RUMBLE_PAYLOAD_SIZE);
-  }
-  s_write_happened.Set();
 #endif
 }
 
@@ -1029,9 +867,6 @@ void Output(int chan, u8 rumble_command)
 #if GCADAPTER_USE_LIBUSB_IMPLEMENTATION
   if (s_handle == nullptr)
     return;
-#elif GCADAPTER_USE_ANDROID_IMPLEMENTATION
-  if (!s_detected || !s_fd)
-    return;
 #endif
 
   // Skip over rumble commands if it has not changed or the controller is wireless
@@ -1043,9 +878,6 @@ void Output(int chan, u8 rumble_command)
         0x11, s_controller_rumble[0], s_controller_rumble[1], s_controller_rumble[2],
         s_controller_rumble[3]};
     {
-#if GCADAPTER_USE_ANDROID_IMPLEMENTATION
-      std::lock_guard lk(s_write_mutex);
-#endif
       s_controller_write_payload = rumble;
       s_controller_write_payload_size.store(CONTROLLER_OUTPUT_RUMBLE_PAYLOAD_SIZE);
     }
@@ -1068,8 +900,6 @@ bool IsDetected(const char** error_message)
     *error_message = libusb_strerror(s_adapter_error.load());
 
   return false;
-#elif GCADAPTER_USE_ANDROID_IMPLEMENTATION
-  return s_detected;
 #endif
 }
 

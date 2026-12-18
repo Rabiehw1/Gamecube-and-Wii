@@ -1,17 +1,11 @@
 #! /bin/bash
+# Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 #
 # Linter script that checks for common style issues in Dolphin's codebase.
 
 set -euo pipefail
 
-# use Windows' git when working under path mounted from host on wsl2
-# inspired by https://markentier.tech/posts/2020/10/faster-git-under-wsl2/#solution
 GIT=git
-if [ "$(uname -s)" == "Linux" ]; then
-  if [ "$(stat --file-system --format=%T `pwd -P`)" == "v9fs" ]; then
-    GIT=git.exe
-  fi
-fi
 
 if ! [ -x "$(command -v $GIT)" ]; then
   echo >&2 "error: git is not installed"
@@ -63,27 +57,6 @@ if [ $FORCE -eq 0 ]; then
   fi
 fi
 
-did_java_setup=0
-JAVA_CODESTYLE_FILE="./$($GIT rev-parse --show-cdup)/Source/Android/code-style-java.xml"
-java_temp_dir=""
-
-function java_setup() {
-  if [ "$did_java_setup" = 1 ]; then
-    return
-  fi
-  if [ -z "${ANDROID_STUDIO_ROOT:-}" ]; then
-    echo >&2 "error: must set ANDROID_STUDIO_ROOT environment variable to the IDE installation directory"
-    exit 1
-  fi
-  if [ ! -x "${ANDROID_STUDIO_ROOT}/bin/format.sh" ]; then
-    echo >&2 "error: no executable bin/format.sh found in ANDROID_STUDIO_ROOT (${ANDROID_STUDIO_ROOT})"
-    exit 1
-  fi
-  java_temp_dir="$(mktemp -d)"
-  trap "{ rm -r ${java_temp_dir}; }" EXIT
-  did_java_setup=1
-}
-
 fail=0
 
 # Default to staged files, unless a commit was passed.
@@ -92,29 +65,10 @@ COMMIT=${1:---cached}
 # Get modified files (must be on own line for exit-code handling)
 modified_files=$($GIT diff --name-only --diff-filter=ACMRTUXB $COMMIT)
 
-function java_check() {
-  "${ANDROID_STUDIO_ROOT}/bin/format.sh" -s "${JAVA_CODESTYLE_FILE}" -R "${java_temp_dir}" >/dev/null
-
-  # ignore 'added'/'deleted' files, we copied only files of interest to the tmpdir
-  d=$($GIT diff --diff-filter=ad . "${java_temp_dir}" || true)
-  if ! [ -z "${d}" ]; then
-    echo "!!! Java code is not compliant to coding style, here is the fix:"
-    echo "${d}"
-    fail=1
-  fi
-}
-
 # Loop through each modified file.
 for f in ${modified_files}; do
   # Filter them.
-  if echo "${f}" | grep -E -q "[.]java$"; then
-    # Copy Java files to a temporary directory
-    java_setup
-    mkdir -p $(dirname "${java_temp_dir}/${f}")
-    cp "${f}" "${java_temp_dir}/${f}"
-    continue
-  fi
-  if ! echo "${f}" | grep -E -q "[.](cpp|h|mm)$"; then
+  if ! echo "${f}" | grep -E -q "[.](cpp|h)$"; then
     continue
   fi
   if ! echo "${f}" | grep -E -q "^Source"; then
@@ -137,9 +91,5 @@ for f in ${modified_files}; do
     fail=1
   fi
 done
-
-if [ "${did_java_setup}" = 1 ]; then
-  java_check
-fi
 
 exit ${fail}

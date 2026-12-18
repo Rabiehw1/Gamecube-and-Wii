@@ -1,5 +1,6 @@
 // Copyright 2025 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 
 #include "Core/HW/DVD/AMMediaboard.h"
 
@@ -32,49 +33,8 @@
 #include "DiscIO/CachedBlob.h"
 #include "VideoCommon/OnScreenDisplay.h"
 
-#if defined(__linux__) or defined(__APPLE__) or defined(__FreeBSD__) or defined(__NetBSD__) or     \
-    defined(__OpenBSD__) or defined(__HAIKU__)
-
-#include <unistd.h>
-
-#include "Common/UnixUtil.h"
-
-static constexpr auto* closesocket = close;
-static auto ioctlsocket(auto... args)
-{
-  return ioctl(args...);
-}
-
-static constexpr int WSAEWOULDBLOCK = 10035;
-static constexpr int SOCKET_ERROR = -1;
-
-using SOCKET = int;
-using WSAPOLLFD = pollfd;
-
-static constexpr SOCKET INVALID_SOCKET = SOCKET(~0);
-
-static int WSAGetLastError()
-{
-  switch (errno)
-  {
-#if EAGAIN != EWOULDBLOCK
-  case EAGAIN:
-#endif
-  case EINPROGRESS:
-  case EWOULDBLOCK:
-    return WSAEWOULDBLOCK;
-  default:
-    break;
-  }
-
-  return errno;
-}
-
-#endif
-
 namespace AMMediaboard
 {
-
 // Written via Write_U32_Swap (LE) because PPC display code reads with lwz + manual bswap32.
 static constexpr u32 TEST_OK_WORD0 = 0x54455354;  // "TEST"
 static constexpr u32 TEST_OK_WORD1 = 0x204F4B00;  // " OK\0"
@@ -509,11 +469,7 @@ void InitDIMM(const DiscIO::Volume& volume)
 
 static int PlatformPoll(std::span<WSAPOLLFD> pfds, std::chrono::milliseconds timeout)
 {
-#if defined(_WIN32)
   return WSAPoll(pfds.data(), ULONG(pfds.size()), INT(timeout.count()));
-#else
-  return UnixUtil::RetryOnEINTR(poll, pfds.data(), pfds.size(), timeout.count());
-#endif
 }
 
 std::optional<ParsedIPRedirection> ParseIPRedirection(std::string_view str)

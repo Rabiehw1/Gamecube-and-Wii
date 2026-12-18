@@ -1,5 +1,6 @@
 // Copyright 2015 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 
 #include "DolphinQt/Settings.h"
 
@@ -331,7 +332,6 @@ void Settings::ApplyStyle()
     palette.setColor(QPalette::All, QPalette::LinkVisited, QColor(110, 70, 150));
     palette.setColor(QPalette::Disabled, QPalette::LinkVisited, QColor(110, 70, 150).darker());
   }
-#ifdef _WIN32
   // Unlike other OSes we don't automatically get a default dark theme on Windows.
   // We manually load a dark palette for our included "(Dark)" style,
   //  and for *any* external style when the system is in "Dark" mode.
@@ -360,7 +360,6 @@ void Settings::ApplyStyle()
     palette.setColor(QPalette::Link, QColor(100, 160, 220));
     palette.setColor(QPalette::LinkVisited, QColor(100, 160, 220));
   }
-#endif
   else
   {
     if (s_default_palette)

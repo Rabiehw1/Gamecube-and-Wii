@@ -1,5 +1,6 @@
 // Copyright 2008 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 
 #pragma once
 
@@ -44,10 +45,8 @@ public:
   void SleepUntil(Clock::time_point);
 
 private:
-#ifdef _WIN32
   // Using void* to avoid including Windows.h in this header just for HANDLE.
   void* m_timer_handle;
-#endif
 };
 
 // Similar to std::chrono::steady_clock except this clock

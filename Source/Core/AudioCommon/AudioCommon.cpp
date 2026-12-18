@@ -1,5 +1,6 @@
 // Copyright 2009 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 
 #include "Common/ArcadiaOpening.h"
 #include "AudioCommon/AudioCommon.h"
@@ -11,7 +12,6 @@
 #include "AudioCommon/Mixer.h"
 #include "AudioCommon/NullSoundStream.h"
 #include "AudioCommon/OpenALStream.h"
-#include "AudioCommon/OpenSLESStream.h"
 #include "AudioCommon/WASAPIStream.h"
 #include "Common/FileUtil.h"
 #include "Common/Logging/Log.h"
@@ -33,8 +33,6 @@ static std::unique_ptr<SoundStream> CreateSoundStreamForBackend(std::string_view
     return std::make_unique<OpenALStream>();
   else if (backend == BACKEND_NULLSOUND)
     return std::make_unique<NullSound>();
-  else if (backend == BACKEND_OPENSLES && OpenSLESStream::IsValid())
-    return std::make_unique<OpenSLESStream>();
   else if (backend == BACKEND_WASAPI && WASAPIStream::IsValid())
     return std::make_unique<WASAPIStream>();
   return {};
@@ -89,12 +87,8 @@ void ShutdownSoundStream(Core::System& system)
 
 std::string GetDefaultSoundBackend()
 {
-#if defined(ANDROID)
-  return BACKEND_OPENSLES;
-#else
   if (CubebStream::IsValid())
     return BACKEND_CUBEB;
-#endif
   return BACKEND_NULLSOUND;
 }
 
@@ -112,8 +106,6 @@ std::vector<std::string> GetSoundBackends()
     backends.emplace_back(BACKEND_CUBEB);
   if (OpenALStream::IsValid())
     backends.emplace_back(BACKEND_OPENAL);
-  if (OpenSLESStream::IsValid())
-    backends.emplace_back(BACKEND_OPENSLES);
   if (WASAPIStream::IsValid())
     backends.emplace_back(BACKEND_WASAPI);
 
@@ -129,10 +121,8 @@ bool IsCubebBackend(std::string_view backend)
 
 bool SupportsDPL2Decoder(std::string_view backend)
 {
-#ifndef __APPLE__
   if (backend == BACKEND_OPENAL)
     return true;
-#endif
   if (AudioCommon::IsCubebBackend(backend))
     return true;
   return false;

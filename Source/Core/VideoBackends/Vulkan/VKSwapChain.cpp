@@ -1,5 +1,6 @@
 // Copyright 2016 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 
 #include "VideoBackends/Vulkan/VKSwapChain.h"
 
@@ -16,10 +17,6 @@
 #include "VideoBackends/Vulkan/VKTexture.h"
 #include "VideoBackends/Vulkan/VulkanContext.h"
 #include "VideoCommon/Present.h"
-
-#if defined(VK_USE_PLATFORM_XLIB_KHR)
-#include <X11/Xlib.h>
-#endif
 
 namespace Vulkan
 {
@@ -54,70 +51,6 @@ VkSurfaceKHR SwapChain::CreateVulkanSurface(VkInstance instance, const WindowSys
     if (res != VK_SUCCESS)
     {
       LOG_VULKAN_ERROR(res, "vkCreateWin32SurfaceKHR failed: ");
-      return VK_NULL_HANDLE;
-    }
-
-    return surface;
-  }
-#endif
-
-#if defined(VK_USE_PLATFORM_XLIB_KHR)
-  if (wsi.type == WindowSystemType::X11)
-  {
-    VkXlibSurfaceCreateInfoKHR surface_create_info = {
-        VK_STRUCTURE_TYPE_XLIB_SURFACE_CREATE_INFO_KHR,  // VkStructureType               sType
-        nullptr,                                         // const void*                   pNext
-        0,                                               // VkXlibSurfaceCreateFlagsKHR   flags
-        static_cast<Display*>(wsi.display_connection),   // Display*                      dpy
-        reinterpret_cast<Window>(wsi.render_surface)     // Window                        window
-    };
-
-    VkSurfaceKHR surface;
-    VkResult res = vkCreateXlibSurfaceKHR(instance, &surface_create_info, nullptr, &surface);
-    if (res != VK_SUCCESS)
-    {
-      LOG_VULKAN_ERROR(res, "vkCreateXlibSurfaceKHR failed: ");
-      return VK_NULL_HANDLE;
-    }
-
-    return surface;
-  }
-#endif
-
-#if defined(VK_USE_PLATFORM_ANDROID_KHR)
-  if (wsi.type == WindowSystemType::Android)
-  {
-    VkAndroidSurfaceCreateInfoKHR surface_create_info = {
-        VK_STRUCTURE_TYPE_ANDROID_SURFACE_CREATE_INFO_KHR,  // VkStructureType                sType
-        nullptr,                                            // const void*                    pNext
-        0,                                                  // VkAndroidSurfaceCreateFlagsKHR flags
-        reinterpret_cast<ANativeWindow*>(wsi.render_surface)  // ANativeWindow* window
-    };
-
-    VkSurfaceKHR surface;
-    VkResult res = vkCreateAndroidSurfaceKHR(instance, &surface_create_info, nullptr, &surface);
-    if (res != VK_SUCCESS)
-    {
-      LOG_VULKAN_ERROR(res, "vkCreateAndroidSurfaceKHR failed: ");
-      return VK_NULL_HANDLE;
-    }
-
-    return surface;
-  }
-#endif
-
-#if defined(VK_USE_PLATFORM_METAL_EXT)
-  if (wsi.type == WindowSystemType::MacOS)
-  {
-    VkMetalSurfaceCreateInfoEXT surface_create_info = {
-        VK_STRUCTURE_TYPE_METAL_SURFACE_CREATE_INFO_EXT, nullptr, 0,
-        static_cast<const CAMetalLayer*>(wsi.render_surface)};
-
-    VkSurfaceKHR surface;
-    VkResult res = vkCreateMetalSurfaceEXT(instance, &surface_create_info, nullptr, &surface);
-    if (res != VK_SUCCESS)
-    {
-      LOG_VULKAN_ERROR(res, "vkCreateMetalSurfaceEXT failed: ");
       return VK_NULL_HANDLE;
     }
 

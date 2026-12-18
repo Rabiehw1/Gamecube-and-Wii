@@ -1,5 +1,6 @@
 // Copyright 2021 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 
 #include "Core/HW/GBAPadEmu.h"
 
@@ -95,27 +96,17 @@ void GBAPad::LoadDefaults(const ControllerInterface& ciface)
 {
   EmulatedController::LoadDefaults(ciface);
 
-#ifndef ANDROID
   // Buttons
   m_buttons->SetControlExpression(0, "`Z`");  // B
   m_buttons->SetControlExpression(1, "`X`");  // A
   m_buttons->SetControlExpression(2, "`Q`");  // L
   m_buttons->SetControlExpression(3, "`W`");  // R
-#ifdef _WIN32
   m_buttons->SetControlExpression(4, "`BACK`");    // Select
   m_buttons->SetControlExpression(5, "`RETURN`");  // Start
-#elif defined __APPLE__
-  m_buttons->SetControlExpression(4, "`Backspace`");  // Select
-  m_buttons->SetControlExpression(5, "`Return`");     // Start
-#else
-  m_buttons->SetControlExpression(4, "`BackSpace`");  // Select
-  m_buttons->SetControlExpression(5, "`Return`");     // Start
-#endif
 
   // D-Pad
   m_dpad->SetControlExpression(0, "`T`");  // Up
   m_dpad->SetControlExpression(1, "`G`");  // Down
   m_dpad->SetControlExpression(2, "`F`");  // Left
   m_dpad->SetControlExpression(3, "`H`");  // Right
-#endif
 }

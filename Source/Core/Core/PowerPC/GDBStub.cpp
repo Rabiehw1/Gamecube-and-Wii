@@ -1,5 +1,6 @@
 // Copyright 2013 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 
 // Originally written by Sven Peter <sven@fail0verflow.com> for anergistic.
 
@@ -8,19 +9,11 @@
 #include <fmt/format.h>
 #include <optional>
 #include <string.h>
-#ifdef _WIN32
 #include <iphlpapi.h>
 #include <winsock2.h>
 #include <ws2tcpip.h>
 typedef SSIZE_T ssize_t;
 #define SHUT_RDWR SD_BOTH
-#else
-#include <netinet/in.h>
-#include <sys/select.h>
-#include <sys/socket.h>
-#include <sys/un.h>
-#include <unistd.h>
-#endif
 
 #include "Common/Assert.h"
 #include "Common/Logging/Log.h"
@@ -1047,19 +1040,6 @@ void ProcessCommands(bool loop_until_continue)
 static void InitGeneric(int domain, const sockaddr* server_addr, socklen_t server_addrlen,
                         sockaddr* client_addr, socklen_t* client_addrlen);
 
-#ifndef _WIN32
-void InitLocal(const char* socket)
-{
-  unlink(socket);
-
-  sockaddr_un addr = {};
-  addr.sun_family = AF_UNIX;
-  strcpy(addr.sun_path, socket);
-
-  InitGeneric(PF_LOCAL, (const sockaddr*)&addr, sizeof(addr), nullptr, nullptr);
-}
-#endif
-
 void Init(u32 port)
 {
   sockaddr_in saddr_server = {};
@@ -1104,11 +1084,7 @@ static void InitGeneric(int domain, const sockaddr* server_addr, socklen_t serve
   INFO_LOG_FMT(GDB_STUB, "Client connected.");
   s_just_connected = true;
 
-#ifdef _WIN32
   closesocket(s_tmpsock);
-#else
-  close(s_tmpsock);
-#endif
   s_tmpsock = -1;
 
   auto& system = Core::System::GetInstance();

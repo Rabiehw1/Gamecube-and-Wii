@@ -1,5 +1,6 @@
 // Copyright 2019 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 
 #include "InputCommon/ControllerEmu/ControlGroup/IMUCursor.h"
 
@@ -15,13 +16,7 @@ namespace ControllerEmu
 IMUCursor::IMUCursor(std::string name_, std::string ui_name_)
     : ControlGroup(
           std::move(name_), std::move(ui_name_), GroupType::IMUCursor,
-#ifdef ANDROID
-          // Enabling this on Android devices which have an accelerometer and gyroscope prevents
-          // touch controls from being used for pointing, and touch controls generally work better
-          ControlGroup::DefaultValue::Disabled)
-#else
           ControlGroup::DefaultValue::Enabled)
-#endif
 {
   AddInput(Translatability::Translate, _trans("Recenter"));
 

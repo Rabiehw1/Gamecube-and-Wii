@@ -1,5 +1,6 @@
 // Copyright 2019 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 
 #include "Core/LibusbUtils.h"
 
@@ -30,11 +31,9 @@ public:
       return;
     }
 
-#ifdef _WIN32
     const int usbdk_ret = libusb_set_option(m_context, LIBUSB_OPTION_USE_USBDK);
     if (usbdk_ret != LIBUSB_SUCCESS && usbdk_ret != LIBUSB_ERROR_NOT_FOUND)
       WARN_LOG_FMT(IOS_USB, "Failed to set LIBUSB_OPTION_USE_USBDK: {}", ErrorWrap(usbdk_ret));
-#endif
     m_event_thread_running.Set();
     m_event_thread = std::thread(&Impl::EventThread, this);
   }

@@ -1,4 +1,4 @@
-# Modified 2026-12-18 for Gekko and Broadway.
+# Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 add_executable(dolphin-tool
   ToolHeadlessPlatform.cpp
   ExtractCommand.cpp
@@ -12,16 +12,12 @@ add_executable(dolphin-tool
   ToolMain.cpp
 )
 
-if (WIN32)
-  target_sources(dolphin-tool PRIVATE DolphinTool.exe.manifest DolphinTool.rc)
+target_sources(dolphin-tool PRIVATE DolphinTool.exe.manifest DolphinTool.rc)
 
-  set_target_properties(dolphin-tool PROPERTIES
-    DEBUG_POSTFIX    D
-    OUTPUT_NAME      DolphinTool
-  )
-else()
-  set_target_properties(dolphin-tool PROPERTIES OUTPUT_NAME gekko-tool)
-endif()
+set_target_properties(dolphin-tool PROPERTIES
+  DEBUG_POSTFIX    D
+  OUTPUT_NAME      DolphinTool
+)
 
 target_link_libraries(dolphin-tool
 PRIVATE
@@ -36,17 +32,4 @@ if(MSVC)
   target_link_libraries(dolphin-tool PRIVATE use_pch)
 endif()
 
-if(APPLE)
-  if(MACOS_CODE_SIGNING)
-    add_custom_command(TARGET dolphin-tool
-      POST_BUILD
-      COMMAND "${CMAKE_SOURCE_DIR}/Tools/mac-codesign.sh"
-      "${MACOS_CODE_SIGNING_IDENTITY}"
-      "$<TARGET_FILE:dolphin-tool>")
-  endif()
-endif()
-
 set(CPACK_PACKAGE_EXECUTABLES ${CPACK_PACKAGE_EXECUTABLES} dolphin-tool)
-if (NOT WIN32)
-  install(TARGETS dolphin-tool RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
-endif()

@@ -1,5 +1,6 @@
 // Copyright 2015 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 
 #pragma once
 
@@ -74,9 +75,7 @@ private:
   void StartWithRiivolution();
   void SetDefaultISO();
   void DeleteFile();
-#ifdef _WIN32
   bool AddShortcutToDesktop();
-#endif
   void InstallWAD();
   void UninstallWAD();
   void ExportWiiSave();
