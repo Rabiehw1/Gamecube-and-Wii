@@ -6,6 +6,7 @@
 #define POWER_ON_SDL3
 #include "power-on.h"
 #include "Common/Product.h"
+#include "Common/StringUtil.h"
 #include "Common/ArcadiaOpening.h"
 #include <filesystem>
 #include <fstream>
@@ -193,16 +194,16 @@ struct Stream {
 	bool decode(const fs::path& file)
 	{
 		Decoder decoder;
-		ComPtr<IMFSourceReader> sound, video;
-		if (!decoder.reader(file, false, &sound) || !decoder.reader(file, true, &video))
+		ComPtr<IMFSourceReader> audioReader, video;
+		if (!decoder.reader(file, false, &audioReader) || !decoder.reader(file, true, &video))
 			return false;
 		bool end = false;
 		while (!end && !cancel && audio.size() < pcmSize)
-			if (!sample(sound.Get(), MF_SOURCE_READER_FIRST_AUDIO_STREAM, audio, end))
+			if (!sample(audioReader.Get(), MF_SOURCE_READER_FIRST_AUDIO_STREAM, audio, end))
 				return false;
 		if (audio.size() < pcmSize) return false;
 		audio.resize(pcmSize);
-		sound.Reset();
+		audioReader.Reset();
 		end = false;
 		// Preload the second soundtrack before publishing any frames. Keep
 		// one audio clock and the same bounded video queue across the cut.
@@ -210,18 +211,18 @@ struct Stream {
 		std::error_code ec;
 		ComPtr<IMFSourceReader> second;
 		int limit = 120;
-		if (fs::is_regular_file(opening, ec) && decoder.reader(opening, false, &sound)
+		if (fs::is_regular_file(opening, ec) && decoder.reader(opening, false, &audioReader)
 			&& decoder.reader(opening, true, &second)) {
 			constexpr size_t total = rate * 4 * 9;
 			while (!end && !cancel && audio.size() < total)
-				if (!sample(sound.Get(), MF_SOURCE_READER_FIRST_AUDIO_STREAM, audio, end))
+				if (!sample(audioReader.Get(), MF_SOURCE_READER_FIRST_AUDIO_STREAM, audio, end))
 					break;
 			if (audio.size() >= total) {
 				limit = 270;
 				lengthMs = 9000;
 			}
 			audio.resize(limit == 270 ? total : pcmSize);
-			sound.Reset();
+			audioReader.Reset();
 		}
 		end = false;
 		for (int count = 0; count < limit && !cancel;) {
@@ -329,10 +330,10 @@ bool tick(Stream &m, int volume) {
 void power_on_args(int *argc, char **argv) {
     for (int i = 1; i + 1 < *argc; ++i)
         if (!std::strcmp(argv[i], "-u"))
-            logFile = fs::u8path(argv[i+1]) / ".." / "logs" / "startup.log";
+            logFile = fs::path(UTF8ToWString(argv[i+1])) / ".." / "logs" / "startup.log";
     for (int i = 1; i + 2 < *argc; ++i) {
         if (std::strcmp(argv[i], "--arcadia-startup-v1")) continue;
-        const auto path = fs::u8path(argv[i+1]);
+        const auto path = fs::path(UTF8ToWString(argv[i+1]));
         cover = reinterpret_cast<HWND>(std::strtoull(argv[i+2], nullptr, 10));
         *argc -= 3;
         for (int j = i; j < *argc; ++j) argv[j] = argv[j+3];
