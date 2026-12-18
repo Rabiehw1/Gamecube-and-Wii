@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Gekko and Broadway\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-18 19:35+0000\n"
+"POT-Creation-Date: 2026-12-18 20:42+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -93,7 +93,7 @@ msgstr ""
 #: Source/Core/Common/MsgHandler.cpp:60
 #: Source/Core/DolphinQt/ConvertDialog.cpp:441
 #: Source/Core/DolphinQt/GCMemcardManager.cpp:658
-#: Source/Core/DolphinQt/MainWindow.cpp:1856
+#: Source/Core/DolphinQt/MainWindow.cpp:1948
 msgid "Question"
 msgstr ""
 
@@ -103,8 +103,8 @@ msgstr ""
 #: Source/Core/DolphinQt/Config/LogConfigWidget.cpp:47
 #: Source/Core/DolphinQt/Config/WiimoteControllersWidget.cpp:377
 #: Source/Core/DolphinQt/Config/WiimoteControllersWidget.cpp:393
-#: Source/Core/DolphinQt/MainWindow.cpp:1190
-#: Source/Core/DolphinQt/MainWindow.cpp:1197
+#: Source/Core/DolphinQt/MainWindow.cpp:1241
+#: Source/Core/DolphinQt/MainWindow.cpp:1248
 #: Source/Core/DolphinQt/MenuBar.cpp:1746
 #: Source/Core/DolphinQt/NetPlay/NetPlayDialog.cpp:471
 msgid "Warning"
@@ -297,11 +297,11 @@ msgstr ""
 msgid "This title cannot be booted."
 msgstr ""
 
-#: Source/Core/Core/Core.cpp:226
+#: Source/Core/Core/Core.cpp:227
 msgid "Emu Thread already running"
 msgstr ""
 
-#: Source/Core/Core/Core.cpp:562
+#: Source/Core/Core/Core.cpp:563
 #, c++-format
 msgid ""
 "Failed to sync SD card with folder. All changes made this session will be "
@@ -3196,71 +3196,69 @@ msgid ""
 "it hasn't been tampered with, even if signatures appear valid."
 msgstr ""
 
-#: Source/Core/DolphinQt/AboutDialog.cpp:23
+#: Source/Core/DolphinQt/AboutDialog.cpp:22
 msgid "About %1"
 msgstr ""
 
-#: Source/Core/DolphinQt/AboutDialog.cpp:29
+#: Source/Core/DolphinQt/AboutDialog.cpp:28
 #: Source/Core/DolphinQt/NetPlay/NetPlayBrowser.cpp:78
-#: Source/Core/DolphinQt/NetPlay/NetPlaySetupDialog.cpp:172
+#: Source/Core/DolphinQt/NetPlay/NetPlaySetupDialog.cpp:171
 msgid "%1 (%2)"
 msgstr ""
 
 #. i18n: A positive number of version control commits made compared to some named branch
-#: Source/Core/DolphinQt/AboutDialog.cpp:32
+#: Source/Core/DolphinQt/AboutDialog.cpp:31
 msgid "%1 commit(s) ahead of %2"
 msgstr ""
 
 #. i18n: "Branch" means the version control term, not a literal tree branch.
-#: Source/Core/DolphinQt/AboutDialog.cpp:78
+#: Source/Core/DolphinQt/AboutDialog.cpp:77
 msgid "Branch: %1"
 msgstr ""
 
-#: Source/Core/DolphinQt/AboutDialog.cpp:80
+#: Source/Core/DolphinQt/AboutDialog.cpp:79
 msgid "Revision: %1"
 msgstr ""
 
-#: Source/Core/DolphinQt/AboutDialog.cpp:82
+#: Source/Core/DolphinQt/AboutDialog.cpp:81
 msgid "Using Qt %1"
 msgstr ""
 
-#: Source/Core/DolphinQt/AboutDialog.cpp:84
+#: Source/Core/DolphinQt/AboutDialog.cpp:83
 msgid "Using SDL %1"
 msgstr ""
 
-#: Source/Core/DolphinQt/AboutDialog.cpp:86
+#: Source/Core/DolphinQt/AboutDialog.cpp:85
 msgid "SDL disabled"
 msgstr ""
 
-#: Source/Core/DolphinQt/AboutDialog.cpp:88
-msgid ""
-"Updates are installed through Arcadia. Optional NetPlay and Wii system "
-"update services are provided by the Dolphin project."
+#: Source/Core/DolphinQt/AboutDialog.cpp:87
+msgid "Updates are installed through Arcadia."
 msgstr ""
 
 #. i18n: The word "free" in the standard phrase "free and open source"
 #. is "free" as in "freedom" - it refers to certain properties of the
 #. software's license, not the software's price. (It is true that Dolphin
 #. can be downloaded at no cost, but that's not what this message says.)
-#: Source/Core/DolphinQt/AboutDialog.cpp:95
+#: Source/Core/DolphinQt/AboutDialog.cpp:93
 msgid ""
 "%1 is a free and open-source %2 emulator, part of the Arcadia family. It is "
 "built on Dolphin, the GameCube and Wii emulator by the Dolphin Team."
 msgstr ""
 
-#: Source/Core/DolphinQt/AboutDialog.cpp:99
+#: Source/Core/DolphinQt/AboutDialog.cpp:97
 msgid "This software should not be used to play games you do not legally own."
 msgstr ""
 
-#: Source/Core/DolphinQt/AboutDialog.cpp:100
+#: Source/Core/DolphinQt/AboutDialog.cpp:98
 msgid "License"
 msgstr ""
 
-#: Source/Core/DolphinQt/AboutDialog.cpp:101
+#: Source/Core/DolphinQt/AboutDialog.cpp:99
 msgid "Source code"
 msgstr ""
 
-#: Source/Core/DolphinQt/AboutDialog.cpp:102
+#: Source/Core/DolphinQt/AboutDialog.cpp:100
 msgid "Dolphin authors"
 msgstr ""
 
@@ -3268,7 +3266,7 @@ msgstr ""
 #. in your translation, please use the type of curly quotes that's appropriate for
 #. your language. If you aren't sure which type is appropriate, see
 #. https://en.wikipedia.org/wiki/Quotation_mark#Specific_language_features
-#: Source/Core/DolphinQt/AboutDialog.cpp:115
+#: Source/Core/DolphinQt/AboutDialog.cpp:113
 msgid ""
 "Dolphin © 2003-2024+ Dolphin Team. “GameCube” and “Wii” are trademarks of "
 "Nintendo. %1 is not affiliated with Nintendo or with the Dolphin Team in any "
@@ -3343,7 +3341,7 @@ msgid "Username"
 msgstr ""
 
 #: Source/Core/DolphinQt/Achievements/AchievementSettingsWidget.cpp:74
-#: Source/Core/DolphinQt/NetPlay/NetPlaySetupDialog.cpp:167
+#: Source/Core/DolphinQt/NetPlay/NetPlaySetupDialog.cpp:166
 msgid "Password"
 msgstr ""
 
@@ -4087,16 +4085,16 @@ msgstr ""
 #: Source/Core/DolphinQt/GBAWidget.cpp:571
 #: Source/Core/DolphinQt/GCMemcardManager.cpp:344
 #: Source/Core/DolphinQt/GCMemcardManager.cpp:374
-#: Source/Core/DolphinQt/Main.cpp:243 Source/Core/DolphinQt/Main.cpp:259
-#: Source/Core/DolphinQt/Main.cpp:266 Source/Core/DolphinQt/MainWindow.cpp:310
-#: Source/Core/DolphinQt/MainWindow.cpp:318
-#: Source/Core/DolphinQt/MainWindow.cpp:1223
-#: Source/Core/DolphinQt/MainWindow.cpp:1632
-#: Source/Core/DolphinQt/MainWindow.cpp:1639
-#: Source/Core/DolphinQt/MainWindow.cpp:1699
-#: Source/Core/DolphinQt/MainWindow.cpp:1706
-#: Source/Core/DolphinQt/MainWindow.cpp:1812
-#: Source/Core/DolphinQt/MainWindow.cpp:1920
+#: Source/Core/DolphinQt/Main.cpp:249 Source/Core/DolphinQt/Main.cpp:265
+#: Source/Core/DolphinQt/Main.cpp:272 Source/Core/DolphinQt/MainWindow.cpp:358
+#: Source/Core/DolphinQt/MainWindow.cpp:366
+#: Source/Core/DolphinQt/MainWindow.cpp:1281
+#: Source/Core/DolphinQt/MainWindow.cpp:1724
+#: Source/Core/DolphinQt/MainWindow.cpp:1731
+#: Source/Core/DolphinQt/MainWindow.cpp:1791
+#: Source/Core/DolphinQt/MainWindow.cpp:1798
+#: Source/Core/DolphinQt/MainWindow.cpp:1904
+#: Source/Core/DolphinQt/MainWindow.cpp:2012
 #: Source/Core/DolphinQt/MenuBar.cpp:223 Source/Core/DolphinQt/MenuBar.cpp:1432
 #: Source/Core/DolphinQt/MenuBar.cpp:1522
 #: Source/Core/DolphinQt/MenuBar.cpp:1545
@@ -4115,10 +4113,10 @@ msgstr ""
 #: Source/Core/DolphinQt/NetPlay/NetPlayDialog.cpp:977
 #: Source/Core/DolphinQt/NetPlay/NetPlayDialog.cpp:1100
 #: Source/Core/DolphinQt/NetPlay/NetPlayDialog.cpp:1110
-#: Source/Core/DolphinQt/NetPlay/NetPlaySetupDialog.cpp:341
-#: Source/Core/DolphinQt/NetPlay/NetPlaySetupDialog.cpp:347
-#: Source/Core/DolphinQt/NetPlay/NetPlaySetupDialog.cpp:354
-#: Source/Core/DolphinQt/RenderWidget.cpp:123
+#: Source/Core/DolphinQt/NetPlay/NetPlaySetupDialog.cpp:340
+#: Source/Core/DolphinQt/NetPlay/NetPlaySetupDialog.cpp:346
+#: Source/Core/DolphinQt/NetPlay/NetPlaySetupDialog.cpp:353
+#: Source/Core/DolphinQt/RenderWidget.cpp:124
 #: Source/Core/DolphinQt/ResourcePackManager.cpp:205
 #: Source/Core/DolphinQt/ResourcePackManager.cpp:226
 #: Source/Core/DolphinQt/Settings/GameCubePane.cpp:453
@@ -4271,7 +4269,7 @@ msgstr ""
 #: Source/Core/DolphinQt/Debugger/NetworkWidget.cpp:429
 #: Source/Core/DolphinQt/Debugger/NetworkWidget.cpp:451
 #: Source/Core/DolphinQt/NetPlay/NetPlayBrowser.cpp:220
-#: Source/Core/DolphinQt/NetPlay/NetPlaySetupDialog.cpp:165
+#: Source/Core/DolphinQt/NetPlay/NetPlaySetupDialog.cpp:164
 #: Source/Core/DolphinQt/ResourcePackManager.cpp:93
 msgid "Name"
 msgstr ""
@@ -6289,9 +6287,9 @@ msgstr ""
 #: Source/Core/DolphinQt/Debugger/AssemblerWidget.cpp:582
 #: Source/Core/DolphinQt/GBAWidget.cpp:210
 #: Source/Core/DolphinQt/GBAWidget.cpp:240
-#: Source/Core/DolphinQt/MainWindow.cpp:808
-#: Source/Core/DolphinQt/MainWindow.cpp:1513
-#: Source/Core/DolphinQt/MainWindow.cpp:1525
+#: Source/Core/DolphinQt/MainWindow.cpp:856
+#: Source/Core/DolphinQt/MainWindow.cpp:1605
+#: Source/Core/DolphinQt/MainWindow.cpp:1617
 msgid "Select a File"
 msgstr ""
 
@@ -6723,8 +6721,8 @@ msgstr ""
 #: Source/Core/DolphinQt/ConvertDialog.cpp:395
 #: Source/Core/DolphinQt/GameList/GameList.cpp:683
 #: Source/Core/DolphinQt/GameList/GameList.cpp:849
-#: Source/Core/DolphinQt/MainWindow.cpp:1021
-#: Source/Core/DolphinQt/MainWindow.cpp:1833
+#: Source/Core/DolphinQt/MainWindow.cpp:1072
+#: Source/Core/DolphinQt/MainWindow.cpp:1925
 #: Source/Core/DolphinQt/WiiUpdate.cpp:137
 msgid "Confirm"
 msgstr ""
@@ -7437,7 +7435,7 @@ msgstr ""
 #: Source/Core/DolphinQt/GCMemcardManager.cpp:360
 #: Source/Core/DolphinQt/GCMemcardManager.cpp:437
 #: Source/Core/DolphinQt/GCMemcardManager.cpp:588
-#: Source/Core/DolphinQt/MainWindow.cpp:813
+#: Source/Core/DolphinQt/MainWindow.cpp:861
 #: Source/Core/DolphinQt/RiivolutionBootWidget.cpp:139
 #: Source/Core/DolphinQt/RiivolutionBootWidget.cpp:345
 #: Source/Core/DolphinQt/Settings/PathPane.cpp:53
@@ -9956,8 +9954,8 @@ msgid "&Interframe Blending"
 msgstr ""
 
 #: Source/Core/DolphinQt/GBAWidget.cpp:571
-#: Source/Core/DolphinQt/MainWindow.cpp:1812
-#: Source/Core/DolphinQt/RenderWidget.cpp:123
+#: Source/Core/DolphinQt/MainWindow.cpp:1904
+#: Source/Core/DolphinQt/RenderWidget.cpp:124
 msgid "Failed to open '%1'"
 msgstr ""
 
@@ -10437,97 +10435,97 @@ msgid ""
 "Try again with a different character."
 msgstr ""
 
-#: Source/Core/DolphinQt/Main.cpp:83
+#: Source/Core/DolphinQt/Main.cpp:86
 msgid "Ignore for this session"
 msgstr ""
 
-#: Source/Core/DolphinQt/Main.cpp:243
+#: Source/Core/DolphinQt/Main.cpp:249
 msgid "Invalid title ID."
 msgstr ""
 
-#: Source/Core/DolphinQt/Main.cpp:260
+#: Source/Core/DolphinQt/Main.cpp:266
 msgid "A save state cannot be loaded without specifying a game to launch."
 msgstr ""
 
-#: Source/Core/DolphinQt/Main.cpp:267
+#: Source/Core/DolphinQt/Main.cpp:273
 msgid "Batch mode cannot be used without specifying a game to launch."
 msgstr ""
 
-#: Source/Core/DolphinQt/MainWindow.cpp:311
+#: Source/Core/DolphinQt/MainWindow.cpp:359
 msgid "Error occurred while loading some texture packs"
 msgstr ""
 
-#: Source/Core/DolphinQt/MainWindow.cpp:319
+#: Source/Core/DolphinQt/MainWindow.cpp:367
 msgid "Invalid Pack %1 provided: %2"
 msgstr ""
 
-#: Source/Core/DolphinQt/MainWindow.cpp:812
+#: Source/Core/DolphinQt/MainWindow.cpp:860
 #: Source/Core/DolphinQt/Settings/PathPane.cpp:52
 msgid "All GC/Wii files"
 msgstr ""
 
-#: Source/Core/DolphinQt/MainWindow.cpp:1006
+#: Source/Core/DolphinQt/MainWindow.cpp:1057
 msgid ""
 "A shutdown is already in progress. Unsaved data may be lost if you stop the "
 "current emulation before it completes. Force stop?"
 msgstr ""
 
-#: Source/Core/DolphinQt/MainWindow.cpp:1014
+#: Source/Core/DolphinQt/MainWindow.cpp:1065
 msgid ""
 "Do you want to stop the current emulation? Unsaved achievement modifications "
 "detected."
 msgstr ""
 
-#: Source/Core/DolphinQt/MainWindow.cpp:1019
+#: Source/Core/DolphinQt/MainWindow.cpp:1070
 msgid "Do you want to stop the current emulation?"
 msgstr ""
 
-#: Source/Core/DolphinQt/MainWindow.cpp:1191
+#: Source/Core/DolphinQt/MainWindow.cpp:1242
 msgid ""
 "Non-Triforce games cannot be booted with Triforce hardware attached.\n"
 "Please remove the Triforce Baseboard from SP1."
 msgstr ""
 
-#: Source/Core/DolphinQt/MainWindow.cpp:1198
+#: Source/Core/DolphinQt/MainWindow.cpp:1249
 msgid ""
 "Non-Triforce games cannot be booted with Triforce hardware attached.\n"
 "Please remove the Triforce Baseboard from Port 1."
 msgstr ""
 
-#: Source/Core/DolphinQt/MainWindow.cpp:1223
+#: Source/Core/DolphinQt/MainWindow.cpp:1281
 msgid "Failed to init core"
 msgstr ""
 
-#: Source/Core/DolphinQt/MainWindow.cpp:1513
-#: Source/Core/DolphinQt/MainWindow.cpp:1525
+#: Source/Core/DolphinQt/MainWindow.cpp:1605
+#: Source/Core/DolphinQt/MainWindow.cpp:1617
 msgid "All Save States (*.sav *.s??);; All Files (*)"
 msgstr ""
 
-#: Source/Core/DolphinQt/MainWindow.cpp:1633
-#: Source/Core/DolphinQt/MainWindow.cpp:1700
+#: Source/Core/DolphinQt/MainWindow.cpp:1725
+#: Source/Core/DolphinQt/MainWindow.cpp:1792
 msgid "Can't start a NetPlay Session while a game is still running!"
 msgstr ""
 
-#: Source/Core/DolphinQt/MainWindow.cpp:1640
-#: Source/Core/DolphinQt/MainWindow.cpp:1707
+#: Source/Core/DolphinQt/MainWindow.cpp:1732
+#: Source/Core/DolphinQt/MainWindow.cpp:1799
 msgid "A NetPlay Session is already in progress!"
 msgstr ""
 
-#: Source/Core/DolphinQt/MainWindow.cpp:1733
+#: Source/Core/DolphinQt/MainWindow.cpp:1825
 msgid "Failed to open server"
 msgstr ""
 
-#: Source/Core/DolphinQt/MainWindow.cpp:1734
+#: Source/Core/DolphinQt/MainWindow.cpp:1826
 msgid ""
 "Failed to listen on port %1. Is another instance of the NetPlay server "
 "running?"
 msgstr ""
 
-#: Source/Core/DolphinQt/MainWindow.cpp:1834
+#: Source/Core/DolphinQt/MainWindow.cpp:1926
 msgid "Do you want to add \"%1\" to the list of Game Paths?"
 msgstr ""
 
-#: Source/Core/DolphinQt/MainWindow.cpp:1857
+#: Source/Core/DolphinQt/MainWindow.cpp:1949
 msgid ""
 "Merging a new NAND over your currently selected NAND will overwrite any "
 "channels and savegames that already exist. This process is not reversible, "
@@ -10535,49 +10533,49 @@ msgid ""
 "want to continue?"
 msgstr ""
 
-#: Source/Core/DolphinQt/MainWindow.cpp:1866
+#: Source/Core/DolphinQt/MainWindow.cpp:1958
 msgid "Select NAND Backup"
 msgstr ""
 
-#: Source/Core/DolphinQt/MainWindow.cpp:1867
+#: Source/Core/DolphinQt/MainWindow.cpp:1959
 msgid "BootMii NAND backup file (*.bin);;All Files (*)"
 msgstr ""
 
-#: Source/Core/DolphinQt/MainWindow.cpp:1874
+#: Source/Core/DolphinQt/MainWindow.cpp:1966
 msgid "Importing NAND backup"
 msgstr ""
 
-#: Source/Core/DolphinQt/MainWindow.cpp:1883
+#: Source/Core/DolphinQt/MainWindow.cpp:1975
 msgid "Loading NAND..."
 msgstr ""
 
-#: Source/Core/DolphinQt/MainWindow.cpp:1886
+#: Source/Core/DolphinQt/MainWindow.cpp:1978
 msgid "Extracting NAND..."
 msgstr ""
 
-#: Source/Core/DolphinQt/MainWindow.cpp:1896
+#: Source/Core/DolphinQt/MainWindow.cpp:1988
 msgid "Select Keys File (OTP/SEEPROM Dump)"
 msgstr ""
 
-#: Source/Core/DolphinQt/MainWindow.cpp:1897
+#: Source/Core/DolphinQt/MainWindow.cpp:1989
 msgid "BootMii keys file (*.bin);;All Files (*)"
 msgstr ""
 
-#: Source/Core/DolphinQt/MainWindow.cpp:1921
+#: Source/Core/DolphinQt/MainWindow.cpp:2013
 msgid ""
 "Playback of input recordings is disabled in RetroAchievements hardcore mode."
 msgstr ""
 
-#: Source/Core/DolphinQt/MainWindow.cpp:1926
+#: Source/Core/DolphinQt/MainWindow.cpp:2018
 msgid "Select the Recording File to Play"
 msgstr ""
 
-#: Source/Core/DolphinQt/MainWindow.cpp:1926
-#: Source/Core/DolphinQt/MainWindow.cpp:2004
+#: Source/Core/DolphinQt/MainWindow.cpp:2018
+#: Source/Core/DolphinQt/MainWindow.cpp:2096
 msgid "@APP@ TAS Movies (*.dtm)"
 msgstr ""
 
-#: Source/Core/DolphinQt/MainWindow.cpp:2004
+#: Source/Core/DolphinQt/MainWindow.cpp:2096
 msgid "Save Recording File As"
 msgstr ""
 
@@ -12110,12 +12108,12 @@ msgid "Reset Traversal Settings"
 msgstr ""
 
 #: Source/Core/DolphinQt/NetPlay/NetPlaySetupDialog.cpp:103
-#: Source/Core/DolphinQt/NetPlay/NetPlaySetupDialog.cpp:138
+#: Source/Core/DolphinQt/NetPlay/NetPlaySetupDialog.cpp:137
 msgid "Port:"
 msgstr ""
 
 #: Source/Core/DolphinQt/NetPlay/NetPlaySetupDialog.cpp:105
-#: Source/Core/DolphinQt/NetPlay/NetPlaySetupDialog.cpp:206
+#: Source/Core/DolphinQt/NetPlay/NetPlaySetupDialog.cpp:205
 msgid "Connect"
 msgstr ""
 
@@ -12123,8 +12121,6 @@ msgstr ""
 msgid ""
 "ALERT:\n"
 "\n"
-"Optional traversal, public IP lookup and lobby services are provided by the "
-"Dolphin project.\n"
 "All players must use the same @APP@ version.\n"
 "If enabled, SD cards must be identical between players.\n"
 "If DSP LLE is used, DSP ROMs must be identical between players.\n"
@@ -12137,83 +12133,83 @@ msgid ""
 "Use at your own risk.\n"
 msgstr ""
 
-#: Source/Core/DolphinQt/NetPlay/NetPlaySetupDialog.cpp:140
+#: Source/Core/DolphinQt/NetPlay/NetPlaySetupDialog.cpp:139
 msgid "Force Listen Port:"
 msgstr ""
 
-#: Source/Core/DolphinQt/NetPlay/NetPlaySetupDialog.cpp:142
+#: Source/Core/DolphinQt/NetPlay/NetPlaySetupDialog.cpp:141
 msgid "Limit Chunked Upload Speed:"
 msgstr ""
 
-#: Source/Core/DolphinQt/NetPlay/NetPlaySetupDialog.cpp:144
+#: Source/Core/DolphinQt/NetPlay/NetPlaySetupDialog.cpp:143
 msgid "Show in server browser"
 msgstr ""
 
-#: Source/Core/DolphinQt/NetPlay/NetPlaySetupDialog.cpp:150
+#: Source/Core/DolphinQt/NetPlay/NetPlaySetupDialog.cpp:149
 msgid "Forward port (UPnP)"
 msgstr ""
 
-#: Source/Core/DolphinQt/NetPlay/NetPlaySetupDialog.cpp:153
-#: Source/Core/DolphinQt/NetPlay/NetPlaySetupDialog.cpp:207
+#: Source/Core/DolphinQt/NetPlay/NetPlaySetupDialog.cpp:152
+#: Source/Core/DolphinQt/NetPlay/NetPlaySetupDialog.cpp:206
 msgid "Host"
 msgstr ""
 
-#: Source/Core/DolphinQt/NetPlay/NetPlaySetupDialog.cpp:162
+#: Source/Core/DolphinQt/NetPlay/NetPlaySetupDialog.cpp:161
 msgid ""
 "This will limit the speed of chunked uploading per client, which is used for "
 "save sync."
 msgstr ""
 
-#: Source/Core/DolphinQt/NetPlay/NetPlaySetupDialog.cpp:164
+#: Source/Core/DolphinQt/NetPlay/NetPlaySetupDialog.cpp:163
 msgid "Name of your session shown in the server browser"
 msgstr ""
 
-#: Source/Core/DolphinQt/NetPlay/NetPlaySetupDialog.cpp:166
+#: Source/Core/DolphinQt/NetPlay/NetPlaySetupDialog.cpp:165
 msgid "Password for joining your game (leave empty for none)"
 msgstr ""
 
-#: Source/Core/DolphinQt/NetPlay/NetPlaySetupDialog.cpp:194
+#: Source/Core/DolphinQt/NetPlay/NetPlaySetupDialog.cpp:193
 msgid "Direct Connection"
 msgstr ""
 
-#: Source/Core/DolphinQt/NetPlay/NetPlaySetupDialog.cpp:195
+#: Source/Core/DolphinQt/NetPlay/NetPlaySetupDialog.cpp:194
 msgid "Traversal Server"
 msgstr ""
 
-#: Source/Core/DolphinQt/NetPlay/NetPlaySetupDialog.cpp:197
+#: Source/Core/DolphinQt/NetPlay/NetPlaySetupDialog.cpp:196
 msgid "Connection Type:"
 msgstr ""
 
-#: Source/Core/DolphinQt/NetPlay/NetPlaySetupDialog.cpp:200
+#: Source/Core/DolphinQt/NetPlay/NetPlaySetupDialog.cpp:199
 #: Source/Core/DolphinQt/SkylanderPortal/SkylanderModifyDialog.cpp:134
 msgid "Nickname:"
 msgstr ""
 
-#: Source/Core/DolphinQt/NetPlay/NetPlaySetupDialog.cpp:316
+#: Source/Core/DolphinQt/NetPlay/NetPlaySetupDialog.cpp:315
 msgid "IP Address:"
 msgstr ""
 
-#: Source/Core/DolphinQt/NetPlay/NetPlaySetupDialog.cpp:316
+#: Source/Core/DolphinQt/NetPlay/NetPlaySetupDialog.cpp:315
 msgid "Host Code:"
 msgstr ""
 
-#: Source/Core/DolphinQt/NetPlay/NetPlaySetupDialog.cpp:341
+#: Source/Core/DolphinQt/NetPlay/NetPlaySetupDialog.cpp:340
 msgid "You must select a game to host!"
 msgstr ""
 
-#: Source/Core/DolphinQt/NetPlay/NetPlaySetupDialog.cpp:347
+#: Source/Core/DolphinQt/NetPlay/NetPlaySetupDialog.cpp:346
 msgid "You must provide a name for your session!"
 msgstr ""
 
-#: Source/Core/DolphinQt/NetPlay/NetPlaySetupDialog.cpp:355
+#: Source/Core/DolphinQt/NetPlay/NetPlaySetupDialog.cpp:354
 msgid "You must provide a region for your session!"
 msgstr ""
 
-#: Source/Core/DolphinQt/NetPlay/NetPlaySetupDialog.cpp:396
+#: Source/Core/DolphinQt/NetPlay/NetPlaySetupDialog.cpp:395
 msgid "Reset Traversal Server"
 msgstr ""
 
-#: Source/Core/DolphinQt/NetPlay/NetPlaySetupDialog.cpp:397
+#: Source/Core/DolphinQt/NetPlay/NetPlaySetupDialog.cpp:396
 msgid "Reset Traversal Server to %1:%2"
 msgstr ""
 

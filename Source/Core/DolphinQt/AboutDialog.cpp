@@ -1,6 +1,5 @@
 // Copyright 2016 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
-// Modified by Gekko and Broadway contributors on 2026-12-18 for product identity and services.
 
 #include "DolphinQt/AboutDialog.h"
 
@@ -85,8 +84,7 @@ AboutDialog::AboutDialog(QWidget* parent) : QDialog(parent)
 #else
           .replace(QStringLiteral("%SDL_VERSION%"), tr("SDL disabled"))
 #endif
-          .replace(QStringLiteral("%UPDATES%"), tr("Updates are installed through Arcadia. Optional NetPlay and Wii system "
-                      "update services are provided by the Dolphin project."))
+          .replace(QStringLiteral("%UPDATES%"), tr("Updates are installed through Arcadia."))
           .replace(QStringLiteral("%ABOUT_DOLPHIN%"),
                    // i18n: The word "free" in the standard phrase "free and open source"
                    // is "free" as in "freedom" - it refers to certain properties of the

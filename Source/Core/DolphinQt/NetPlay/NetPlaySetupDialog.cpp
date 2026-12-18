@@ -112,7 +112,6 @@ void NetPlaySetupDialog::CreateMainLayout()
   connection_layout->addWidget(m_connect_port_box, 0, 3);
   auto* const alert_label = new QLabel(
       tr("ALERT:\n\n"
-         "Optional traversal, public IP lookup and lobby services are provided by the Dolphin project.\n"
          "All players must use the same @APP@ version.\n"
          "If enabled, SD cards must be identical between players.\n"
          "If DSP LLE is used, DSP ROMs must be identical between players.\n"

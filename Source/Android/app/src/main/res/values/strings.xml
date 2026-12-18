@@ -920,7 +920,7 @@ It can efficiently compress both junk data and encrypted Wii data.
     <string name="about_dolphin_image">Gekko logo</string>
     <string name="about_branch">Branch:\n%s</string>
     <string name="about_revision">Revision:\n%s</string>
-    <string name="about_dolphin_description">Gekko is a free and open-source GameCube emulator based on the Dolphin project.\n\nThis software should not be used to play games you do not legally own.</string>
+    <string name="about_dolphin_description">Gekko is a free and open-source GameCube emulator.\n\nThis software should not be used to play games you do not legally own.</string>
     <string name="about_website">
         <a href="https://github.com/Rabiehw1/Gamecube-and-Wii#readme">Website</a>
     </string>
