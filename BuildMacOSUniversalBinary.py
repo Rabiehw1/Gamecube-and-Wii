@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
+# Modified 2026-12-18 for Gekko and Broadway.
 """
 The current tooling supported in CMake, Homebrew, and Qt5 are insufficient for
-creating macOS universal binaries automatically for applications like Dolphin
+creating macOS universal binaries automatically for applications like Gekko
 which have more complicated build requirements (like different libraries, build
 flags and source files for each target architecture).
 
@@ -67,16 +68,16 @@ DEFAULT_CONFIG = {
     "run_unit_tests": False,
 
     # Whether our autoupdate functionality is enabled or not.
-    "autoupdate": True,
+    "autoupdate": False,
 
-    # Whether dolphin-tool is built and bundled with the application.
+    # Whether gekko-tool is built and bundled with the application.
     "enable_cli_tool": True,
 
     # Whether CCache is used for the build or not.
     "ccache": False,
 
     # The distributor for this build.
-    "distributor": "None"
+    "distributor": "Gekko and Broadway"
 }
 
 # Architectures to build for. This is explicitly left out of the command line
@@ -127,7 +128,7 @@ def parse_args(conf=DEFAULT_CONFIG):
 
     parser.add_argument(
         "--enable_cli_tool",
-        help="Enables building and bundling dolphin-tool",
+        help="Enables building and bundling gekko-tool",
         action=argparse.BooleanOptionalAction,
         default=conf["enable_cli_tool"])
 
@@ -355,7 +356,7 @@ def build(config):
             "-t",
             "-e", "preserve",
             config["codesign_identity"],
-            dst_app+"/Dolphin.app/Contents/Helpers/Dolphin Updater.app"])
+            dst_app+"/Gekko.app/Contents/Helpers/Gekko Updater.app"])
 
     if config["enable_cli_tool"]:
         subprocess.check_call([
@@ -363,14 +364,14 @@ def build(config):
             "-t",
             "-e", "preserve",
             config["codesign_identity"],
-            dst_app+"/Dolphin.app/Contents/Helpers/dolphin-tool"])
+            dst_app+"/Gekko.app/Contents/Helpers/gekko-tool"])
 
     subprocess.check_call([
         "../Tools/mac-codesign.sh",
         "-t",
         "-e", "preserve",
         config["codesign_identity"],
-        dst_app+"/Dolphin.app"])
+        dst_app+"/Gekko.app"])
 
     print("Built Universal Binary successfully!")
 

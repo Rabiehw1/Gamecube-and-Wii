@@ -1,19 +1,20 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!-- Modified 2026-12-18 for Gekko and Broadway. -->
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>English</string>
 	<key>CFBundleExecutable</key>
-	<string>Dolphin Updater</string>
+	<string>Gekko Updater</string>
 	<key>CFBundleIconFile</key>
-	<string>Dolphin.icns</string>
+	<string>Gekko.icns</string>
 	<key>CFBundleIdentifier</key>
-	<string>org.dolphin-emu.updater</string>
+	<string>io.github.rabiehw1.gekko.updater</string>
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>Dolphin Updater</string>
+	<string>Gekko Updater</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>LSMinimumSystemVersion</key>

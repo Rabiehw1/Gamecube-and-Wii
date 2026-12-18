@@ -1,3 +1,4 @@
+# Modified 2026-12-18 for Gekko and Broadway.
 if (WIN32)
   set(DOLPHIN_QT_X64_ROOT "${PROJECT_SOURCE_DIR}/Externals/Qt/Qt6.8.3/x64")
   set(DOLPHIN_QT_ARM64_ROOT "${PROJECT_SOURCE_DIR}/Externals/Qt/Qt6.8.3/ARM64")
@@ -679,7 +680,7 @@ if(APPLE)
     MACOSX_BUNDLE true
     MACOSX_BUNDLE_INFO_PLIST "${CMAKE_CURRENT_SOURCE_DIR}/Info.plist.in"
     XCODE_ATTRIBUTE_CODE_SIGN_IDENTITY ""
-    OUTPUT_NAME DolphinQt
+    OUTPUT_NAME Gekko
     )
 
   # Copy qt.conf into the bundle
@@ -687,8 +688,8 @@ if(APPLE)
   set_source_files_properties("${CMAKE_CURRENT_SOURCE_DIR}/qt.conf" PROPERTIES MACOSX_PACKAGE_LOCATION Resources)
 
   # Copy icon into the bundle
-  target_sources(dolphin-emu PRIVATE "${PROJECT_SOURCE_DIR}/Data/Dolphin.icns")
-  set_source_files_properties("${PROJECT_SOURCE_DIR}/Data/Dolphin.icns" PROPERTIES MACOSX_PACKAGE_LOCATION Resources)
+  target_sources(dolphin-emu PRIVATE "${PROJECT_SOURCE_DIR}/Data/Gekko.icns")
+  set_source_files_properties("${PROJECT_SOURCE_DIR}/Data/Gekko.icns" PROPERTIES MACOSX_PACKAGE_LOCATION Resources)
 
   # Manually include plugins
   find_package(Qt6QMacStylePlugin REQUIRED PATHS ${Qt6Widgets_DIR})
@@ -755,6 +756,7 @@ if(APPLE)
     )
   endif()
 elseif (NOT WIN32)
+  set_target_properties(dolphin-emu PROPERTIES OUTPUT_NAME gekko)
   install(TARGETS dolphin-emu RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 endif()
 

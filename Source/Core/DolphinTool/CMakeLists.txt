@@ -1,3 +1,4 @@
+# Modified 2026-12-18 for Gekko and Broadway.
 add_executable(dolphin-tool
   ToolHeadlessPlatform.cpp
   ExtractCommand.cpp
@@ -18,6 +19,8 @@ if (WIN32)
     DEBUG_POSTFIX    D
     OUTPUT_NAME      DolphinTool
   )
+else()
+  set_target_properties(dolphin-tool PROPERTIES OUTPUT_NAME gekko-tool)
 endif()
 
 target_link_libraries(dolphin-tool

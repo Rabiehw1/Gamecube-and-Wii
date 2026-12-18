@@ -1,3 +1,4 @@
+# Modified 2026-12-18 for Gekko and Broadway.
 add_library(uicommon
   AutoUpdate.cpp
   AutoUpdate.h
@@ -56,7 +57,7 @@ if(TARGET LibUSB::LibUSB)
 endif()
 
 if(USE_DISCORD_PRESENCE)
-  target_compile_definitions(uicommon PRIVATE -DUSE_DISCORD_PRESENCE)
+  target_compile_definitions(uicommon PRIVATE USE_DISCORD_PRESENCE GEKKO_DISCORD_CLIENT_ID="${GEKKO_DISCORD_CLIENT_ID}")
   target_link_libraries(uicommon PRIVATE discord-rpc)
 endif()
 

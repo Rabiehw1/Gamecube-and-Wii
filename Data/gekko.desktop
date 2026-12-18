@@ -1,0 +1,11 @@
+# Modified 2026-12-18 for Gekko and Broadway.
+[Desktop Entry]
+Version=1.0
+Icon=gekko
+Exec=gekko
+Terminal=false
+Type=Application
+Categories=Game;Emulator;
+Name=Gekko
+GenericName=GameCube Emulator
+Comment=A GameCube Emulator

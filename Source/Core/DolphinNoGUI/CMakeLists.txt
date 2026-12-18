@@ -1,3 +1,4 @@
+# Modified 2026-12-18 for Gekko and Broadway.
 add_executable(dolphin-nogui
   Platform.cpp
   Platform.h
@@ -31,7 +32,7 @@ if (WIN32)
     OUTPUT_NAME      DolphinNoGUI
   )
 else()
-  set_target_properties(dolphin-nogui PROPERTIES OUTPUT_NAME dolphin-emu-nogui)
+  set_target_properties(dolphin-nogui PROPERTIES OUTPUT_NAME gekko-nogui)
 endif()
 
 target_link_libraries(dolphin-nogui

@@ -1,3 +1,4 @@
+# Modified 2026-12-18 for Gekko and Broadway.
 ########################################
 # General setup
 #
@@ -79,10 +80,8 @@ endif()
 dolphin_check_std_version("GNU_libstdc++" _GLIBCXX_RELEASE ${libstdc++_min_version})
 dolphin_check_std_version("LLVM_libc++" _LIBCPP_VERSION ${libc++_min_version})
 
-# Name of the Dolphin distributor. If you redistribute Dolphin builds (forks,
-# unofficial builds) please consider identifying your distribution with a
-# unique name here.
-set(DISTRIBUTOR "None" CACHE STRING "Name of the distributor.")
+# Identify the distributor of this build.
+set(DISTRIBUTOR "Gekko and Broadway" CACHE STRING "Name of the distributor.")
 
 set(DOLPHIN_DEFAULT_UPDATE_TRACK "" CACHE STRING "Name of the default update track. If empty, disables auto-update.")
 
@@ -94,7 +93,7 @@ if(NOT WIN32 AND NOT APPLE AND NOT HAIKU)
 endif()
 
 if(NOT ANDROID)
-  option(ENABLE_CLI_TOOL "Enable dolphin-tool, a CLI-based utility for functions such as managing disc images" ON)
+  option(ENABLE_CLI_TOOL "Enable gekko-tool, a CLI-based utility for functions such as managing disc images" ON)
 endif()
 
 
@@ -107,7 +106,7 @@ option(ENABLE_NOGUI "Enable NoGUI frontend" OFF)
 option(ENABLE_QT "Enable Qt (Default)" ON)
 option(ENABLE_LTO "Enables Link Time Optimization" OFF)
 option(ENABLE_GENERIC "Enables generic build that should run on any little-endian host" OFF)
-option(ENABLE_HEADLESS "Enables running Dolphin as a headless variant" OFF)
+option(ENABLE_HEADLESS "Enables running Gekko as a headless variant" OFF)
 option(ENABLE_CUBEB "Enables Cubeb sound backend" ON)
 option(ENABLE_LLVM "Enables LLVM support, for disassembly" ON)
 option(ENABLE_TESTS "Enables building the unit tests" ON)
@@ -121,13 +120,12 @@ option(ENABLE_AUTOUPDATE "Enables support for automatic updates" OFF)
 option(USE_RETRO_ACHIEVEMENTS "Enables integration with retroachievements.org" OFF)
 option(ENABLE_CCACHE "Enables CCache compiler cache" OFF)
 
-# Maintainers: if you consider blanket disabling this for your users, please
-# consider the following points:
-#  * No data is being sent without explicit user approval (pop up box at first
-#    launch).
-#  * The Dolphin team relies on the data in order to understand the behavior
-#    of our software in the wild.
-option(ENABLE_ANALYTICS "Enables opt-in Analytics collection" OFF)
+# Never build the inherited telemetry client, including in existing build trees.
+set(ENABLE_ANALYTICS OFF CACHE INTERNAL "Usage reporting is disabled" FORCE)
+set(GEKKO_DISCORD_CLIENT_ID "" CACHE STRING "Discord application ID for this build")
+if(USE_DISCORD_PRESENCE AND NOT GEKKO_DISCORD_CLIENT_ID MATCHES "^[0-9]+$")
+  message(FATAL_ERROR "USE_DISCORD_PRESENCE requires a decimal GEKKO_DISCORD_CLIENT_ID registered for this project.")
+endif()
 
 option(ENCODE_FRAMEDUMPS "Encode framedumps in AVI format" ON)
 
@@ -173,7 +171,7 @@ endif()
 set_property(GLOBAL PROPERTY USE_FOLDERS ON)
 
 # Set up paths
-set(datadir ${CMAKE_INSTALL_FULL_DATADIR}/dolphin-emu CACHE PATH "datadir")
+set(datadir ${CMAKE_INSTALL_FULL_DATADIR}/gekko CACHE PATH "datadir")
 add_definitions(-DDATA_DIR="${datadir}/")
 
 if(CMAKE_SYSROOT)
@@ -182,7 +180,7 @@ if(CMAKE_SYSROOT)
   set(ENV{PKG_CONFIG_SYSROOT_DIR} "${CMAKE_SYSROOT}")
 endif()
 
-# Output directory for the Dolphin binary
+# Output directory for the emulator
 # We need to use a generator expression here to ensure that multi-config generators
 # (like Visual Studio) put the binaries in the right place.
 # See https://cmake.org/cmake/help/v4.2/prop_tgt/RUNTIME_OUTPUT_DIRECTORY.html
@@ -410,7 +408,7 @@ if(CMAKE_SYSTEM_NAME MATCHES "FreeBSD")
   set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} -L/usr/local/lib")
 endif()
 
-# Dolphin requires threads.
+# The emulator requires threads.
 find_package(Threads)
 
 if(NOT CMAKE_BUILD_TYPE)
@@ -579,11 +577,6 @@ if(UNIX)
   add_definitions(-DUSE_PIPES=1)
   message(STATUS "Watching game memory for changes")
   add_definitions(-DUSE_MEMORYWATCHER=1)
-endif()
-
-if(ENABLE_ANALYTICS)
-  message(STATUS "Enabling analytics collection (subject to end-user opt-in)")
-  add_definitions(-DUSE_ANALYTICS=1)
 endif()
 
 if(ENABLE_AUTOUPDATE)
@@ -779,7 +772,9 @@ if (NOT EXISTS ${CMAKE_CURRENT_BINARY_DIR}/Source/Core/Common/scmrev.h)
   file(TOUCH ${CMAKE_CURRENT_BINARY_DIR}/Source/Core/Common/scmrev.h)
 endif()
 
+set(scm_byproducts "${CMAKE_CURRENT_BINARY_DIR}/Source/Core/Common/scmrev.h")
 if(APPLE)
+  list(APPEND scm_byproducts "${CMAKE_CURRENT_BINARY_DIR}/Source/Core/VersionInfo.plist")
   file(MAKE_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/Source/Core)
   if (NOT EXISTS ${CMAKE_CURRENT_BINARY_DIR}/Source/Core/VersionInfo.plist)
     file(TOUCH ${CMAKE_CURRENT_BINARY_DIR}/Source/Core/VersionInfo.plist)
@@ -787,9 +782,10 @@ if(APPLE)
 endif()
 
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+  list(APPEND scm_byproducts "${CMAKE_CURRENT_BINARY_DIR}/Flatpak/io.github.rabiehw1.gekko.metainfo.xml")
   file(MAKE_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/Flatpak)
-  if (NOT EXISTS ${CMAKE_CURRENT_BINARY_DIR}/Flatpak/org.DolphinEmu.dolphin-emu.metainfo.xml)
-    file(TOUCH ${CMAKE_CURRENT_BINARY_DIR}/Flatpak/org.DolphinEmu.dolphin-emu.metainfo.xml)
+  if (NOT EXISTS ${CMAKE_CURRENT_BINARY_DIR}/Flatpak/io.github.rabiehw1.gekko.metainfo.xml)
+    file(TOUCH ${CMAKE_CURRENT_BINARY_DIR}/Flatpak/io.github.rabiehw1.gekko.metainfo.xml)
   endif()
 endif()
 
@@ -799,8 +795,8 @@ if(NOT GIT_FOUND)
 endif()
 add_custom_target(
   dolphin_scmrev
-  ${CMAKE_COMMAND} -DPROJECT_SOURCE_DIR=${PROJECT_SOURCE_DIR} -DPROJECT_BINARY_DIR=${PROJECT_BINARY_DIR} -DDISTRIBUTOR=${DISTRIBUTOR} -DDOLPHIN_DEFAULT_UPDATE_TRACK=${DOLPHIN_DEFAULT_UPDATE_TRACK} -DGIT_FOUND=${GIT_FOUND} -DGIT_EXECUTABLE=${GIT_EXECUTABLE} -DDOLPHIN_WC_REVISION=${DOLPHIN_WC_REVISION} -DDOLPHIN_WC_DESCRIBE=${DOLPHIN_WC_DESCRIBE} -DDOLPHIN_WC_BRANCH=${DOLPHIN_WC_BRANCH} "-DGEKKO_BROADWAY_VERSION=${GEKKO_BROADWAY_VERSION}" -DCMAKE_OSX_DEPLOYMENT_TARGET=${CMAKE_OSX_DEPLOYMENT_TARGET} -P ${CMAKE_CURRENT_SOURCE_DIR}/CMake/ScmRevGen.cmake
-  BYPRODUCTS "${CMAKE_CURRENT_BINARY_DIR}/Source/Core/Common/scmrev.h" "${CMAKE_CURRENT_BINARY_DIR}/Source/Core/DolphinQt/Info.plist" "${CMAKE_CURRENT_BINARY_DIR}/Source/Core/MacUpdater/Info.plist" "${CMAKE_CURRENT_BINARY_DIR}/Flatpak/org.DolphinEmu.dolphin-emu.metainfo.xml"
+  ${CMAKE_COMMAND} -DGEKKO_TARGET_SYSTEM=${CMAKE_SYSTEM_NAME} -DPROJECT_SOURCE_DIR=${PROJECT_SOURCE_DIR} -DPROJECT_BINARY_DIR=${PROJECT_BINARY_DIR} -DDISTRIBUTOR=${DISTRIBUTOR} -DDOLPHIN_DEFAULT_UPDATE_TRACK=${DOLPHIN_DEFAULT_UPDATE_TRACK} -DGIT_FOUND=${GIT_FOUND} -DGIT_EXECUTABLE=${GIT_EXECUTABLE} -DDOLPHIN_WC_REVISION=${DOLPHIN_WC_REVISION} -DDOLPHIN_WC_DESCRIBE=${DOLPHIN_WC_DESCRIBE} -DDOLPHIN_WC_BRANCH=${DOLPHIN_WC_BRANCH} "-DGEKKO_BROADWAY_VERSION=${GEKKO_BROADWAY_VERSION}" -DCMAKE_OSX_DEPLOYMENT_TARGET=${CMAKE_OSX_DEPLOYMENT_TARGET} -P ${CMAKE_CURRENT_SOURCE_DIR}/CMake/ScmRevGen.cmake
+  BYPRODUCTS ${scm_byproducts}
   VERBATIM
 )
 
@@ -827,7 +823,7 @@ else()
 endif()
 
 ########################################
-# Process Dolphin source now that all setup is complete
+# Process project source now that all setup is complete
 #
 add_subdirectory(Source)
 
@@ -843,22 +839,22 @@ if(NOT CMAKE_SYSTEM_NAME MATCHES "Linux|FreeBSD|OpenBSD|Darwin")
 endif()
 if(CMAKE_SYSTEM_NAME MATCHES "Linux|FreeBSD|OpenBSD")
   # Install the application icon and menu item
-  install(FILES Data/dolphin-emu.svg
+  install(FILES Data/gekko.svg
           DESTINATION ${CMAKE_INSTALL_PREFIX}/share/icons/hicolor/scalable/apps)
-  install(FILES Data/dolphin-emu.png
+  install(FILES Data/gekko.png
           DESTINATION ${CMAKE_INSTALL_PREFIX}/share/icons/hicolor/256x256/apps)
-  install(FILES Data/dolphin-emu.desktop
+  install(FILES Data/gekko.desktop
           DESTINATION ${CMAKE_INSTALL_PREFIX}/share/applications)
   # Install manpages
-  install(FILES Data/dolphin-emu.6
+  install(FILES Data/gekko.6
           DESTINATION ${CMAKE_INSTALL_MANDIR}/man6)
-  install(FILES Data/dolphin-emu-nogui.6
+  install(FILES Data/gekko-nogui.6
           DESTINATION ${CMAKE_INSTALL_MANDIR}/man6)
 endif()
 
 # packaging information
-set(CPACK_PACKAGE_NAME "dolphin-emu")
-set(CPACK_PACKAGE_VENDOR "Dolphin Team")
+set(CPACK_PACKAGE_NAME "gekko")
+set(CPACK_PACKAGE_VENDOR "Gekko and Broadway contributors")
 set(CPACK_PACKAGE_VERSION_MAJOR ${DOLPHIN_VERSION_MAJOR})
 set(CPACK_PACKAGE_VERSION_MINOR ${DOLPHIN_VERSION_MINOR})
 set(CPACK_PACKAGE_VERSION_PATCH ${DOLPHIN_VERSION_PATCH})

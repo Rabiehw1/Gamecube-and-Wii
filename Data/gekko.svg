@@ -1,0 +1,8 @@
+<!-- Original Gekko icon, 2026-12-18. SPDX-License-Identifier: GPL-2.0-or-later -->
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <title>Gekko</title>
+  <rect width="256" height="256" rx="58" fill="#12233e"/>
+  <path fill="#71edd6" d="M210 89H171L146 62H102L63 102V154L102 194H151L183 161V144H123V111H219V176L166 230H87L27 169V87L87 26H161Z"/>
+  <path fill="#39abfa" d="M27 169L63 154L102 194H151L183 161V144H219V176L166 230H87Z"/>
+  <path fill="#ffffff" d="M123 111H219V144H123Z"/>
+</svg>

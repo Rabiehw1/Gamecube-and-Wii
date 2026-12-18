@@ -1,3 +1,4 @@
+# Modified 2026-12-18 for Gekko and Broadway.
 set(STORYBOARDS Main.storyboard)
 
 set(SOURCES
@@ -17,11 +18,11 @@ add_dependencies(MacUpdater dolphin_scmrev)
 set_target_properties(MacUpdater PROPERTIES
   MACOSX_BUNDLE true
   MACOSX_BUNDLE_INFO_PLIST "${CMAKE_CURRENT_SOURCE_DIR}/Info.plist.in"
-  OUTPUT_NAME "Dolphin Updater")
+  OUTPUT_NAME "Gekko Updater")
 
 # Copy icon into the bundle
-target_sources(MacUpdater PRIVATE "${PROJECT_SOURCE_DIR}/Data/Dolphin.icns")
-set_source_files_properties("${PROJECT_SOURCE_DIR}/Data/Dolphin.icns" PROPERTIES MACOSX_PACKAGE_LOCATION Resources)
+target_sources(MacUpdater PRIVATE "${PROJECT_SOURCE_DIR}/Data/Gekko.icns")
+set_source_files_properties("${PROJECT_SOURCE_DIR}/Data/Gekko.icns" PROPERTIES MACOSX_PACKAGE_LOCATION Resources)
 
 target_link_libraries(MacUpdater PRIVATE
   "-framework Cocoa"

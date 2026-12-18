@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Modified 2026-12-18 for Gekko and Broadway. -->
+<!-- Copyright 2016 Jeremy Newton -->
+<component type="desktop-application">
+  <id>io.github.rabiehw1.gekko</id>
+  <name>Gekko</name>
+  <developer id="io.github.rabiehw1">
+    <name>Gekko and Broadway contributors</name>
+  </developer>
+  <summary>Play GameCube games</summary>
+  <metadata_license>CC-BY-SA-3.0</metadata_license>
+  <project_license>GPL-2.0+</project_license>
+  <content_rating type="oars-1.0"/>
+  <description><p>Gekko emulates the Nintendo GameCube. Configure your controllers and video settings, then open your own disc images.</p></description>
+  <launchable type="desktop-id">io.github.rabiehw1.gekko.desktop</launchable>
+  <provides><binary>gekko</binary></provides>
+  <releases>
+    <release version="${DOLPHIN_WC_DESCRIBE}" date="${DOLPHIN_WC_BUILD_DATE}"/>
+  </releases>
+  <url type="homepage">https://github.com/Rabiehw1/Gamecube-and-Wii</url>
+  <url type="bugtracker">https://github.com/Rabiehw1/Gamecube-and-Wii/issues</url>
+  <url type="vcs-browser">https://github.com/Rabiehw1/Gamecube-and-Wii</url>
+  <url type="contribute">https://github.com/Rabiehw1/Gamecube-and-Wii/blob/main/Contributing.md</url>
+</component>

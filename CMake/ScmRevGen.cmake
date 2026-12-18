@@ -1,3 +1,4 @@
+# Modified 2026-12-18 for Gekko and Broadway.
 cmake_minimum_required(VERSION 3.13)
 
 # for revision info
@@ -75,10 +76,10 @@ endfunction()
 
 configure_source_file("Source/Core/Common/scmrev.h")
 
-if(APPLE)
+if(GEKKO_TARGET_SYSTEM STREQUAL "Darwin")
   configure_source_file("Source/Core/VersionInfo.plist")
 endif()
 
-if(LINUX)
-  configure_source_file("Flatpak/org.DolphinEmu.dolphin-emu.metainfo.xml")
+if(GEKKO_TARGET_SYSTEM STREQUAL "Linux")
+  configure_source_file("Flatpak/io.github.rabiehw1.gekko.metainfo.xml")
 endif()
