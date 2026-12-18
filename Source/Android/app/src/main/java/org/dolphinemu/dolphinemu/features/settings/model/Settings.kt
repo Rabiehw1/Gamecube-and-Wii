@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Gekko and Broadway.
 
 package org.dolphinemu.dolphinemu.features.settings.model
 
@@ -98,7 +99,7 @@ class Settings : Closeable {
     }
 
     companion object {
-        const val FILE_DOLPHIN = "Dolphin"
+        const val FILE_DOLPHIN = "Gekko"
         const val FILE_SYSCONF = "SYSCONF"
         const val FILE_GFX = "GFX"
         const val FILE_LOGGER = "Logger"

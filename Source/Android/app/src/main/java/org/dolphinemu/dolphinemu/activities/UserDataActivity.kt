@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Gekko and Broadway.
 
 package org.dolphinemu.dolphinemu.activities
 
@@ -122,10 +123,6 @@ class UserDataActivity : AppCompatActivity(), ThemeProvider {
 
         setInsets()
         enableScrollTint(this, mBinding.toolbarUserData, mBinding.appbarUserData)
-
-        if (savedInstanceState == null) {
-            Analytics.checkAnalyticsInit(this)
-        }
     }
 
     override fun onSupportNavigateUp(): Boolean {
@@ -295,7 +292,7 @@ class UserDataActivity : AppCompatActivity(), ThemeProvider {
                 var ze: ZipEntry
                 while (zis.nextEntry.also { ze = it } != null) {
                     val name = ze.name
-                    if (name == "Config/Dolphin.ini") {
+                    if (name == "Config/Gekko.ini") {
                         return true
                     }
                 }
@@ -325,7 +322,7 @@ class UserDataActivity : AppCompatActivity(), ThemeProvider {
     }
 
     private fun exportUserData() {
-        requestExport.launch("dolphin-emu.zip")
+        requestExport.launch("gekko.zip")
     }
 
     private fun exportUserData(destination: Uri): Int {

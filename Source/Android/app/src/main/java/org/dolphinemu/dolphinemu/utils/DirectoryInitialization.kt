@@ -1,3 +1,4 @@
+// Modified 2026-12-18 for Gekko and Broadway.
 /*
  * Copyright 2014 Dolphin Emulator Project
  * SPDX-License-Identifier: GPL-2.0-or-later
@@ -87,7 +88,7 @@ object DirectoryInitialization {
 
     private fun getLegacyUserDirectoryPath(): File? {
         val externalPath = Environment.getExternalStorageDirectory() ?: return null
-        return File(externalPath, "dolphin-emu")
+        return File(externalPath, "gekko")
     }
 
     @JvmStatic

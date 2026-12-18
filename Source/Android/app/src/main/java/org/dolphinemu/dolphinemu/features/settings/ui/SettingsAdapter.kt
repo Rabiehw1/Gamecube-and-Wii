@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Gekko and Broadway.
 
 package org.dolphinemu.dolphinemu.features.settings.ui
 
@@ -631,7 +632,7 @@ class SettingsAdapter(
     companion object {
         fun clearLog() {
             // Don't delete the log in case it is being monitored by another app.
-            val log = File(DirectoryInitialization.getUserDirectory() + "/Logs/dolphin.log")
+            val log = File(DirectoryInitialization.getUserDirectory() + "/Logs/gekko.log")
             try {
                 val raf = RandomAccessFile(log, "rw")
                 raf.setLength(0)

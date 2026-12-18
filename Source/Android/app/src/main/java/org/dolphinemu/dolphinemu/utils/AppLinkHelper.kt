@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Gekko and Broadway.
 
 package org.dolphinemu.dolphinemu.utils
 
@@ -12,7 +13,7 @@ import org.dolphinemu.dolphinemu.ui.platform.PlatformTab
 object AppLinkHelper {
     const val PLAY = "play"
     const val BROWSE = "browse"
-    private const val SCHEMA_URI_PREFIX = "dolphinemu://app/"
+    private const val SCHEMA_URI_PREFIX = "gekko://app/"
     private const val URI_PLAY = SCHEMA_URI_PREFIX + PLAY
     private const val URI_VIEW = SCHEMA_URI_PREFIX + BROWSE
     private const val URI_INDEX_OPTION = 0

@@ -13,22 +13,31 @@ Install Android Studio with the default options if you do not already have it.
 1. Open the `Source/Android` project in Android Studio, let any background tasks finish, and Android Studio will automatically download the required SDK components and tooling.
 2. Use the hammer icon or **Build > Assemble 'app' Run Configuration** to compile the `:app` module, then choose **Build > Generate App Bundles or APKs > Generate APKs** to produce the APK in `Source/Android/app/build/outputs/apk`.
 
-## Import the Dolphin code style
+## Import the Gekko code style
 
 The project maintains a custom IntelliJ/Android Studio style file to keep Java and Kotlin formatting consistent.
 
 * Go to **File > Settings > Editor > Code Style** (or **Android Studio > Settings > Editor > Code Style** on macOS).
 * Click the gear icon and choose **Import Scheme**.
 * Select `Source/Android/code-style-java.xml` from the repository.
-* Ensure that Dolphin-Java is selected.
+* Ensure that Gekko-Java is selected.
 
 ## Format code before opening a pull request
 
 Before committing or submitting a pull request, reformat any Java or Kotlin files you modified:
 
-* Use **Code > Reformat Code** (or press `Ctrl+Alt+L`/`⌥⌘L` on macOS) with the Dolphin code style selected.
+* Use **Code > Reformat Code** (or press `Ctrl+Alt+L`/`⌥⌘L` on macOS) with the Gekko code style selected.
 * Re-run formatting after edits to keep spacing, imports, and wrapping consistent with the rest of the project.
 
 ## Compiling from the Command-Line
 
 For command-line users, any task may be executed with `cd Source/Android` followed by `gradlew <task-name>`. In particular, `gradlew assemble` builds debug and release versions of the application (which are placed in `Source/Android/app/build/outputs/apk`).
+
+## Application identity
+
+The release application ID is `io.github.rabiehw1.gekko`. The original Java namespace
+is retained for JNI bindings. Use `gekko://app/` for TV links. Android normally
+stores user files under the application’s external files directory. Legacy storage
+uses `/sdcard/gekko`. Backups use `gekko.zip` and must include `Config/Gekko.ini`.
+
+<!-- Modified 2026-12-18 for Gekko and Broadway. -->

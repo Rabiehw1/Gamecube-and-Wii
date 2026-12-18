@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Gekko and Broadway.
 
 package org.dolphinemu.baselineprofile
 
@@ -30,7 +31,7 @@ class StartupBenchmarks {
 
     private fun benchmark(compilationMode: CompilationMode) {
         rule.measureRepeated(
-            packageName = "org.dolphinemu.dolphinemu",
+            packageName = "io.github.rabiehw1.gekko",
             metrics = listOf(StartupTimingMetric()),
             compilationMode = compilationMode,
             startupMode = StartupMode.COLD,

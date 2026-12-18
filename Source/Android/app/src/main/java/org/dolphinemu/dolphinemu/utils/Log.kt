@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Gekko and Broadway.
 
 package org.dolphinemu.dolphinemu.utils
 
@@ -11,7 +12,7 @@ import android.util.Log as AndroidLog
  * levels in release builds.
  */
 object Log {
-    private const val TAG = "Dolphin"
+    private const val TAG = "Gekko"
 
     @JvmStatic
     fun verbose(message: String) {

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Gekko and Broadway.
 
 package org.dolphinemu.baselineprofile
 
@@ -19,7 +20,7 @@ class BaselineProfileGenerator {
 
     @Test
     fun generate() {
-        rule.collect("org.dolphinemu.dolphinemu") {
+        rule.collect("io.github.rabiehw1.gekko") {
             pressHome()
             startActivityAndWait()
 

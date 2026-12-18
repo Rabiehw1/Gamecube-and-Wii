@@ -1,4 +1,5 @@
-<code_scheme name="Dolphin-Java" version="173">
+<!-- Modified 2026-12-18 for Gekko and Broadway. -->
+<code_scheme name="Gekko-Java" version="173">
   <option name="OTHER_INDENT_OPTIONS">
     <value>
       <option name="INDENT_SIZE" value="2" />

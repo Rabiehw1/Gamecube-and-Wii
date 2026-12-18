@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Modified 2026-12-18 for Gekko and Broadway. -->
 <androidx.coordinatorlayout.widget.CoordinatorLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -68,7 +69,7 @@
                 android:layout_marginTop="@dimen/spacing_medlarge"
                 android:layout_marginBottom="@dimen/spacing_medlarge"
                 android:textAlignment="viewStart"
-                tools:text="/storage/emulated/0/Android/data/org.dolphinemu.dolphinemu/files"
+                tools:text="/storage/emulated/0/Android/data/io.github.rabiehw1.gekko/files"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/text_type"

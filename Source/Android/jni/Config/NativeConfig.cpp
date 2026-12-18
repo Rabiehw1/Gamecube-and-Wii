@@ -1,5 +1,6 @@
 // Copyright 2020 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Gekko and Broadway.
 
 #include <memory>
 #include <string>
@@ -23,7 +24,7 @@ static Config::Location GetLocation(JNIEnv* env, jstring file, jstring section, 
   const std::string decoded_file = GetJString(env, file);
 
   Config::System system;
-  if (decoded_file == "Dolphin")
+  if (decoded_file == "Gekko")
   {
     system = Config::System::Main;
   }

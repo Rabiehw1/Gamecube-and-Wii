@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 for Gekko and Broadway.
 
 package org.dolphinemu.dolphinemu.activities
 
@@ -42,6 +43,6 @@ class CustomFilePickerActivity : FilePickerActivity() {
     }
 
     companion object {
-        const val EXTRA_EXTENSIONS = "dolphinemu.org.filepicker.extensions"
+        const val EXTRA_EXTENSIONS = "io.github.rabiehw1.gekko.filepicker.extensions"
     }
 }
