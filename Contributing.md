@@ -1,4 +1,4 @@
-# <a name="main-section-overview"></a>Dolphin Coding Style & Legal Requirements
+# <a name="main-section-overview"></a>Gekko and Broadway Coding Style & Legal Requirements
 
 - [Legal](#legal)
 - [Coding style introduction](#introduction)
@@ -9,29 +9,15 @@
 
 # <a name="legal"></a>Legal and policies
 
-Summary:
+Gekko and Broadway share a codebase derived from the Dolphin Emulator Project.
+This style guide is adapted from [the upstream guide](https://github.com/dolphin-emu/dolphin/blob/master/Contributing.md).
+Follow the [clean-room rules](AGENTS.md) for all changes here. Use public
+documentation and observations of emulator behavior. Do not submit proprietary
+firmware, game code, vendor keys, leaked documents or confidential information.
 
-- [Trade secrets](#trade-secrets)
-- [Generative AI](#genai)
-- [Code licensing](#code-licensing)
-
-## <a name="trade-secrets"></a>Trade secrets
-
-Following all relevant laws is of utmost importance for an emulation project like Dolphin.
-
-If you know any confidential information related to the GameCube, Wii, or Triforce, either because you signed a non-disclosure agreement or because you looked at leaked materials, we ask that you don't contribute code to Dolphin **at all**. While accepting code from contributors who know confidential information is legal if the code is unrelated to the confidential information, we refuse to accept code from such contributors because it greatly increases our review burden and increases the legal risk we take.
-
-Also, this probably goes without saying, but piracy is strictly forbidden both on GitHub and in all other Dolphin channels.
-
-## <a name="genai"></a>Generative AI
-
-We accept contributions from humans, not from AI agents. We expect you to understand and take responsibility for code submitted in your name. If a non-trivial part of your contribution is generated using AI, you need to disclose which parts are generated.
-
-Because large language models are trained on massive amounts of data gathered from the internet, we have to assume that they contain leaked Nintendo information. Therefore, you're not allowed to use LLMs to make changes related to the behavior of the emulated console or to use LLMs to obtain information related to the console.
-
-## <a name="code-licensing"></a>Code licensing
-
-If you make any contributions to Dolphin after December 1st, 2014, you are agreeing that any code you have contributed will be licensed under the GNU GPL version 2 (or any later version).
+The project is distributed under the GNU GPL version 2 or later. Retain original
+copyright and licensing notices, and mark modified files with the date and a
+description of your changes.
 
 # <a name="introduction"></a>Coding style introduction
 
@@ -42,7 +28,7 @@ Summary:
 
 ## <a name="intro-aims"></a>Aims
 
-This guide is for developers who wish to contribute to the Dolphin codebase. It details how to properly style and format code for this project. This guide also offers suggestions on specific functions and other elements that may be used in code.
+This guide is for developers who wish to contribute to the shared codebase. It details how to properly style and format code for this project. This guide also offers suggestions on specific functions and other elements that may be used in code.
 
 Following this guide and formatting your code as detailed will likely get your pull request merged much faster than if you don't (assuming the code itself has no mistakes).
 
@@ -213,9 +199,9 @@ Summary:
   - The header for the source file
   - Standard library headers
   - System-specific headers (these should also likely be in an `#ifdef` block unless the source file itself is system-specific).
-  - Other Dolphin source file headers
+  - Other project source file headers
 - Each of the above header sections should also be in alphabetical order
-- Project source file headers should be included in a way that is relative to the `[Dolphin Root]/Source/Core` directory.
+- Project source file headers should be included in a way that is relative to the `[Repository Root]/Source/Core` directory.
 - This project uses `#pragma once` as header guards.
 
 ## <a name="cpp-code-loops"></a>Loops
@@ -299,11 +285,13 @@ Summary:
 
 If you are using Kotlin, just use the built-in official Kotlin code style.
 
-To install the Java code style in Android Studio, select the gear icon in the Code Style settings as shown, select `Import Scheme...` and select `dolphin/Source/Android/code-style-java.xml`. The Code Style menu should look like this when complete. ![Code Style Window][code-style]
+To install the Java code style in Android Studio, select the gear icon in the Code Style settings as shown, select `Import Scheme...` and select `Source/Android/code-style-java.xml`. The Code Style menu should look like this when complete. ![Code Style Window][code-style]
 
 You can now select any section of code and press `Ctrl + Alt + L` to automatically format it.
 
 # <a name="help"></a>Help
-If you have any questions about Dolphin's development or would like some help, Dolphin developers use `#dolphin-emu @ irc.libera.chat` to communicate. If you are new to IRC, [Libera.Chat has resources to get started chatting with IRC.](https://libera.chat/)
+For development questions, use the [project issue tracker](https://github.com/Rabiehw1/Gamecube-and-Wii/issues).
 
 [code-style]: https://i.imgur.com/3b3UBhb.png
+
+<!-- Modified 2026-12-18 for Gekko and Broadway. -->

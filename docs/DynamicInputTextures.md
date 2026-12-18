@@ -1,10 +1,10 @@
-# Dolphin Dynamic Input Textures Specification (v1)
+# Gekko and Broadway Dynamic Input Textures Specification (v1)
 
 ## Format
 Dynamic Input Textures are generated textures based on a user's input formed from a group of png files and json files.
 
 ```
-\__ Dolphin User Directory
+\__ Emulator user directory
     \__ Load (Directory)
         \__ DynamicInputTextures (Directory)
             \__ FOLDER (Directory)
@@ -202,3 +202,5 @@ Here's an example of generating multiple images but using defaults from the glob
     }
 }
 ```
+
+<!-- Modified 2026-12-18 for Gekko and Broadway. -->

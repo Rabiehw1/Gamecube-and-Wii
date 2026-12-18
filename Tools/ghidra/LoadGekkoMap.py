@@ -1,8 +1,9 @@
 # Copyright 2021 Dolphin Emulator Project
 # Licensed under GPLv2+
 # Refer to the license.txt file included.
+# Modified 2026-12-18 for Gekko and Broadway.
 
-#@category Dolphin
+#@category Gekko
 
 from collections import namedtuple
 
@@ -31,7 +32,7 @@ def ghidra_main():
     from ghidra.program.model.symbol import SourceType
     from ghidra.program.model.symbol import SymbolUtilities
 
-    f = askFile("Load a Dolphin emulator symbol map", "Load")
+    f = askFile("Load a Gekko or Broadway symbol map", "Load")
     symbol_map = load_dolphin_map(f.getPath())
 
     for symbol in symbol_map:

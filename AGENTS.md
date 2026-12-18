@@ -1,8 +1,9 @@
 # Gekko and Broadway: notes for agents
 
-This repository is its own emulator project. It started from a clean copy of Dolphin
-(commit `f581ec5f32`, the first commit here) and is developed here from then on; Dolphin's
-contribution policies apply to Dolphin, not to this repository.
+Gekko and Broadway are independently maintained. The initial source came from
+[Dolphin](https://github.com/dolphin-emu/dolphin) at the local import commit
+`f581ec5f32`. Preserve original copyright notices and license headers, and
+date modifications. See [Contributing.md](Contributing.md) for local guidance.
 
 - **Two apps, one codebase:** `gekko.exe` (GameCube) and `broadway.exe` (Wii) are the same
   build; the file name picks the app (`Source/Core/Common/Product.h`). Changes must keep both
@@ -17,3 +18,5 @@ contribution policies apply to Dolphin, not to this repository.
   per-game workarounds.
 - **Releases:** every push to `main` publishes a release (`.github/workflows/release.yml`);
   fetch and rebase before pushing, never force-push.
+
+<!-- Modified 2026-12-18 for Gekko and Broadway. -->

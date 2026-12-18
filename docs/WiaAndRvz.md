@@ -1,5 +1,7 @@
 # WIA file format description
 
+Gekko and Broadway inherit these format conventions from Dolphin. The upstream implementation notes below preserve the history of each format.
+
 This document describes the WIA disc image format, version 1.00, as implemented in wit v2.40a. A few notes about Dolphin's implementation of the format are also included, where Dolphin differs from wit. The unique features of WIA compared to older formats like GCZ are:
 
  - Support for the compression algorithms bzip2, LZMA, and LZMA2
@@ -245,3 +247,5 @@ u32* buffer_ptr;
 
 buffer_ptr++;
 ```
+
+<!-- Modified 2026-12-18 for Gekko and Broadway. -->

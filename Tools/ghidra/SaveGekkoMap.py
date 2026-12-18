@@ -1,8 +1,9 @@
 # Copyright 2021 Dolphin Emulator Project
 # Licensed under GPLv2+
 # Refer to the license.txt file included.
+# Modified 2026-12-18 for Gekko and Broadway.
 
-#@category Dolphin
+#@category Gekko
 
 from collections import namedtuple
 
@@ -24,7 +25,7 @@ def save_dolphin_map(filepath, text_map, data_map):
 
 
 def ghidra_main():
-    f = askFile("Save a Dolphin emulator symbol map", "Save")
+    f = askFile("Save a Gekko or Broadway symbol map", "Save")
 
     text_map = []
     for function in currentProgram.getListing().getFunctions(True):

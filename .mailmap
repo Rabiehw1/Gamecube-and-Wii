@@ -1,3 +1,4 @@
+# Modified 2026-12-18 for Gekko and Broadway. Preserve identities from the upstream history.
 # This file exists to enable "git shortlog -s" to group by person.
 Andrew de los Reyes <adlr@gmail.com> <adlr@chromium.org>
 Augustin Cavalier <waddlesplash@gmail.com> <ajcsweb@gmail.com>

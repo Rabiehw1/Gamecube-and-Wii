@@ -1,6 +1,7 @@
-# Copyright 2021 Dolphin Emulator Project
+# Copyright 2018 Dolphin Emulator Project
 # Licensed under GPLv2+
 # Refer to the LICENSES/GPL-2.0-or-later.txt file included.
+# Modified 2026-12-18 for Gekko and Broadway.
 
 from collections import namedtuple
 
@@ -26,7 +27,7 @@ def ida_main():
     import idautils
     import idc
 
-    filepath = ida_kernwin.ask_file(1, "*.map", "Save a Dolphin emulator symbol map")
+    filepath = idc.AskFile(1, "*.map", "Save a Gekko or Broadway symbol map")
     if filepath is None:
         return
     text_map = []
@@ -39,7 +40,7 @@ def ida_main():
             )
         else:
             data_map.append(
-                DolphinSymbol(".data", ea, idc.get_item_size(ea), ea, 0, name)
+                DolphinSymbol(".data", ea, idc.ItemSize(ea), ea, 0, name)
             )
     save_dolphin_map(filepath, text_map, data_map)
 

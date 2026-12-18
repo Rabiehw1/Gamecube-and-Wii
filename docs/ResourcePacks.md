@@ -1,9 +1,9 @@
-# Dolphin Resource Pack Specification v2
+# Gekko and Broadway Resource Pack Specification v2
 
 This document is to be used as a reference when creating resource packs or writing programs that are to be capable of handling them.
 
 ## Format
-Dolphin Resource Packs are ``zip`` archives with the following file structure:
+Resource packs are ``zip`` archives with the following file structure:
 
 ```
 resource-pack.zip
@@ -45,7 +45,7 @@ The ``manifest.json`` file contains metadata that helps users identify your reso
 |``website``    | Link to your website(with protocol!)    | No      | v1    |
 |``compressed`` | Allows you to compress your textures (1)| No      | v2    |
 
-* (1) This will have the side effect that if Dolphin implements loading textures from the texture pack directly, your pack *might* not be supported
+* (1) This will have the side effect that if the emulator implements loading textures from the texture pack directly, your pack *might* not be supported
 
 If your manifest doesn't contain all required fields, **it won't load**.
 
@@ -70,7 +70,7 @@ If there are conflicts (two texture packs providing the same file), they are res
 
 ## Installation
 
-Resource packs are loaded from ``$DOLPHIN_USER_FOLDER/ResourcePacks``.
+Resource packs are loaded from ``<user-directory>/ResourcePacks``.
 
 ## Removal
 
@@ -78,14 +78,16 @@ Please remove the resource packs via the resource pack manager instead of just d
 
 ## Activation
 
-The actual installation process (*Activation*) just copies the contents of the pack's ``textures`` directory into ``$DOLPHIN_USER_FOLDER/Load/Textures``.
+The actual installation process (*Activation*) just copies the contents of the pack's ``textures`` directory into ``<user-directory>/Load/Textures``.
 
 ## Deactivation
 
-Texture packs will be removed (*Deactivated*) by removing their files from ``$DOLPHIN_USER_FOLDER/Load/Textures``.
+Texture packs will be removed (*Deactivated*) by removing their files from ``<user-directory>/Load/Textures``.
 
-If there's an *active higher priority texture pack* that provides the same file as a lower priority one, Dolphin won't remove this file as it has already been overridden.
+If there's an *active higher priority texture pack* that provides the same file as a lower priority one, the emulator won't remove this file as it has already been overridden.
 
 ## Migration
 
 If a user performs a migration, *pre-resource-pack files* that cannot be assigned to any particular pack *are combined into a ``legacy.zip``* so they can be managed like any other resource pack.
+
+<!-- Modified 2026-12-18 for Gekko and Broadway. -->

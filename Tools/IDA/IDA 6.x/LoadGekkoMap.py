@@ -1,6 +1,7 @@
-# Copyright 2021 Dolphin Emulator Project
+# Copyright 2018 Dolphin Emulator Project
 # Licensed under GPLv2+
 # Refer to the LICENSES/GPL-2.0-or-later.txt file included.
+# Modified 2026-12-18 for Gekko and Broadway.
 
 from collections import namedtuple
 
@@ -28,7 +29,7 @@ def load_dolphin_map(filepath):
 def ida_main():
     import idc
 
-    filepath = ida_kernwin.ask_file(0, "*.map", "Load a Dolphin emulator symbol map")
+    filepath = idc.AskFile(0, "*.map", "Load a Gekko or Broadway symbol map")
     if filepath is None:
         return
     symbol_map = load_dolphin_map(filepath)
@@ -36,18 +37,18 @@ def ida_main():
     for symbol in symbol_map:
         addr = int(symbol.vaddr, 16)
         size = int(symbol.size, 16)
-        ida_bytes.del_items(addr, size, 0)
+        idc.MakeUnknown(addr, size, 0)
         if symbol.section in [".init", ".text"]:
-            idc.create_insn(addr)
-            success = ida_funcs.add_func(
+            idc.MakeCode(addr)
+            success = idc.MakeFunction(
                 addr,
                 idc.BADADDR if not size else (addr+size)
             )
         else:
-            success = ida_bytes.create_data(addr, idc.FF_BYTE, size, 0)
+            success = idc.MakeData(addr, idc.FF_BYTE, size, 0)
 
         if not success:
-            ida_kernwin.msg("Can't apply properties for symbol:"
+            idc.Message("Can't apply properties for symbol:"
                         " {0.vaddr} - {0.name}\n".format(symbol))
 
         flags = idc.SN_NOCHECK | idc.SN_PUBLIC
@@ -55,7 +56,7 @@ def ida_main():
             flags |= idc.SN_AUTO | idc.SN_WEAK
         else:
             flags |= idc.SN_NON_AUTO
-        idc.set_name(addr, symbol.name, flags)
+        idc.MakeNameEx(addr, symbol.name, flags)
 
 
 if __name__ == "__main__":

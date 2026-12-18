@@ -1,6 +1,6 @@
-# Dolphin Emulator Code of Conduct
+# Gekko and Broadway Code of Conduct
 
-Like many Open Source projects and the greater FLOSS community, Dolphin is a
+Like many Open Source projects and the greater FLOSS community, this project is a
 collaborative open source community comprised of a diverse group of
 contributors and users from around the globe. We find the contributions,
 collaborations, and mentorships within our community to be the essential
@@ -10,26 +10,23 @@ nurture and grow those, and all other aspects of our community.
 However, when a large and sufficiently diverse group of people work together,
 there are often cultural, communication, and compatibility issues. In order to
 minimize conflict, and provide a framework for resolution, we have a brief code
-of conduct that we ask all participants in the Dolphin community adhere to.
+of conduct that we ask all participants in the Gekko and Broadway community adhere to.
 These rules should apply to everyone, regardless of their status within the
 community, and anyone can serve to remind, or ask the project leads to help
 resolve issues.
 
-No list is ever exhaustive, so we encourage members of the Dolphin community to
+No list is ever exhaustive, so we encourage members of the Gekko and Broadway community to
 adhere to the spirit, rather than the letter, of this code, as that is how it
 will be enforced. Places where this code may be particularly applicable are
 GitHub issues and pull requests, bug tracker comments, IRC, Discord, forums,
 Twitter discussions broadly directed at or between members of the community,
 and other direct interactions within the community. Any violations, especially
 continued or flagrant offenses, may affect an individual’s (or organization’s)
-ability to participate within the Dolphin community.
+ability to participate within the Gekko and Broadway community.
 
-If you feel that someone is in violation of the code of conduct, whether in
-letter or in spirit, we request that you email as detailed a description as
-possible of the offense and offending party/parties to
-[conduct@dolphin-emu.org](mailto:conduct@dolphin-emu.org). If you have
-questions, concerns, or any other inquiries please feel free to contact the
-project leads.
+Report conduct concerns privately to the repository maintainers. Include the
+relevant context and links when available. Avoid posting personal details in a
+public issue.
 
 ## Rules
 
@@ -45,7 +42,7 @@ project leads.
    status, political belief, religion, and mental and physical ability.
 
 3. **Be helpful.** By helping others to learn our entire ecosystem is enriched.
-   We encourage members of the Dolphin community to mentor each other and help
+   We encourage members of the Gekko and Broadway community to mentor each other and help
    to raise the general level of knowledge in the community whenever possible.
 
 4. **Be considerate.** Your work will be used by other people, and you in turn
@@ -59,8 +56,8 @@ project leads.
    some frustration now and then, but we cannot allow that frustration to turn
    into a personal attack. It’s important to remember that a community where
    people feel uncomfortable or threatened is not a productive one. Members of
-   the Dolphin community should be respectful when dealing with other members
-   as well as with people outside the Dolphin community.
+   the Gekko and Broadway community should be respectful when dealing with other members
+   as well as with people outside the Gekko and Broadway community.
 
 6. **Be careful in the words that you choose.** We are a community of
    professionals, and we conduct ourselves professionally. Be kind to others.
@@ -83,9 +80,9 @@ project leads.
       then stop.
 
 7. **When we disagree, try to understand why.** Disagreements, both social and
-   technical, happen all the time and Dolphin is no exception. It is important
+   technical, happen all the time and this project is no exception. It is important
    that we resolve disagreements and differing views constructively.  Remember
-   that we’re different. The strength of Dolphin comes from its varied
+   that we’re different. The strength of Gekko and Broadway comes from its varied
    community, people from a wide range of backgrounds. Different people have
    different perspectives on issues. Being unable to understand why someone
    holds a viewpoint doesn’t mean that they’re wrong. Don’t forget that it is
@@ -100,10 +97,9 @@ times, we just ask that you work to not repeat the behavior. Continued
 infractions will be dealt with on a case-by-case basis, and could lead to
 actions including:
 
-- Temporary suspension from one or all avenues of Dolphin community
-  participation. This includes, but is not limited to, IRC, Discord, GitHub,
-  Redmine, and the Dolphin Forums.
-- Permanent suspension from participating in the Dolphin community.
+- Temporary suspension from one or all avenues of Gekko and Broadway community
+  participation, including GitHub discussions and code reviews.
+- Permanent suspension from participating in the Gekko and Broadway community.
 
 Moderators should generally assume good intent when evaluating infractions, but
 should also keep in mind that good intent does not override the Code of Conduct
@@ -111,9 +107,11 @@ rules.
 
 ## Acknowledgments
 
-This text is adapted from the [Asahi Linux Code of
+This text is adapted from the [Dolphin code of conduct](https://github.com/dolphin-emu/dolphin/blob/master/CODE_OF_CONDUCT.md), which credits the [Asahi Linux Code of
 Conduct](https://asahilinux.org/code-of-conduct/), itself derived from the
 [Ceph Code of Conduct](https://ceph.io/community/code-of-conduct/), and the
 [Django Project Code of Conduct](https://www.djangoproject.com/conduct/). Feel
 free to reuse under the terms of the [CC-BY-SA 4.0
 license](https://creativecommons.org/licenses/by-sa/4.0/).
+
+<!-- Modified 2026-12-18 for Gekko and Broadway. -->
