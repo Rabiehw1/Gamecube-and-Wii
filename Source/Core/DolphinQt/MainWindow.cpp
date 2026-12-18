@@ -7,6 +7,7 @@
 #include "AudioCommon/AudioCommon.h"
 #include "Common/ArcadiaOpening.h"
 #include "DolphinQt/power-on.h"
+#include <QEvent>
 #include <QPainter>
 #include <QTimer>
 
