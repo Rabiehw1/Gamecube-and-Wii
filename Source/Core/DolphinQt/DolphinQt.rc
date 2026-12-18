@@ -1,6 +1,6 @@
 // Microsoft Visual C++ generated resource script.
 //
 #include "resource.h"
-IDI_ICON1               ICON                    "..\\..\\..\\Data\\GekkoBroadway.ico"
-"dolphin"               ICON                    "..\\..\\..\\Data\\GekkoBroadway.ico"
+IDI_ICON1               ICON                    "..\\..\\..\\Data\\gekko.ico"
+"dolphin"               ICON                    "..\\..\\..\\Data\\gekko.ico"
 

@@ -35,7 +35,27 @@ message(STATUS "Found Qt version ${Qt6_VERSION}")
 
 set_property(TARGET Qt6::Core PROPERTY INTERFACE_COMPILE_FEATURES "")
 
-add_executable(dolphin-emu
+# Compile the Qt front end once. Each Windows link supplies its own shell icon.
+if(WIN32)
+  add_library(console-qt OBJECT)
+  set(qt_frontend console-qt)
+  set(qt_link_scope PUBLIC)
+  add_executable(dolphin-emu WIN32 DolphinQt.manifest DolphinQt.rc)
+  add_executable(broadway WIN32 DolphinQt.manifest Broadway.rc)
+  # Both apps use the Qt runtime deployed by the Gekko target.
+  add_dependencies(broadway dolphin-emu)
+  foreach(app IN ITEMS dolphin-emu broadway)
+    target_link_libraries(${app} PRIVATE console-qt)
+    set_target_properties(${app} PROPERTIES AUTOMOC OFF AUTORCC OFF LINKER_LANGUAGE CXX DEBUG_POSTFIX D)
+  endforeach()
+  set_target_properties(dolphin-emu PROPERTIES OUTPUT_NAME gekko)
+else()
+  add_executable(dolphin-emu)
+  set(qt_frontend dolphin-emu)
+  set(qt_link_scope PRIVATE)
+endif()
+
+target_sources(${qt_frontend} PRIVATE
   AboutDialog.cpp
   AboutDialog.h
   CheatSearchFactoryWidget.cpp
@@ -439,19 +459,19 @@ add_executable(dolphin-emu
 )
 
 if (WIN32)
-  target_sources(dolphin-emu PRIVATE
+  target_sources(${qt_frontend} PRIVATE
     Styles/Dark/dark.qrc
   )
 endif()
 
 if (NOT WIN32)
-  target_sources(dolphin-emu PRIVATE
+  target_sources(${qt_frontend} PRIVATE
     QtUtils/SignalDaemon.cpp
     QtUtils/SignalDaemon.h
   )
 endif()
 
-target_compile_definitions(dolphin-emu
+target_compile_definitions(${qt_frontend}
 PRIVATE
   -DQT_USE_QSTRINGBUILDER
   -DQT_NO_CAST_FROM_ASCII
@@ -461,14 +481,14 @@ PRIVATE
   -DQT_WARN_DEPRECATED_UP_TO=0x060501
 )
 
-target_include_directories(dolphin-emu
+target_include_directories(${qt_frontend}
 PRIVATE
   ${CMAKE_CURRENT_BINARY_DIR}
   ${Qt6Gui_PRIVATE_INCLUDE_DIRS}
 )
 
-target_link_libraries(dolphin-emu
-PRIVATE
+target_link_libraries(${qt_frontend}
+${qt_link_scope}
   core
   Qt6::Widgets
   uicommon
@@ -476,23 +496,29 @@ PRIVATE
   implot
 )
 
+if(WIN32 AND ENABLE_SDL)
+  target_sources(${qt_frontend} PRIVATE power-on.cpp power-on.h)
+  target_compile_definitions(${qt_frontend} PRIVATE ARCADIA_OPENING)
+  target_link_libraries(${qt_frontend} ${qt_link_scope} mfuuid ole32 uuid xinput9_1_0)
+endif()
+
 if(ENABLE_SDL)
-  target_link_libraries(dolphin-emu
-  PRIVATE
+  target_link_libraries(${qt_frontend}
+  ${qt_link_scope}
     SDL3::SDL3
   )
 endif()
 
 if (NEED_QT_GUI_PRIVATE_COMPONENT)
-  target_link_libraries(dolphin-emu
-  PRIVATE
+  target_link_libraries(${qt_frontend}
+  ${qt_link_scope}
     Qt6::GuiPrivate
   )
 endif()
 
 if (WIN32)
-  target_link_libraries(dolphin-emu
-  PRIVATE
+  target_link_libraries(${qt_frontend}
+  ${qt_link_scope}
     gdi32.lib
     shell32.lib
     dwmapi.lib # Needed to set window decorations for dark theme
@@ -506,16 +532,16 @@ if (MSVC)
   list(TRANSFORM Qt6Gui_INCLUDE_DIRS PREPEND "/external:I" OUTPUT_VARIABLE qtGui)
   list(TRANSFORM Qt6Gui_PRIVATE_INCLUDE_DIRS PREPEND "/external:I" OUTPUT_VARIABLE qtGuiPriv)
   list(TRANSFORM Qt6Widgets_PRIVATE_INCLUDE_DIRS PREPEND "/external:I" OUTPUT_VARIABLE qtWidgetsPriv)
-  target_compile_options(dolphin-emu PRIVATE "${qtGui}")
-  target_compile_options(dolphin-emu PRIVATE "${qtGuiPriv}")
-  target_compile_options(dolphin-emu PRIVATE "${qtWidgets}")
+  target_compile_options(${qt_frontend} PRIVATE "${qtGui}")
+  target_compile_options(${qt_frontend} PRIVATE "${qtGuiPriv}")
+  target_compile_options(${qt_frontend} PRIVATE "${qtWidgets}")
 
   # Qt 6.3.0 headers use std::aligned_storage instead of alignas
-  target_compile_definitions(dolphin-emu PRIVATE _SILENCE_CXX23_ALIGNED_STORAGE_DEPRECATION_WARNING)
+  target_compile_definitions(${qt_frontend} PRIVATE _SILENCE_CXX23_ALIGNED_STORAGE_DEPRECATION_WARNING)
 
   # Qt6 requires RTTI
-  remove_cxx_flag_from_target(dolphin-emu "/GR-")
-  target_compile_options(dolphin-emu PRIVATE "/GR")
+  remove_cxx_flag_from_target(${qt_frontend} "/GR-")
+  target_compile_options(${qt_frontend} PRIVATE "/GR")
 endif()
 
 if (NOT APPLE AND NOT ANDROID)
@@ -563,21 +589,6 @@ if (WIN32)
   endif()
 
 
-  target_sources(dolphin-emu PRIVATE DolphinQt.manifest DolphinQt.rc)
-
-  set_target_properties(dolphin-emu PROPERTIES
-    DEBUG_POSTFIX    D
-    OUTPUT_NAME      gekko
-    WIN32_EXECUTABLE TRUE
-  )
-  # One build gives both apps: the same executable named gekko.exe runs as
-  # Gekko (GameCube) and named broadway.exe runs as Broadway (Wii); see
-  # Common/Product.h.
-  add_custom_command(TARGET dolphin-emu POST_BUILD
-    COMMAND ${CMAKE_COMMAND} -E copy_if_different
-      "$<TARGET_FILE:dolphin-emu>"
-      "$<TARGET_FILE_DIR:dolphin-emu>/broadway$<$<CONFIG:Debug>:D>.exe"
-  )
   # Delegate to Qt's official deployment binary on Windows to copy over the necessary Qt-specific libraries, etc.
   get_target_property(MOC_EXECUTABLE_LOCATION Qt6::moc IMPORTED_LOCATION)
   get_filename_component(QT_BINARY_DIRECTORY "${MOC_EXECUTABLE_LOCATION}" DIRECTORY)
@@ -761,7 +772,7 @@ elseif (NOT WIN32)
 endif()
 
 if(USE_MGBA)
-  target_sources(dolphin-emu PRIVATE
+  target_sources(${qt_frontend} PRIVATE
     GBAHost.cpp
     GBAHost.h
     GBAWidget.cpp
@@ -770,13 +781,13 @@ if(USE_MGBA)
 endif()
 
 if(USE_DISCORD_PRESENCE)
-  target_compile_definitions(dolphin-emu PRIVATE -DUSE_DISCORD_PRESENCE)
+  target_compile_definitions(${qt_frontend} PRIVATE -DUSE_DISCORD_PRESENCE)
 endif()
 
 if(USE_RETRO_ACHIEVEMENTS)
-  target_link_libraries(dolphin-emu PRIVATE rcheevos)
-  target_compile_definitions(dolphin-emu PRIVATE -DUSE_RETRO_ACHIEVEMENTS)
+  target_link_libraries(${qt_frontend} ${qt_link_scope} rcheevos)
+  target_compile_definitions(${qt_frontend} PRIVATE -DUSE_RETRO_ACHIEVEMENTS)
   if(RC_CLIENT_SUPPORTS_RAINTEGRATION)
-    target_compile_definitions(dolphin-emu PRIVATE -DRC_CLIENT_SUPPORTS_RAINTEGRATION)
+    target_compile_definitions(${qt_frontend} PRIVATE -DRC_CLIENT_SUPPORTS_RAINTEGRATION)
   endif()
 endif()

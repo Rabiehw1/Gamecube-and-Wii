@@ -1,6 +1,7 @@
 // Copyright 2008 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
+#include "Common/ArcadiaOpening.h"
 #include "Core/Core.h"
 
 #include <algorithm>
@@ -866,6 +867,8 @@ void Callback_FramePresented(const PresentInfo& present_info)
   if (present_info.reason == PresentInfo::PresentReason::VideoInterfaceDuplicate)
     return;
 
+  if (ArcadiaOpening::active && present_info.frame_buffer_width && present_info.frame_buffer_height)
+    ArcadiaOpening::ready = true;
   s_stop_frame_step.store(true);
 }
 

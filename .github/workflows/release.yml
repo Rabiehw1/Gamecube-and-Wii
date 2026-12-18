@@ -115,6 +115,8 @@ jobs:
           Copy-Item README.md $pkg
           Copy-Item -Path "$($crt.FullName)\*.dll" -Destination $pkg
           if (-not (Get-ChildItem $pkg -Filter "Qt6Core.dll")) { throw "Qt missing from the $app package" }
+          New-Item -ItemType Directory -Force "$pkg\data" | Out-Null
+          Set-Content "$pkg\data\arcadia-startup-v1" '1' -Encoding ascii
           if (Test-Path "$pkg\$other.exe") { throw "$other.exe in the $app package" }
           Push-Location $pkg
           7z a "..\$app-$env:VERSION-windows-x86_64.zip" . | Out-Null
