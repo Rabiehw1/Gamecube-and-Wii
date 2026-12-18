@@ -1,6 +1,7 @@
 // Copyright 2016 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
+#include "Common/ArcadiaOpening.h"
 #include "InputCommon/ControlReference/ControlReference.h"
 
 using namespace ciface::ExpressionParser;
@@ -14,7 +15,7 @@ void ControlReference::SetInputGate(bool enable)
 
 bool ControlReference::GetInputGate()
 {
-  return tls_input_gate;
+  return tls_input_gate && !ArcadiaOpening::active;
 }
 
 //

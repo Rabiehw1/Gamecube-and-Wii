@@ -1,6 +1,7 @@
 // Copyright 2015 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
+#include "Common/ArcadiaOpening.h"
 #include "DolphinQt/RenderWidget.h"
 
 #include <QApplication>
@@ -360,6 +361,9 @@ void RenderWidget::SetWaitingForMessageBox(bool waiting_for_message_box)
 
 bool RenderWidget::event(QEvent* event)
 {
+  if (ArcadiaOpening::active &&
+      (event->type() == QEvent::KeyPress || event->type() == QEvent::KeyRelease))
+    return true;
   PassEventToPresenter(event);
 
   switch (event->type())

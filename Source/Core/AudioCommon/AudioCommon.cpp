@@ -1,6 +1,7 @@
 // Copyright 2009 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
+#include "Common/ArcadiaOpening.h"
 #include "AudioCommon/AudioCommon.h"
 
 #include <fmt/chrono.h>
@@ -158,7 +159,7 @@ void UpdateSoundStream(Core::System& system)
   if (sound_stream)
   {
     const int volume =
-        Config::Get(Config::MAIN_AUDIO_MUTED) ? 0 : Config::Get(Config::MAIN_AUDIO_VOLUME);
+        (ArcadiaOpening::active || Config::Get(Config::MAIN_AUDIO_MUTED)) ? 0 : Config::Get(Config::MAIN_AUDIO_VOLUME);
     sound_stream->SetVolume(volume);
   }
 }

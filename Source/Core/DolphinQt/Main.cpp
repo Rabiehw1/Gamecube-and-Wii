@@ -24,6 +24,9 @@
 #include "Common/FileUtil.h"
 #include "Common/MsgHandler.h"
 #include "Common/Product.h"
+#ifdef ARCADIA_OPENING
+#include "DolphinQt/power-on.h"
+#endif
 #include "Common/ScopeGuard.h"
 #include "Common/StringUtil.h"
 
@@ -178,6 +181,9 @@ int main(int argc, char* argv[])
 
   // Gekko (GameCube) or Broadway (Wii), by the name of this executable.
   Common::Product::Init(File::GetExePath());
+#ifdef ARCADIA_OPENING
+  power_on_args(&argc, argv);
+#endif
   QCoreApplication::setOrganizationName(QStringLiteral("Arcadia"));
   QCoreApplication::setOrganizationDomain(QStringLiteral("github.com/Rabiehw1/Gamecube-and-Wii"));
   QCoreApplication::setApplicationName(
@@ -317,6 +323,9 @@ int main(int argc, char* argv[])
   UICommon::Shutdown();
   Host::GetInstance()->deleteLater();
 
+#ifdef ARCADIA_OPENING
+  power_on_cancel();
+#endif
   return retval;
 }
 

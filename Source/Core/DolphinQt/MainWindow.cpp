@@ -3,6 +3,53 @@
 
 #include "DolphinQt/MainWindow.h"
 
+#ifdef ARCADIA_OPENING
+#include "AudioCommon/AudioCommon.h"
+#include "Common/ArcadiaOpening.h"
+#include "DolphinQt/power-on.h"
+#include <QPainter>
+#include <QTimer>
+
+namespace
+{
+class OpeningView final : public QWidget
+{
+public:
+  explicit OpeningView(QWidget* parent) : QWidget(parent)
+  {
+    setAttribute(Qt::WA_NativeWindow);
+    setAttribute(Qt::WA_OpaquePaintEvent);
+    setAttribute(Qt::WA_TransparentForMouseEvents);
+    setGeometry(parent->rect());
+    parent->installEventFilter(this);
+    show();
+    raise();
+  }
+
+  bool eventFilter(QObject* object, QEvent* event) override
+  {
+    if (object == parentWidget() && event->type() == QEvent::Resize)
+      setGeometry(parentWidget()->rect());
+    return false;
+  }
+
+  void paintEvent(QPaintEvent*) override
+  {
+    QPainter painter(this);
+    painter.fillRect(rect(), Qt::black);
+    if (const auto* pixels = power_on_pixels())
+    {
+      const QImage image(pixels, 1280, 720, QImage::Format_RGBA8888);
+      QRect target(QPoint(), image.size().scaled(size(), Qt::KeepAspectRatio));
+      target.moveCenter(rect().center());
+      painter.setRenderHint(QPainter::SmoothPixmapTransform);
+      painter.drawImage(target, image);
+    }
+  }
+};
+}
+#endif
+
 #include <QApplication>
 #include <QCloseEvent>
 #include <QDateTime>
@@ -920,6 +967,9 @@ void MainWindow::TogglePause()
 
 void MainWindow::OnStopComplete()
 {
+#ifdef ARCADIA_OPENING
+  power_on_cancel();
+#endif
   m_stop_requested = false;
   HideRenderWidget(!m_exit_requested, m_exit_requested);
 #ifdef USE_DISCORD_PRESENCE
@@ -1215,14 +1265,55 @@ void MainWindow::StartGame(std::unique_ptr<BootParameters>&& parameters)
   // We need the render widget before booting.
   ShowRenderWidget();
 
+#ifdef ARCADIA_OPENING
+  auto* opening = power_on_active() ? new OpeningView(m_render_widget) : nullptr;
+#endif
   // Boot up, show an error if it fails to load the game.
   if (!BootManager::BootCore(m_system, std::move(parameters),
                              ::GetWindowSystemInfo(m_render_widget->windowHandle())))
   {
+#ifdef ARCADIA_OPENING
+    delete opening;
+    power_on_cancel();
+#endif
     ModalMessageBox::critical(this, tr("Error"), tr("Failed to init core"), QMessageBox::Ok);
     HideRenderWidget();
     return;
   }
+
+#ifdef ARCADIA_OPENING
+  if (opening)
+  {
+    auto* timer = new QTimer(opening);
+    timer->setTimerType(Qt::PreciseTimer);
+    connect(timer, &QTimer::timeout, opening, [this, opening, timer, paused = false]() mutable {
+      const auto state = Core::GetState(m_system);
+      if (power_on_active() && ArcadiaOpening::ready && !paused &&
+          state == Core::State::Running && !m_fullscreen_requested)
+      {
+        Core::SetState(m_system, Core::State::Paused);
+        paused = true;
+      }
+      const unsigned serial = power_on_serial();
+      const int volume = Config::Get(Config::MAIN_AUDIO_MUTED) ? 0 :
+                         Config::Get(Config::MAIN_AUDIO_VOLUME);
+      if (power_on_tick(volume))
+      {
+        if (serial != power_on_serial())
+          opening->update();
+        return;
+      }
+      timer->stop();
+      opening->hide();
+      opening->deleteLater();
+      if (paused && Core::GetState(m_system) == Core::State::Paused)
+        Core::SetState(m_system, Core::State::Running);
+      if (Core::GetState(m_system) == Core::State::Running)
+        AudioCommon::UpdateSoundStream(m_system);
+    });
+    timer->start(8);
+  }
+#endif
 
 #ifdef USE_DISCORD_PRESENCE
   if (!NetPlay::IsNetPlayRunning())

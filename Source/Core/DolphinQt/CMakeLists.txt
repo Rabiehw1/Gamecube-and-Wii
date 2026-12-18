@@ -475,6 +475,12 @@ PRIVATE
   implot
 )
 
+if(WIN32 AND ENABLE_SDL)
+  target_sources(dolphin-emu PRIVATE power-on.cpp power-on.h)
+  target_compile_definitions(dolphin-emu PRIVATE ARCADIA_OPENING)
+  target_link_libraries(dolphin-emu PRIVATE mfuuid ole32 uuid xinput9_1_0)
+endif()
+
 if(ENABLE_SDL)
   target_link_libraries(dolphin-emu
   PRIVATE
