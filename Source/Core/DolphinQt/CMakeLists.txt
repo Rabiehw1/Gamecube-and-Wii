@@ -311,6 +311,8 @@ target_sources(${qt_frontend} PRIVATE
   GameList/GameTracker.h
   GameList/GridProxyModel.cpp
   GameList/GridProxyModel.h
+  GameMenuHost.cpp
+  GameMenuHost.h
   GameList/ListProxyModel.cpp
   GameList/ListProxyModel.h
   GCMemcardCreateNewDialog.cpp

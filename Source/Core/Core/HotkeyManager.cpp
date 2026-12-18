@@ -1,5 +1,6 @@
 // Copyright 2015 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified by Gekko and Broadway contributors on 2026-12-18 to reserve Escape for the game menu.
 
 #include "Core/HotkeyManager.h"
 
@@ -14,7 +15,10 @@
 #include "Common/Assert.h"
 #include "Common/Common.h"
 #include "Common/CommonTypes.h"
+#include "Common/StringUtil.h"
 
+#include "InputCommon/ControlReference/ControlReference.h"
+#include "InputCommon/ControllerEmu/Control/Control.h"
 #include "InputCommon/ControllerEmu/ControlGroup/Buttons.h"
 #include "InputCommon/ControllerEmu/ControlGroup/ControlGroup.h"
 #include "InputCommon/ControllerInterface/ControllerInterface.h"
@@ -272,6 +276,9 @@ void Initialize()
 void LoadConfig()
 {
   s_config.LoadConfig();
+  auto* const manager = static_cast<HotkeyManager*>(s_config.GetController(0));
+  if (manager->ReleaseReservedKeys())
+    manager->UpdateReferences(g_controller_interface);
 }
 
 ControllerEmu::ControlGroup* GetHotkeyGroup(HotkeyGroup group)
@@ -395,6 +402,27 @@ int HotkeyManager::GetIndexForGroup(int group, int id) const
   return id - s_groups_info[group].first;
 }
 
+bool HotkeyManager::ReleaseReservedKeys()
+{
+  bool released = false;
+  for (ControllerEmu::Buttons* group : m_keys)
+  {
+    if (group == nullptr)
+      continue;
+    for (auto& control : group->controls)
+    {
+      std::string expression = control->control_ref->GetExpression();
+      std::erase_if(expression, [](char ch) { return ch == '`' || ch == ' '; });
+      if (Common::CaseInsensitiveEquals(expression, "Escape"))
+      {
+        control->control_ref->SetExpression("");
+        released = true;
+      }
+    }
+  }
+  return released;
+}
+
 void HotkeyManager::LoadDefaults(const ControllerInterface& ciface)
 {
   EmulatedController::LoadDefaults(ciface);
@@ -413,11 +441,10 @@ void HotkeyManager::LoadDefaults(const ControllerInterface& ciface)
   // General hotkeys
   set_key_expression(HK_OPEN, hotkey_string({"Ctrl", "O"}));
   set_key_expression(HK_PLAY_PAUSE, "F10");
+  // Escape opens the game menu; Stop is in the menu (Return to library).
 #ifdef _WIN32
-  set_key_expression(HK_STOP, "ESCAPE");
   set_key_expression(HK_FULLSCREEN, hotkey_string({"Alt", "RETURN"}));
 #else
-  set_key_expression(HK_STOP, "Escape");
   set_key_expression(HK_FULLSCREEN, hotkey_string({"Alt", "Return"}));
 #endif
 #ifdef USE_RETRO_ACHIEVEMENTS

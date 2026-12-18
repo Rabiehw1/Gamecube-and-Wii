@@ -70,6 +70,8 @@ add_library(videocommon
   FrameDumpFFMpeg.h
   FreeLookCamera.cpp
   FreeLookCamera.h
+  GameMenu.cpp
+  GameMenu.h
   GeometryShaderGen.cpp
   GeometryShaderGen.h
   GeometryShaderManager.cpp

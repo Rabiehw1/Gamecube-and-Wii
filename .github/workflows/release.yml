@@ -144,6 +144,26 @@ jobs:
           }
         }
 
+        # The settings catalogue Arcadia shows for each console (README, "Game menu").
+        foreach ($app in @(@{exe = "gekko"; console = "gamecube"}, @{exe = "broadway"; console = "wii"})) {
+          $out = "$($app.console)-settings.json"
+          $p = Start-Process -FilePath ".\package-$($app.exe)\$($app.exe).exe" -ArgumentList "--list-settings" `
+                 -RedirectStandardOutput $out -WindowStyle Hidden -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "$($app.exe).exe --list-settings exited with $($p.ExitCode)" }
+          $settings = Get-Content $out -Raw | ConvertFrom-Json
+          "$($app.exe).exe --list-settings: $($settings.Count) settings"
+          if ($settings.Count -lt 8) { throw "$($app.exe).exe lists too few settings" }
+          foreach ($s in $settings) {
+            if (-not $s.section -or -not $s.key -or -not $s.title -or -not $s.page) {
+              throw "$($app.exe).exe lists an incomplete setting: $($s | ConvertTo-Json -Compress)"
+            }
+            if ($s.kind -eq "enum" -and $s.choices -notcontains $s.default) {
+              throw "$($s.section).$($s.key): default $($s.default) is not one of its choices"
+            }
+          }
+          Get-Content $out -Raw
+        }
+
     - uses: actions/upload-artifact@v4
       with:
         name: gekko-broadway-windows-x86_64
@@ -151,6 +171,8 @@ jobs:
           gekko-${{ env.VERSION }}-windows-x86_64.zip
           broadway-${{ env.VERSION }}-windows-x86_64.zip
           gekko-broadway-${{ env.VERSION }}-windows-x86_64-symbols.zip
+          gamecube-settings.json
+          wii-settings.json
 
   publish:
     permissions:

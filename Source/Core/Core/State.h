@@ -1,5 +1,6 @@
 // Copyright 2008 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified by Gekko and Broadway contributors on 2026-12-18 to name slot files for the game menu.
 
 // Emulator state saving support.
 
@@ -88,6 +89,9 @@ std::string GetInfoStringOfSlot(u32 slot, bool translate = true);
 
 // Returns when the savestate in the given slot was created, or 0 if the slot is empty.
 u64 GetUnixTimeOfSlot(u32 slot);
+
+// The file that holds the given slot's save state for the running game.
+std::string GetSlotFilename(u32 slot);
 
 // These don't happen instantly - they get scheduled as events.
 // ...But only if we're not in the main CPU thread.

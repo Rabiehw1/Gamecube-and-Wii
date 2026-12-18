@@ -1,5 +1,6 @@
 // Copyright 2015 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified by Gekko and Broadway contributors on 2026-12-18 for the Arcadia game menu.
 
 #pragma once
 
@@ -35,6 +36,7 @@ class GameCount;
 class GameList;
 class GBATASInputWindow;
 class GCTASInputWindow;
+class GameMenuHost;
 class HotkeyScheduler;
 class InfinityBaseWindow;
 class JITWidget;
@@ -139,6 +141,8 @@ private:
   void ConnectGameList();
   void ConnectHost();
   void ConnectHotkeys();
+  void ConnectGameMenu();
+  void OpenGameMenuFromKeyboard();
   void ConnectMenuBar();
   void ConnectRenderWidget();
   void ConnectStack();
@@ -264,6 +268,7 @@ private:
   FreeLookWindow* m_freelook_window = nullptr;
 
   HotkeyScheduler* m_hotkey_scheduler;
+  GameMenuHost* m_game_menu_host = nullptr;
   NetPlayDialog* m_netplay_dialog;
   DiscordHandler* m_netplay_discord;
   NetPlaySetupDialog* m_netplay_setup_dialog;

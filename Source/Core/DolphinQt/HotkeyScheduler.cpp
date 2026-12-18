@@ -1,5 +1,6 @@
 // Copyright 2017 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified by Gekko and Broadway contributors on 2026-12-18 for the game menu's Guide button.
 
 #include "DolphinQt/HotkeyScheduler.h"
 
@@ -30,6 +31,7 @@
 #include "Core/System.h"
 #include "Core/WiiUtils.h"
 
+#include "DolphinQt/GameMenuHost.h"
 #ifdef HAS_LIBMGBA
 #include "DolphinQt/GBAWidget.h"
 #include "DolphinQt/QtUtils/QueueOnObject.h"
@@ -39,6 +41,7 @@
 #include "InputCommon/ControlReference/ControlReference.h"
 #include "InputCommon/ControllerInterface/ControllerInterface.h"
 
+#include "VideoCommon/GameMenu.h"
 #include "VideoCommon/OnScreenDisplay.h"
 #include "VideoCommon/VideoConfig.h"
 
@@ -155,7 +158,11 @@ void HotkeyScheduler::Run()
     g_controller_interface.SetCurrentInputChannel(ciface::InputChannel::Host);
     g_controller_interface.UpdateInput();
 
-    if (!HotkeyManagerEmu::IsEnabled())
+    if (GameMenuHost::PollPad())
+      emit GameMenuGuide();
+
+    // While the game menu is open, the controller and keyboard belong to it.
+    if (!HotkeyManagerEmu::IsEnabled() || VideoCommon::g_game_menu.IsOpen())
       continue;
 
     Core::System& system = Core::System::GetInstance();

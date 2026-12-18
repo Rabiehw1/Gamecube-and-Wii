@@ -1,5 +1,6 @@
 // Copyright 2017 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified by Gekko and Broadway contributors on 2026-12-18 for the game menu's Guide button.
 
 #pragma once
 
@@ -21,6 +22,8 @@ public:
   void Start();
   void Stop();
 signals:
+  // The Guide button was pressed on a gamepad.
+  void GameMenuGuide();
   void Open();
   void EjectDisc();
   void ChangeDisc();

@@ -37,9 +37,29 @@ which installs and updates them, lists your games and starts them. They also run
   Arcadia supplies a separate folder for each console.
 - `-e` starts a game; `-b` closes the app when the game stops.
 - `--version` prints the app and its version.
+- `--list-settings` prints the settings the game menu shows that live in `Config/Gekko.ini`,
+  as Arcadia's settings catalogue (JSON). Each release carries the result as
+  `gamecube-settings.json` and `wii-settings.json`.
 
 Game files: `.iso`, `.gcm`, `.ciso`, `.gcz`, `.wia`, `.rvz`, `.dol` and `.elf` for both;
 `.wbfs` and `.wad` for Broadway.
+
+### Game menu
+
+The controller's **Guide** (Xbox) button or **Escape** opens the Arcadia game menu over the
+paused game. It is the same menu as Arcadia's other emulators (Coppermine's layout, fonts and
+colours): Resume game; Save state, Load state; Controllers, Settings; Change disc (for games
+started with more than one disc), Screenshot; Restart game, Manage saves; and Return to library
+(Quit Gekko or Quit Broadway when not started by Arcadia). Move with the D-pad, left stick, arrow
+keys or mouse; A or Enter chooses; B or Escape goes back, Guide closes it. Escape is reserved for
+the menu: a hotkey set to Escape alone is cleared when the hotkeys load.
+
+**Settings** has pages for Video, Audio, Controllers, System and Interface. LB / RB (or Page Up /
+Page Down) change page; left / right change a value; A toggles or picks the next choice. Each
+setting says whether it applies now or from the next game. **Configure buttons** and **More
+settings** open the controller and settings windows with the game left paused. **Load state**
+lists the ten slots with their dates; **Manage saves** deletes a save state with A, then A again.
+Memory card and Wii system saves are kept; manage them with the game closed, under Tools.
 
 ### Wii keys
 

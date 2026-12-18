@@ -1,7 +1,7 @@
 // Copyright 2015 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
-// Modified by Gekko and Broadway contributors on 2026-12-18 for product identity and services.
-
+// Modified by Gekko and Broadway contributors on 2026-12-18 for product identity and services,
+// and the Arcadia game menu.
 #include "DolphinQt/MainWindow.h"
 
 #ifdef ARCADIA_OPENING
@@ -147,6 +147,7 @@ public:
 #include "DolphinQt/GCMemcardManager.h"
 #include "DolphinQt/GameCount.h"
 #include "DolphinQt/GameList/GameList.h"
+#include "DolphinQt/GameMenuHost.h"
 #include "DolphinQt/Host.h"
 #include "DolphinQt/HotkeyScheduler.h"
 #include "DolphinQt/InfinityBase/InfinityBaseWindow.h"
@@ -291,6 +292,7 @@ MainWindow::MainWindow(Core::System& system, std::unique_ptr<BootParameters> boo
 
   InitControllers();
   ConnectHotkeys();
+  ConnectGameMenu();
 
 #if QT_VERSION >= QT_VERSION_CHECK(6, 5, 0)
   connect(QGuiApplication::styleHints(), &QStyleHints::colorSchemeChanged, this,
@@ -764,11 +766,41 @@ void MainWindow::ConnectGameList()
   connect(m_game_list, &GameList::OpenGraphicsSettings, this, &MainWindow::ShowGraphicsWindow);
 }
 
+void MainWindow::ConnectGameMenu()
+{
+  // In batch mode (how Arcadia starts games) stopping the game also closes the
+  // app, which returns the player to the launcher's library.
+  const bool batch = Settings::Instance().IsBatchModeEnabled();
+  m_game_menu_host = new GameMenuHost(m_system, batch, this);
+  connect(m_hotkey_scheduler, &HotkeyScheduler::GameMenuGuide, m_game_menu_host,
+          &GameMenuHost::ToggleFromGuide);
+  connect(m_game_menu_host, &GameMenuHost::ResetRequested, this, &MainWindow::Reset);
+  connect(m_game_menu_host, &GameMenuHost::ScreenshotRequested, this, &MainWindow::ScreenShot);
+  connect(m_game_menu_host, &GameMenuHost::ConfigureButtonsRequested, this,
+          &MainWindow::ShowControllersWindow);
+  connect(m_game_menu_host, &GameMenuHost::MoreSettingsRequested, this,
+          &MainWindow::ShowSettingsWindow);
+  connect(m_game_menu_host, &GameMenuHost::ReturnToLibraryRequested, this, [this, batch] {
+    if (batch)
+      RequestStop();
+    else
+      close();
+  });
+}
+
+void MainWindow::OpenGameMenuFromKeyboard()
+{
+  if (m_game_menu_host)
+    m_game_menu_host->OpenFromKeyboard();
+}
+
 void MainWindow::ConnectRenderWidget()
 {
   m_rendering_to_main = false;
   m_render_widget->hide();
   connect(m_render_widget, &RenderWidget::Closed, this, &MainWindow::ForceStop);
+  connect(m_render_widget, &RenderWidget::EscapePressed, this,
+          &MainWindow::OpenGameMenuFromKeyboard);
   connect(m_render_widget, &RenderWidget::FocusChanged, this, [this](bool focus) {
     if (m_render_widget->isFullScreen())
       SetFullScreenResolution(focus);
@@ -1410,6 +1442,8 @@ void MainWindow::HideRenderWidget(bool reinit, bool is_exit)
 
     m_render_widget->installEventFilter(this);
     connect(m_render_widget, &RenderWidget::Closed, this, &MainWindow::ForceStop);
+    connect(m_render_widget, &RenderWidget::EscapePressed, this,
+            &MainWindow::OpenGameMenuFromKeyboard);
     connect(m_render_widget, &RenderWidget::FocusChanged, this, [this](bool focus) {
       if (m_render_widget->isFullScreen())
         SetFullScreenResolution(focus);

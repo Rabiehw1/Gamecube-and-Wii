@@ -1,6 +1,7 @@
 // Copyright 2008 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
-// Modified by Gekko and Broadway contributors on 2026-12-18 for product identity and services.
+// Modified by Gekko and Broadway contributors on 2026-12-18 for product identity and services,
+// and to name slot files for the game menu.
 
 #include "Common/Product.h"
 #include "Core/State.h"
@@ -626,6 +627,11 @@ std::string GetInfoStringOfSlot(u32 slot, bool translate)
     return translate ? Common::GetStringT("Unknown") : "Unknown";
 
   return SystemTimeAsDoubleToString(header.legacy_header.time);
+}
+
+std::string GetSlotFilename(u32 slot)
+{
+  return MakeStateFilename(slot);
 }
 
 u64 GetUnixTimeOfSlot(u32 slot)

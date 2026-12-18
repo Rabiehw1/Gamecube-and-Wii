@@ -1,5 +1,6 @@
 // Copyright 2015 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified by Gekko and Broadway contributors on 2026-12-18 to print the settings catalogue.
 
 #ifdef _WIN32
 #include <cstdio>
@@ -34,6 +35,7 @@
 #include "Core/Config/MainSettings.h"
 #include "Core/Core.h"
 #include "Core/DolphinAnalytics.h"
+#include "Core/GameMenuSettings.h"
 #include "Core/System.h"
 
 #include "DolphinQt/Host.h"
@@ -195,6 +197,14 @@ int main(int argc, char* argv[])
   auto parser = CommandLineParse::CreateParser(CommandLineParse::ParserOptions::IncludeGUIOptions);
   const optparse::Values& options = CommandLineParse::ParseArguments(parser.get(), argc, argv);
   const std::vector<std::string> args = parser->args();
+
+  // Arcadia reads the catalogue from standard output; nothing else starts.
+  if (options.is_set("list_settings"))
+  {
+    std::fputs(GameMenuSettings::CatalogueJson().c_str(), stdout);
+    std::fflush(stdout);
+    return 0;
+  }
 
 #ifdef _WIN32
   QtUtils::InstallWindowDecorationFilter(&app);

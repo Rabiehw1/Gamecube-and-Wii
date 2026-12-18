@@ -1,5 +1,6 @@
 // Copyright 2023 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified by Gekko and Broadway contributors on 2026-12-18 to draw the Arcadia game menu.
 
 #include "VideoCommon/OnScreenUI.h"
 
@@ -22,6 +23,7 @@
 #include "VideoCommon/AbstractShader.h"
 #include "VideoCommon/AbstractStagingTexture.h"
 #include "VideoCommon/FramebufferShaderGen.h"
+#include "VideoCommon/GameMenu.h"
 #include "VideoCommon/NetPlayChatUI.h"
 #include "VideoCommon/NetPlayGolfUI.h"
 #include "VideoCommon/OnScreenDisplay.h"
@@ -95,6 +97,9 @@ bool OnScreenUI::Initialize(u32 width, u32 height, float scale)
     io.Fonts->Clear();
     io.Fonts->AddFontFromFileTTF(file.c_str());
   }
+
+  // The Arcadia game menu's fonts, after the default font so the OSD keeps it.
+  g_game_menu.LoadFonts(File::GetSysDirectory() + DIR_SEP RESOURCES_DIR DIR_SEP "GameMenu" DIR_SEP);
 
   // Setup new font management behavior
   io.BackendFlags |= ImGuiBackendFlags_RendererHasTextures | ImGuiBackendFlags_RendererHasVtxOffset;
@@ -422,6 +427,7 @@ void OnScreenUI::Finalize()
   DrawDebugText();
   OSD::DrawMessages();
   DrawChallengesAndLeaderboards();
+  g_game_menu.Draw(m_backbuffer_scale);
   ImGui::Render();
 
   // Check for font changes

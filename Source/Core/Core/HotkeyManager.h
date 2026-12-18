@@ -1,5 +1,6 @@
 // Copyright 2015 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified by Gekko and Broadway contributors on 2026-12-18 to reserve Escape for the game menu.
 
 #pragma once
 
@@ -245,6 +246,9 @@ public:
   int FindGroupByID(int id) const;
   int GetIndexForGroup(int group, int id) const;
   void LoadDefaults(const ControllerInterface& ciface) override;
+  // Escape opens the game menu, so no hotkey may use it on its own; returns
+  // whether a binding was removed.
+  bool ReleaseReservedKeys();
 
 private:
   std::array<ControllerEmu::Buttons*, NUM_HOTKEY_GROUPS> m_keys{};
