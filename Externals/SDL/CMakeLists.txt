@@ -7,7 +7,12 @@ set(SDL_DISABLE_INSTALL_DOCS ON)
 set(SDL_INSTALL_TESTS OFF)
 set(SDL_UNIX_CONSOLE_BUILD ON)
 
-set(SDL_AUDIO OFF)
+# The Windows Qt host plays the Arcadia sequence on a separate SDL stream.
+if(WIN32)
+  set(SDL_AUDIO ON)
+else()
+  set(SDL_AUDIO OFF)
+endif()
 set(SDL_VIDEO OFF)
 set(SDL_GPU OFF)
 set(SDL_RENDER OFF)

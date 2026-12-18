@@ -10,6 +10,7 @@
 #include "Common/ArcadiaOpening.h"
 #include <filesystem>
 #include <fstream>
+#include <locale>
 #include <string>
 #include <memory>
 #include <cstring>
@@ -255,8 +256,11 @@ fs::path logFile;
 HWND cover = nullptr;
 
 void trace(const char *key) {
-    if (!logFile.empty())
-        std::ofstream(logFile, std::ios::app) << GetTickCount64() << " " << key << " " << GetCurrentProcessId() << "\n";
+    if (!logFile.empty()) {
+        std::ofstream log(logFile, std::ios::app);
+        log.imbue(std::locale::classic());
+        log << GetTickCount64() << " " << key << " " << GetCurrentProcessId() << "\n";
+    }
 }
 
 bool tick(Stream &m, int volume) {
