@@ -40,7 +40,7 @@ namespace fs = std::filesystem;
 using Microsoft::WRL::ComPtr;
 namespace {
 // The packaged film is 120 frames of 720p30 with stereo 48 kHz audio.
-constexpr int width = 1280, height = 720, rate = 48000;
+constexpr int width = ArcadiaOpening::width, height = ArcadiaOpening::height, rate = 48000;
 constexpr size_t pcmSize = rate * 4 * 4;
 using Bytes = std::vector<unsigned char>;
 
@@ -321,6 +321,11 @@ bool tick(Stream &m, int volume) {
 #else
     if (converted < 0) return false;
 #endif
+    {
+        std::lock_guard lock(ArcadiaOpening::frame_mutex);
+        ArcadiaOpening::pending.swap(m.pixels);
+        ArcadiaOpening::available = true;
+    }
     ++m.serial;
     if (!m.start) {
         m.sound = std::make_unique<Audio>();
@@ -361,8 +366,11 @@ void power_on_args(int *argc, char **argv) {
 
 int power_on_active() { return active.load(); }
 void power_on_cancel() {
-    movie.reset();
     active = false;
+    movie.reset();
+    std::lock_guard lock(ArcadiaOpening::frame_mutex);
+    ArcadiaOpening::available = false;
+    Bytes{}.swap(ArcadiaOpening::pending);
 }
 int power_on_tick(int volume) {
     if (!active) return 0;
@@ -372,8 +380,5 @@ int power_on_tick(int volume) {
     power_on_cancel();
     trace("game-ready");
     return 0;
-}
-const unsigned char *power_on_pixels() {
-    return movie && movie->serial ? movie->pixels.data() : nullptr;
 }
 unsigned power_on_serial() { return movie ? movie->serial : 0; }

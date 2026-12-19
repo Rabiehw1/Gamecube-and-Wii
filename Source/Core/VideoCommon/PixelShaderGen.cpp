@@ -549,13 +549,26 @@ uint WrapCoord(int coord, uint wrap, int size) {{
 
   if (!host_config.manual_texture_sampling)
   {
+    // GX point sampling truncates signed 17.7 coordinates before addressing.
+    // Normalizing an exact boundary can round to the preceding texel. Select
+    // the texel in fixed point and sample its center. Keep sub-texel precision
+    // for filtering, mip derivatives and higher-resolution replacements.
+    out.Write("  uint texmode0 = samp_texmode0(texmap);\n"
+              "  uint texmode1 = samp_texmode1(texmap);\n"
+              "  if ({} == 0u && {} == 0u && {} == 0u) {{\n"
+              "    int2 native_size = " I_TEXDIMS "[texmap].xy;\n"
+              "    if (all(equal(textureSize(tex, 0).xy, native_size)))\n"
+              "      uv = (uv & int2(-128, -128)) + int2(64, 64);\n"
+              "  }}\n",
+              BitfieldExtract<&SamplerState::TM0::min_filter>("texmode0"),
+              BitfieldExtract<&SamplerState::TM0::mag_filter>("texmode0"),
+              BitfieldExtract<&SamplerState::TM1::max_lod>("texmode1"));
     out.Write("  float size_s = float(" I_TEXDIMS "[texmap].x * 128);\n"
               "  float size_t = float(" I_TEXDIMS "[texmap].y * 128);\n"
               "  float3 coords = float3(float(uv.x) / size_s, float(uv.y) / size_t, layer);\n");
     if (!host_config.backend_sampler_lod_bias)
     {
-      out.Write("  uint texmode0 = samp_texmode0(texmap);\n"
-                "  float lod_bias = float({}) / 256.0f;\n"
+      out.Write("  float lod_bias = float({}) / 256.0f;\n"
                 "  return iround(255.0 * texture(tex, coords, lod_bias));\n",
                 BitfieldExtract<&SamplerState::TM0::lod_bias>("texmode0"));
     }
