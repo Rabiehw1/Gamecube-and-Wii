@@ -1,5 +1,6 @@
 // Copyright 2017 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified by Gekko and Broadway contributors on 2026-12-18 to validate disc boot data.
 
 // Implementation of an IOSC-like API, but much simpler since we only support actual keys.
 
@@ -192,6 +193,7 @@ public:
 
   IOSC(ConsoleType console_type = ConsoleType::Retail);
   ~IOSC();
+  bool HasCommonKey(u8 index) const;
 
   // Create an object for use with the other functions that operate on objects.
   ReturnCode CreateObject(Handle* handle, ObjectType type, ObjectSubType subtype, u32 pid);

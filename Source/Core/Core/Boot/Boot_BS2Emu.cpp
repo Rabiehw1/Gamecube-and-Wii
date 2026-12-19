@@ -1,5 +1,6 @@
 // Copyright 2008 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified by Gekko and Broadway contributors on 2026-12-18 to validate disc boot data.
 
 #include <cstdint>
 #include <map>
@@ -150,12 +151,23 @@ bool CBoot::RunApploader(Core::System& system, const Core::CPUThreadGuard& guard
   const std::optional<u32> entry = volume.ReadSwapped<u32>(offset + 0x10, partition);
   const std::optional<u32> size = volume.ReadSwapped<u32>(offset + 0x14, partition);
   const std::optional<u32> trailer = volume.ReadSwapped<u32>(offset + 0x18, partition);
-  if (!entry || !size || !trailer || *entry == UINT32_MAX || *size + *trailer == UINT32_MAX)
+  constexpr u32 destination = 0x01200000;
+  const u32 ram_size = system.GetMemory().GetRamSizeReal();
+  // Reject invalid disc data before DVDRead allocates a buffer or the CPU jumps into it.
+  const u64 length = static_cast<u64>(size.value_or(0)) + trailer.value_or(0);
+  if (!entry || !size || !trailer || *size == 0 || ram_size <= destination ||
+      length > ram_size - destination || (*entry & 3) != 0 ||
+      *entry < 0x80000000 + destination || *entry - (0x80000000 + destination) >= length)
   {
-    INFO_LOG_FMT(BOOT, "Invalid apploader. Your disc image is probably corrupted.");
+    PanicAlertFmtT("Invalid disc startup data. Check the disc image and, for encrypted Wii "
+                   "discs, the Wii keys in the current profile.");
     return false;
   }
-  DVDRead(system, volume, offset + 0x20, 0x01200000, *size + *trailer, partition);
+  if (!DVDRead(system, volume, offset + 0x20, destination, static_cast<u32>(length), partition))
+  {
+    PanicAlertFmtT("Could not read the disc startup data. Check your disc image.");
+    return false;
+  }
 
   // TODO - Make Apploader(or just RunFunction()) debuggable!!!
 

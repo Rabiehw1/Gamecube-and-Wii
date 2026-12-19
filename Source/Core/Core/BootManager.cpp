@@ -1,5 +1,6 @@
 // Copyright 2011 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified by Gekko and Broadway contributors on 2026-12-18 to validate disc boot data.
 
 // File description
 // -------------
@@ -37,12 +38,15 @@
 #include "Core/HW/SI/SI.h"
 #include "Core/HW/SI/SI_Device.h"
 #include "Core/HW/Sram.h"
+#include "Core/IOS/ES/Formats.h"
+#include "Core/IOS/IOSC.h"
 #include "Core/Movie.h"
 #include "Core/NetPlayProto.h"
 #include "Core/System.h"
 #include "Core/WiiRoot.h"
 
 #include "DiscIO/Enums.h"
+#include "DiscIO/VolumeDisc.h"
 
 namespace BootManager
 {
@@ -66,6 +70,30 @@ bool BootCore(Core::System& system, std::unique_ptr<BootParameters> boot,
                    Common::Product::OtherConsoleName(), Common::Product::OtherName(),
                    Common::Product::OtherConsoleName());
     return false;
+  }
+
+  // Check the same profile and key index as TicketReader before starting the CPU.
+  // Homebrew and unencrypted images do not require a console key.
+  const auto* disc = std::get_if<BootParameters::Disc>(&boot->parameters);
+  if (disc && disc->volume && disc->volume->HasWiiEncryption())
+  {
+    const auto& ticket = disc->volume->GetTicket(disc->volume->GetGamePartition());
+    if (!ticket.IsValid() ||
+        ticket.GetCommonKeyIndex() >= IOS::HLE::IOSC::COMMON_KEY_HANDLES.size())
+    {
+      PanicAlertFmtT("The Wii disc has an invalid game partition ticket. Check your disc image.");
+      return false;
+    }
+
+    const u8 index = ticket.GetCommonKeyIndex();
+    if (!IOS::HLE::IOSC(ticket.GetConsoleType()).HasCommonKey(index))
+    {
+      PanicAlertFmtT("This encrypted Wii disc requires {0} from your Wii. Check keys.bin or "
+                     "keys.txt in {1} and launch the game again.",
+                     index == 0 ? "common_key" : "korean_common_key",
+                     File::GetUserPath(D_WIIROOT_IDX));
+      return false;
+    }
   }
 
   // Movie settings

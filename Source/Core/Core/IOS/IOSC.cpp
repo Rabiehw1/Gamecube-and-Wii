@@ -1,5 +1,6 @@
 // Copyright 2017 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified by Gekko and Broadway contributors on 2026-12-18 to validate disc boot data.
 
 #include "Core/IOS/IOSC.h"
 
@@ -216,6 +217,17 @@ IOSC::IOSC(ConsoleType console_type) : m_console_type(console_type)
 
 IOSC::~IOSC() = default;
 
+constexpr size_t AES128_KEY_SIZE = 0x10;
+
+bool IOSC::HasCommonKey(u8 index) const
+{
+  if (index >= COMMON_KEY_HANDLES.size())
+    return false;
+
+  const auto& data = m_key_entries[COMMON_KEY_HANDLES[index]].data;
+  return data.size() == AES128_KEY_SIZE && std::ranges::any_of(data, [](u8 b) { return b != 0; });
+}
+
 ReturnCode IOSC::CreateObject(Handle* handle, ObjectType type, ObjectSubType subtype, u32 pid)
 {
   auto iterator = FindFreeEntry();
@@ -244,7 +256,7 @@ ReturnCode IOSC::DeleteObject(Handle handle, u32 pid)
   return IPC_SUCCESS;
 }
 
-constexpr size_t AES128_KEY_SIZE = 0x10;
+
 ReturnCode IOSC::ImportSecretKey(Handle dest_handle, Handle decrypt_handle, u8* iv,
                                  const u8* encrypted_key, u32 pid)
 {
@@ -720,7 +732,7 @@ void IOSC::LoadKeysText()
       INFO_LOG_FMT(IOS, "keys.txt: loaded {}", n.name);
     }
   }
-  if (std::ranges::all_of(m_key_entries[HANDLE_COMMON_KEY].data, [](u8 b) { return b == 0; }))
+  if (!HasCommonKey(0))
   {
     WARN_LOG_FMT(IOS, "No Wii common key: put your Wii's keys.bin (BootMii) or a keys.txt with "
                       "common_key in the Wii folder. Encrypted Wii discs and WADs need it.");
