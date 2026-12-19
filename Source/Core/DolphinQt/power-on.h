@@ -8,7 +8,7 @@ extern "C" {
 void power_on_args(int *count, char **args);
 int power_on_active(void);
 void power_on_begin_window(void* window, int volume);
-void power_on_end_window(void);
+int power_on_acquire(void);
 int power_on_tick(int volume);
 unsigned power_on_serial(void);
 void power_on_cancel(void);

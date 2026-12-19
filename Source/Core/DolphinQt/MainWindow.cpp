@@ -209,9 +209,9 @@ MainWindow::MainWindow(Core::System& system, std::unique_ptr<BootParameters> boo
     {
       m_render_widget->show();
     }
-    power_on_begin_window(reinterpret_cast<void*>(m_render_widget->winId()),
-                          Config::Get(Config::MAIN_AUDIO_MUTED) ? 0 :
-                                                                  Config::Get(Config::MAIN_AUDIO_VOLUME));
+    const int volume = Config::Get(Config::MAIN_AUDIO_MUTED) ? 0 :
+                                                              Config::Get(Config::MAIN_AUDIO_VOLUME);
+    power_on_begin_window(reinterpret_cast<void*>(m_render_widget->winId()), volume);
   }
 #endif
   CreateComponents();
@@ -1303,8 +1303,6 @@ void MainWindow::StartGame(std::unique_ptr<BootParameters>&& parameters)
   }
 
 #ifdef ARCADIA_OPENING
-  // Stop native drawing before any backend can create its swap chain.
-  power_on_end_window();
   const bool opening = power_on_active();
 #endif
   if (!m_render_widget->isVisible())
@@ -1333,6 +1331,8 @@ void MainWindow::StartGame(std::unique_ptr<BootParameters>&& parameters)
     auto* timer = new QTimer(this);
     timer->setTimerType(Qt::PreciseTimer);
     connect(timer, &QTimer::timeout, timer, [this, timer, paused = false]() mutable {
+      if (!power_on_acquire())
+        return;
       const auto state = Core::GetState(m_system);
       if (power_on_active() && ArcadiaOpening::ready && !paused &&
           state == Core::State::Running && !m_fullscreen_requested)

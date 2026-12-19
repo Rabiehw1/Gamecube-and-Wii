@@ -1,8 +1,10 @@
 // Copyright 2023 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-19 to preserve Gekko's visible opening during GPU startup.
 
 #include "VideoCommon/Present.h"
 
+#include "Common/ArcadiaOpening.h"
 #include "Common/ChunkFile.h"
 #include "Core/Config/GraphicsSettings.h"
 #include "Core/Config/MainSettings.h"
@@ -128,9 +130,11 @@ bool Presenter::Initialize()
     if (!m_onscreen_ui->Initialize(m_backbuffer_width, m_backbuffer_height, m_backbuffer_scale))
       return false;
 
-    // Draw a blank frame (and complete OnScreenUI initialization)
+    // A blank flip would replace the native opening before the first video
+    // texture is ready. Still initialize the backbuffer for the first draw.
     g_gfx->BindBackbuffer({{0.0f, 0.0f, 0.0f, 1.0f}});
-    g_gfx->PresentBackbuffer();
+    if (!ArcadiaOpening::native_presentation)
+      g_gfx->PresentBackbuffer();
   }
 
   return true;
