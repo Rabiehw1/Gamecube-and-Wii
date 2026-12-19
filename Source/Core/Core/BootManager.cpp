@@ -1,6 +1,7 @@
 // Copyright 2011 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Modified by Gekko and Broadway contributors on 2026-12-18 to validate disc boot data.
+// Modified by Gekko and Broadway contributors on 2026-12-19 to start decrypted Wii images without keys.
 
 // File description
 // -------------
@@ -82,9 +83,10 @@ bool BootCore(Core::System& system, std::unique_ptr<BootParameters> boot,
   }
 
   // Check the same profile and key index as TicketReader before starting the CPU.
-  // Homebrew and unencrypted images do not require a console key.
+  // Only images that hold the game encrypted (plain .iso, .wbfs) need a console
+  // key; homebrew, unencrypted and decrypted images (.rvz, .wia) do not.
   const auto* disc = std::get_if<BootParameters::Disc>(&boot->parameters);
-  if (disc && disc->volume && disc->volume->HasWiiEncryption())
+  if (disc && disc->volume && disc->volume->NeedsTitleKey(disc->volume->GetGamePartition()))
   {
     const auto& ticket = disc->volume->GetTicket(disc->volume->GetGamePartition());
     if (!ticket.IsValid() ||
