@@ -1,6 +1,6 @@
 // Copyright 2015 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
-// Modified 2026-12-19 to show Gekko's game surface before desktop and input setup.
+// Modified 2026-12-19 to show the game surface before desktop and input setup.
 // Modified 2026-12-18 to close failed batch launches after one diagnostic.
 // Modified by Gekko and Broadway contributors on 2026-12-18 for the themed in-game menus.
 // Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
@@ -193,7 +193,7 @@ MainWindow::MainWindow(Core::System& system, std::unique_ptr<BootParameters> boo
   setAttribute(Qt::WA_NativeWindow);
 
 #ifdef ARCADIA_OPENING
-  if (boot_parameters && !Common::Product::IsWii() && power_on_active() &&
+  if (boot_parameters && power_on_active() &&
       Settings::Instance().IsBatchModeEnabled() && !Config::Get(Config::MAIN_RENDER_TO_MAIN))
   {
     // This is the actual game window. Do not hide, reparent or toggle it across boot.

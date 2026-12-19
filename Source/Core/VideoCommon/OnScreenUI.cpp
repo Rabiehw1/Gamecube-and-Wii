@@ -1,6 +1,6 @@
 // Copyright 2023 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
-// Modified 2026-12-19 to take over Gekko's opening on the first texture upload.
+// Modified 2026-12-19 to take over the opening on the first texture upload.
 // Modified by Gekko and Broadway contributors on 2026-12-18 for the themed in-game menus.
 // Modified by Gekko and Broadway contributors on 2026-12-18 to draw the Arcadia game menu.
 

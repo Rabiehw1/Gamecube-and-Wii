@@ -1,6 +1,6 @@
 // Copyright 2023 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
-// Modified 2026-12-19 to preserve Gekko's visible opening during GPU startup.
+// Modified 2026-12-19 to preserve the visible opening during GPU startup.
 
 #include "VideoCommon/Present.h"
 

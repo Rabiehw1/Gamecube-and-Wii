@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-// Modified 2026-12-19 for Gekko's early same-window presentation.
+// Modified 2026-12-19 for early same-window presentation.
 // Modified 2026-12-18 to accept Start or A during opening playback.
 // Power On v1. The host retains its own window, event queue and renderer.
 #ifndef NOMINMAX
