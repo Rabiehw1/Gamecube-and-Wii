@@ -436,9 +436,10 @@ void GameMenu::Draw(float scale, AbstractTexture* logo)
   else
   {
     rows.push_back({"Cancel", "", "Keep playing.", RequestType(Action::Resume)});
-    rows.push_back(
-        {m_page == Page::Restart ? "Restart game" : "Delete state", "", "This cannot be undone.",
-         RequestType(m_page == Page::Restart ? Action::Restart : Action::DeleteState, m_slot + 1)});
+    rows.push_back({m_page == Page::Restart ? "Restart game" : "Delete state", "",
+                    "This cannot be undone.",
+                    m_page == Page::Restart ? RequestType(Action::Restart) :
+                                              RequestType(Action::DeleteState, m_slot + 1)});
   }
   if (rows.empty())
     return;
