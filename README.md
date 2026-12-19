@@ -97,6 +97,17 @@ The apps land in `build/release/x64/Binaries` (`gekko.exe`, plus its copy `broad
 See `.github/workflows/release.yml`: every push to `main` publishes a release tagged
 `v0.1.N`, with a Gekko and a Broadway package and a `manifest.json` for Arcadia.
 
+<!-- Modified 2026-12-19 to document the Windows compiler cache. -->
+The Windows release workflow shares a 2 GB ccache between both apps. The first
+build populates it. Later builds restore the latest snapshot for the same MSVC
+toolset and Windows SDK. The Actions job summary shows cache hits and misses.
+Packaging, linking and startup checks still run on each release. If ccache
+setup fails, the build uses the normal MSVC precompiled header.
+
+For local Ninja builds with ccache installed, add `-DENABLE_CCACHE=ON` to the
+configure command above. Cached builds include the shared header directly so
+compilation results can be reused across machines.
+
 Arcadia manages production updates. Usage reporting is disabled. Discord integration
 is off by default and requires a separate registered application ID at build time.
 

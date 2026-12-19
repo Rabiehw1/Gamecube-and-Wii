@@ -1,4 +1,5 @@
 name: Gekko and Broadway release
+# Modified 2026-12-19 to reuse C/C++ compilation results across Windows releases.
 
 # Every push to main becomes a release, tagged v<series>.<run number>
 # (series in .github/release-series). One build gives both apps: gekko.exe
@@ -61,6 +62,11 @@ jobs:
     runs-on: windows-2025
     env:
       VERSION: ${{ needs.tag.outputs.version }}
+      CCACHE_DIR: ${{ github.workspace }}/.ccache
+      CCACHE_MAXSIZE: 2G
+      CCACHE_COMPILERCHECK: content
+      # Use Ninja's MSVC /showIncludes output to avoid preprocessing misses twice.
+      CCACHE_DEPEND: "true"
     steps:
     - uses: actions/checkout@v4
       with:
@@ -72,14 +78,63 @@ jobs:
       with:
         arch: x64
 
+    - name: Set up ccache
+      id: ccache
+      continue-on-error: true
+      shell: pwsh
+      run: |
+        $name = 'ccache-4.14.4-windows-x86_64'
+        $archive = Join-Path $env:RUNNER_TEMP "$name.zip"
+        Invoke-WebRequest "https://github.com/ccache/ccache/releases/download/v4.14.4/$name.zip" -OutFile $archive -TimeoutSec 60
+        if ((Get-FileHash $archive -Algorithm SHA256).Hash -ne 'e3084bd3660319dd27d561edb95e33a926b11ca1617985ea50ed8a2ec24fe80e') {
+          throw 'Unexpected ccache archive checksum'
+        }
+        Expand-Archive $archive -DestinationPath $env:RUNNER_TEMP
+        $exe = Join-Path $env:RUNNER_TEMP "$name/ccache.exe"
+        & $exe --version
+        if ($LASTEXITCODE) { throw 'ccache is unavailable' }
+        $sdk = $env:WindowsSDKVersion.TrimEnd('\')
+        "prefix=$name-msvc-$env:VCToolsVersion-sdk-$sdk-release-v1-" >> $env:GITHUB_OUTPUT
+        "exe=$exe" >> $env:GITHUB_OUTPUT
+
+    # GitHub cache entries are immutable. Seed each new snapshot from the
+    # latest compatible build, then let ccache validate individual objects.
+    - name: Restore and save compiler cache
+      if: steps.ccache.outcome == 'success'
+      uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+      continue-on-error: true
+      with:
+        path: ${{ env.CCACHE_DIR }}
+        key: ${{ steps.ccache.outputs.prefix }}${{ github.sha }}
+        restore-keys: ${{ steps.ccache.outputs.prefix }}
+
     - name: Configure
-      run: >
-        cmake --preset ninja-release-x64
-        -DENABLE_TESTS=OFF
-        "-DGEKKO_BROADWAY_VERSION=${{ env.VERSION }}"
+      shell: pwsh
+      env:
+        CACHE_EXE: ${{ steps.ccache.outputs.exe }}
+      run: |
+        $cacheArgs = @('-DENABLE_CCACHE=OFF')
+        if ($env:CACHE_EXE -and (Test-Path -LiteralPath $env:CACHE_EXE)) {
+          & $env:CACHE_EXE --zero-stats
+          if ($LASTEXITCODE -eq 0) {
+            $cacheArgs = @('-DENABLE_CCACHE=ON', "-DCCACHE_BIN:FILEPATH=$env:CACHE_EXE")
+          }
+        }
+        cmake --preset ninja-release-x64 -DENABLE_TESTS=OFF "-DGEKKO_BROADWAY_VERSION=$env:VERSION" @cacheArgs
 
     - name: Build
       run: cmake --build build/release/x64 --parallel
+
+    - name: Report compiler cache hits and misses
+      if: always() && steps.ccache.outcome == 'success'
+      continue-on-error: true
+      shell: pwsh
+      env:
+        CACHE_EXE: ${{ steps.ccache.outputs.exe }}
+      run: |
+        & $env:CACHE_EXE --show-stats --verbose | Tee-Object -Variable stats
+        '### Compiler cache' >> $env:GITHUB_STEP_SUMMARY
+        $stats | ForEach-Object { "    $_" } >> $env:GITHUB_STEP_SUMMARY
 
     - name: Package
       shell: pwsh

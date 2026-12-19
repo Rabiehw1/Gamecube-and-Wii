@@ -5,8 +5,14 @@
 # linking against this interface library will cause targets to enable PCH
 add_library(use_pch INTERFACE)
 
-# Uncomment this return to disable PCH
-#return()
+# Modified 2026-12-19 for persistent Windows compilation caching.
+# MSVC .pch files are machine-specific. Keep the same forced includes and
+# fmt dependency while allowing ccache to track the actual headers on CI.
+if(ENABLE_CCACHE AND CCACHE_BIN AND CMAKE_GENERATOR MATCHES "Ninja")
+  target_link_libraries(use_pch INTERFACE fmt::fmt)
+  target_compile_options(use_pch INTERFACE "/FI${CMAKE_CURRENT_SOURCE_DIR}/pch.h")
+  return()
+endif()
 
 add_library(build_pch pch.h pch.cpp)
 
