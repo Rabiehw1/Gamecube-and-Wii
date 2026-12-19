@@ -52,8 +52,18 @@ namespace BootManager
 {
 // Boot the ISO or file
 bool BootCore(Core::System& system, std::unique_ptr<BootParameters> boot,
-              const WindowSystemInfo& wsi)
+              const WindowSystemInfo& wsi, std::string* boot_error)
 {
+  if (boot_error)
+    boot_error->clear();
+  const auto fail = [boot_error](const std::string& message) {
+    if (boot_error)
+      *boot_error = message;
+    else
+      PanicAlertFmt("{}", message);
+    return false;
+  };
+
   if (!boot)
     return false;
 
@@ -66,10 +76,9 @@ bool BootCore(Core::System& system, std::unique_ptr<BootParameters> boot,
   // for the other console is refused with a pointer to the right app.
   if (system.IsWii() != Common::Product::IsWii())
   {
-    PanicAlertFmtT("This is {0} software. Open it with {1}, the {2} emulator.",
-                   Common::Product::OtherConsoleName(), Common::Product::OtherName(),
-                   Common::Product::OtherConsoleName());
-    return false;
+    return fail(Common::FmtFormatT("This is {0} software. Open it with {1}, the {2} emulator.",
+                                   Common::Product::OtherConsoleName(), Common::Product::OtherName(),
+                                   Common::Product::OtherConsoleName()));
   }
 
   // Check the same profile and key index as TicketReader before starting the CPU.
@@ -81,18 +90,17 @@ bool BootCore(Core::System& system, std::unique_ptr<BootParameters> boot,
     if (!ticket.IsValid() ||
         ticket.GetCommonKeyIndex() >= IOS::HLE::IOSC::COMMON_KEY_HANDLES.size())
     {
-      PanicAlertFmtT("The Wii disc has an invalid game partition ticket. Check your disc image.");
-      return false;
+      return fail(Common::GetStringT(
+          "The Wii disc has an invalid game partition ticket. Check your disc image."));
     }
 
     const u8 index = ticket.GetCommonKeyIndex();
     if (!IOS::HLE::IOSC(ticket.GetConsoleType()).HasCommonKey(index))
     {
-      PanicAlertFmtT("This encrypted Wii disc requires {0} from your Wii. Check keys.bin or "
-                     "keys.txt in {1} and launch the game again.",
-                     index == 0 ? "common_key" : "korean_common_key",
-                     File::GetUserPath(D_WIIROOT_IDX));
-      return false;
+      return fail(Common::FmtFormatT(
+          "This encrypted Wii disc requires {0} from your Wii. Check keys.bin or "
+          "keys.txt in {1} and launch the game again.",
+          index == 0 ? "common_key" : "korean_common_key", File::GetUserPath(D_WIIROOT_IDX)));
     }
   }
 

@@ -1,5 +1,6 @@
 // Copyright 2015 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-18 to close failed batch launches after one diagnostic.
 // Modified by Gekko and Broadway contributors on 2026-12-18 for the themed in-game menus.
 // Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 // Modified by Gekko and Broadway contributors on 2026-12-18 for product identity and services,
@@ -1282,14 +1283,20 @@ void MainWindow::StartGame(std::unique_ptr<BootParameters>&& parameters)
   const bool opening = power_on_active();
 #endif
   // Boot up, show an error if it fails to load the game.
+  std::string boot_error;
   if (!BootManager::BootCore(m_system, std::move(parameters),
-                             ::GetWindowSystemInfo(m_render_widget->windowHandle())))
+                             ::GetWindowSystemInfo(m_render_widget->windowHandle()), &boot_error))
   {
 #ifdef ARCADIA_OPENING
     power_on_cancel();
 #endif
-    ModalMessageBox::critical(this, tr("Error"), tr("Failed to init core"), QMessageBox::Ok);
+    ModalMessageBox::critical(this, tr("Error"),
+                              boot_error.empty() ? tr("Failed to init core") :
+                                                   QString::fromStdString(boot_error),
+                              QMessageBox::Ok);
     HideRenderWidget();
+    if (Settings::Instance().IsBatchModeEnabled())
+      QTimer::singleShot(0, this, [] { QGuiApplication::exit(1); });
     return;
   }
 
