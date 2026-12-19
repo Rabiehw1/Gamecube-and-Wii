@@ -4,6 +4,7 @@
 
 #include "VideoCommon/OnScreenUI.h"
 
+#include "Common/ArcadiaOpening.h"
 #include "Common/CommonPaths.h"
 #include "Common/EnumMap.h"
 #include "Common/FileUtil.h"
@@ -422,12 +423,57 @@ void OnScreenUI::Finalize()
 {
   auto lock = GetImGuiLock();
 
-  auto& perf_metrics = Core::System::GetInstance().GetPerfMetrics();
-  perf_metrics.DrawImGuiStats(m_backbuffer_scale);
-  DrawDebugText();
-  OSD::DrawMessages();
-  DrawChallengesAndLeaderboards();
-  g_game_menu.Draw(m_backbuffer_scale);
+  if (ArcadiaOpening::active)
+  {
+    constexpr int width = ArcadiaOpening::width;
+    constexpr int height = ArcadiaOpening::height;
+    bool upload = false;
+    {
+      std::lock_guard frame_lock(ArcadiaOpening::frame_mutex);
+      if (ArcadiaOpening::available)
+      {
+        m_opening_pixels.swap(ArcadiaOpening::pending);
+        ArcadiaOpening::available = false;
+        upload = true;
+      }
+    }
+    if (upload)
+    {
+      if (!m_opening_texture)
+      {
+        TextureConfig config(width, height, 1, 1, 1, AbstractTextureFormat::RGBA8, 0,
+                             AbstractTextureType::Texture_2DArray);
+        m_opening_texture = g_gfx->CreateTexture(config, "Arcadia opening");
+      }
+      if (m_opening_texture)
+        m_opening_texture->Load(0, width, height, width, m_opening_pixels.data(), width * height * 4);
+    }
+    const ImVec2 size = ImGui::GetIO().DisplaySize;
+    auto* draw = ImGui::GetForegroundDrawList();
+    draw->AddRectFilled(ImVec2(0, 0), size, IM_COL32_BLACK);
+    if (m_opening_texture)
+    {
+      const float scale = std::min(size.x / width, size.y / height);
+      const float x = (size.x - width * scale) * 0.5f;
+      const float y = (size.y - height * scale) * 0.5f;
+      draw->AddImage(static_cast<ImTextureID>(*m_opening_texture), ImVec2(x, y),
+                     ImVec2(size.x - x, size.y - y));
+    }
+  }
+  else
+  {
+    if (m_opening_texture || !m_opening_pixels.empty())
+    {
+      m_opening_texture.reset();
+      std::vector<unsigned char>().swap(m_opening_pixels);
+    }
+    auto& perf_metrics = Core::System::GetInstance().GetPerfMetrics();
+    perf_metrics.DrawImGuiStats(m_backbuffer_scale);
+    DrawDebugText();
+    OSD::DrawMessages();
+    DrawChallengesAndLeaderboards();
+    g_game_menu.Draw(m_backbuffer_scale);
+  }
   ImGui::Render();
 
   // Check for font changes

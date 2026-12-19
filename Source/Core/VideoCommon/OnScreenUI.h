@@ -68,6 +68,8 @@ private:
   // ImGui resources.
   std::unique_ptr<NativeVertexFormat> m_imgui_vertex_format;
   std::vector<std::unique_ptr<AbstractTexture>> m_imgui_textures;
+  std::unique_ptr<AbstractTexture> m_opening_texture;
+  std::vector<unsigned char> m_opening_pixels;
   std::unique_ptr<AbstractPipeline> m_imgui_pipeline;
   std::map<u32, int> m_dolphin_to_imgui_map;
   std::mutex m_imgui_mutex;

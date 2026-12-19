@@ -3,58 +3,16 @@
 // Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 // Modified by Gekko and Broadway contributors on 2026-12-18 for product identity and services,
 // and the Arcadia game menu.
-// Modified 2026-12-19 to give opening videos their own paint surface.
+// Modified 2026-12-19 to present opening videos on the game's GPU surface.
 #include "DolphinQt/MainWindow.h"
 
 #ifdef ARCADIA_OPENING
 #include "AudioCommon/AudioCommon.h"
 #include "Common/ArcadiaOpening.h"
 #include "DolphinQt/power-on.h"
-#include <QPainter>
-#include <QRasterWindow>
-#include <QResizeEvent>
+#include "VideoCommon/AsyncRequests.h"
+#include "VideoCommon/Present.h"
 #include <QTimer>
-
-namespace
-{
-// RenderWidget uses WA_PaintOnScreen and has no QWidget paint engine. A native
-// raster child owns its own backing store, even when the game goes fullscreen.
-class OpeningView final : public QRasterWindow
-{
-public:
-  explicit OpeningView(QWidget* host) : QRasterWindow(host->windowHandle())
-  {
-    setFlags(Qt::FramelessWindowHint | Qt::WindowTransparentForInput |
-             Qt::WindowDoesNotAcceptFocus);
-    resize(host->size());
-    host->installEventFilter(this);
-    show();
-    raise();
-  }
-
-  bool eventFilter(QObject*, QEvent* event) override
-  {
-    if (event->type() == QEvent::Resize)
-      resize(static_cast<QResizeEvent*>(event)->size());
-    return false;
-  }
-
-  void paintEvent(QPaintEvent*) override
-  {
-    QPainter painter(this);
-    const QRect bounds(QPoint(), size());
-    painter.fillRect(bounds, Qt::black);
-    if (const auto* pixels = power_on_pixels())
-    {
-      const QImage image(pixels, 1280, 720, QImage::Format_RGBA8888);
-      QRect target(QPoint(), image.size().scaled(size(), Qt::KeepAspectRatio));
-      target.moveCenter(bounds.center());
-      painter.setRenderHint(QPainter::SmoothPixmapTransform);
-      painter.drawImage(target, image);
-    }
-  }
-};
-}
 #endif
 
 #include <QApplication>
@@ -1246,14 +1204,13 @@ void MainWindow::StartGame(std::unique_ptr<BootParameters>&& parameters)
   ShowRenderWidget();
 
 #ifdef ARCADIA_OPENING
-  auto* opening = power_on_active() ? new OpeningView(m_render_widget) : nullptr;
+  const bool opening = power_on_active();
 #endif
   // Boot up, show an error if it fails to load the game.
   if (!BootManager::BootCore(m_system, std::move(parameters),
                              ::GetWindowSystemInfo(m_render_widget->windowHandle())))
   {
 #ifdef ARCADIA_OPENING
-    delete opening;
     power_on_cancel();
 #endif
     ModalMessageBox::critical(this, tr("Error"), tr("Failed to init core"), QMessageBox::Ok);
@@ -1264,9 +1221,9 @@ void MainWindow::StartGame(std::unique_ptr<BootParameters>&& parameters)
 #ifdef ARCADIA_OPENING
   if (opening)
   {
-    auto* timer = new QTimer(opening);
+    auto* timer = new QTimer(this);
     timer->setTimerType(Qt::PreciseTimer);
-    connect(timer, &QTimer::timeout, opening, [this, opening, timer, paused = false]() mutable {
+    connect(timer, &QTimer::timeout, timer, [this, timer, paused = false]() mutable {
       const auto state = Core::GetState(m_system);
       if (power_on_active() && ArcadiaOpening::ready && !paused &&
           state == Core::State::Running && !m_fullscreen_requested)
@@ -1279,13 +1236,21 @@ void MainWindow::StartGame(std::unique_ptr<BootParameters>&& parameters)
                          Config::Get(Config::MAIN_AUDIO_VOLUME);
       if (power_on_tick(volume))
       {
-        if (serial != power_on_serial())
-          opening->update();
+        // The guest stops presenting after its first frame. Drive redraws through
+        // the same CPU -> video queue as the pause menu, never from Qt directly.
+        if (paused && serial != power_on_serial())
+        {
+          Core::RunOnCPUThread(m_system, [] {
+            AsyncRequests::GetInstance()->PushEvent([] {
+              if (g_presenter && ArcadiaOpening::active)
+                g_presenter->Present();
+            });
+          });
+        }
         return;
       }
       timer->stop();
-      opening->hide();
-      opening->deleteLater();
+      timer->deleteLater();
       if (paused && Core::GetState(m_system) == Core::State::Paused)
         Core::SetState(m_system, Core::State::Running);
       if (Core::GetState(m_system) == Core::State::Running)
