@@ -3,48 +3,52 @@
 // Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 // Modified by Gekko and Broadway contributors on 2026-12-18 for product identity and services,
 // and the Arcadia game menu.
+// Modified 2026-12-19 to give opening videos their own paint surface.
 #include "DolphinQt/MainWindow.h"
 
 #ifdef ARCADIA_OPENING
 #include "AudioCommon/AudioCommon.h"
 #include "Common/ArcadiaOpening.h"
 #include "DolphinQt/power-on.h"
-#include <QEvent>
 #include <QPainter>
+#include <QRasterWindow>
+#include <QResizeEvent>
 #include <QTimer>
 
 namespace
 {
-class OpeningView final : public QWidget
+// RenderWidget uses WA_PaintOnScreen and has no QWidget paint engine. A native
+// raster child owns its own backing store, even when the game goes fullscreen.
+class OpeningView final : public QRasterWindow
 {
 public:
-  explicit OpeningView(QWidget* parent) : QWidget(parent)
+  explicit OpeningView(QWidget* host) : QRasterWindow(host->windowHandle())
   {
-    setAttribute(Qt::WA_NativeWindow);
-    setAttribute(Qt::WA_OpaquePaintEvent);
-    setAttribute(Qt::WA_TransparentForMouseEvents);
-    setGeometry(parent->rect());
-    parent->installEventFilter(this);
+    setFlags(Qt::FramelessWindowHint | Qt::WindowTransparentForInput |
+             Qt::WindowDoesNotAcceptFocus);
+    resize(host->size());
+    host->installEventFilter(this);
     show();
     raise();
   }
 
-  bool eventFilter(QObject* object, QEvent* event) override
+  bool eventFilter(QObject*, QEvent* event) override
   {
-    if (object == parentWidget() && event->type() == QEvent::Resize)
-      setGeometry(parentWidget()->rect());
+    if (event->type() == QEvent::Resize)
+      resize(static_cast<QResizeEvent*>(event)->size());
     return false;
   }
 
   void paintEvent(QPaintEvent*) override
   {
     QPainter painter(this);
-    painter.fillRect(rect(), Qt::black);
+    const QRect bounds(QPoint(), size());
+    painter.fillRect(bounds, Qt::black);
     if (const auto* pixels = power_on_pixels())
     {
       const QImage image(pixels, 1280, 720, QImage::Format_RGBA8888);
       QRect target(QPoint(), image.size().scaled(size(), Qt::KeepAspectRatio));
-      target.moveCenter(rect().center());
+      target.moveCenter(bounds.center());
       painter.setRenderHint(QPainter::SmoothPixmapTransform);
       painter.drawImage(target, image);
     }
