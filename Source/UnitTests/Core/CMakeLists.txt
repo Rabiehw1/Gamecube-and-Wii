@@ -1,3 +1,5 @@
+# Modified 2026-12-19 to test automatic Gekko Port 1 bindings.
+add_dolphin_test(GCPadAutoTest GCPadAutoTest.cpp)
 add_dolphin_test(MMIOTest MMIOTest.cpp)
 add_dolphin_test(PageFaultTest PageFaultTest.cpp)
 add_dolphin_test(CoreTimingTest CoreTimingTest.cpp)

@@ -51,6 +51,17 @@ which installs and updates them, lists your games and starts them. They also run
 Game files: `.iso`, `.gcm`, `.ciso`, `.gcz`, `.wia`, `.rvz`, `.dol` and `.elf` for both;
 `.wbfs` and `.wad` for Broadway.
 
+### Gekko controllers
+
+With standard Port 1 and the original keyboard defaults, Gekko uses the first available
+compatible SDL, Windows Gaming Input or XInput gamepad. Disconnecting the last gamepad
+restores keyboard controls. This temporary mapping uses the bundled SDL Gamepad preset.
+The mapping editor shows your saved bindings. Custom mappings and per-game profiles take
+precedence, even when their selected device is unplugged. Other ports and Broadway keep
+their existing behavior.
+
+<!-- Modified 2026-12-19 to document automatic Gekko controller selection. -->
+
 ### Game menu
 
 Press **Guide** or **Escape** during a game to pause it. The five actions are **Resume game**,

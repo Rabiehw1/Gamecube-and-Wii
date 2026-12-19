@@ -1,13 +1,16 @@
 // Copyright 2010 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-19 for Gekko automatic Port 1 gamepad bindings.
 // Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 
 #include "Core/HW/GCPadEmu.h"
 
 #include <array>
+#include <utility>
 
 #include "Common/Common.h"
 #include "Common/CommonTypes.h"
+#include "Common/Product.h"
 
 #include "Core/HW/GCPad.h"
 
@@ -17,6 +20,9 @@
 #include "InputCommon/ControllerEmu/ControlGroup/MixedTriggers.h"
 #include "InputCommon/ControllerEmu/StickGate.h"
 #include "InputCommon/GCPadStatus.h"
+#include "InputCommon/InputConfig.h"
+
+static constexpr char KEYBOARD_DEVICE[] = "DInput/0/Keyboard Mouse";
 
 static const u16 button_bitmasks[] = {
     PAD_BUTTON_A,
@@ -140,6 +146,9 @@ GCPadStatus GCPad::GetInput() const
   using ControllerEmu::MapFloat;
 
   const auto lock = GetStateLock();
+  if (m_runtime_pad && !m_input_override_function)
+    return m_runtime_pad->GetInput();
+
   GCPadStatus pad = {};
 
   if (!(m_always_connected_setting.GetValue() || IsDefaultDeviceConnected() ||
@@ -185,12 +194,90 @@ GCPadStatus GCPad::GetInput() const
 void GCPad::SetOutput(const ControlState strength)
 {
   const auto lock = GetStateLock();
-  m_rumble->controls[0]->control_ref->State(strength);
+  if (m_runtime_pad)
+    m_runtime_pad->SetOutput(strength);
+  else
+    m_rumble->controls[0]->control_ref->State(strength);
+}
+
+void GCPad::LoadGroupsConfig(Common::IniFile::Section* sec, const std::string& base)
+{
+  EmulatedController::LoadGroupsConfig(sec, base);
+  m_runtime_pad.reset();
+  // Named profiles are explicit choices, even when they contain the keyboard defaults.
+  m_allow_gamepad = m_index == 0 && Common::Product::IsGameCube() && sec->GetName() == GetName();
+}
+
+void GCPad::UpdateSingleControlReference(const ControllerInterface& ciface, ControlReference* ref)
+{
+  const auto lock = GetStateLock();
+  m_runtime_pad.reset();
+  m_allow_gamepad = false;
+  EmulatedController::UpdateSingleControlReference(ciface, ref);
+}
+
+void GCPad::OnReferencesUpdated(const ControllerInterface& ciface)
+{
+  m_runtime_pad.reset();
+  if (!m_allow_gamepad)
+    return;
+
+  // The Qt frontend saves defaults on first launch. Compare the complete settings,
+  // including calibration and ranges, before using the same fallback on later launches.
+  const auto& device = GetDefaultDevice();
+  if (!device.source.empty() && device.ToString() != KEYBOARD_DEVICE)
+    return;
+
+  GCPad keyboard(0);
+  keyboard.LoadDefaults(ciface);
+  keyboard.SetDefaultDevice(device);
+  Common::IniFile::Section expected, current;
+  keyboard.SaveConfig(&expected);
+  SaveConfig(&current);
+  if (expected.GetValues() != current.GetValues())
+    return;
+
+  for (const auto& candidate : ciface.GetAllDevices())
+  {
+    const auto source = candidate->GetSource();
+    if (source != "XInput" && source != "SDL" && source != "WGInput")
+      continue;
+    if (!candidate->FindInput("Button A") || !candidate->FindInput("Start") ||
+        !candidate->FindInput("Left X+") || !candidate->FindInput("Left Y+"))
+      continue;
+
+    // Use the shipped mapping for all three backends. Cache the read-only template
+    // so reconnecting devices never needs another file read under the input lock.
+    static const auto gamepad_profile = [this] {
+      Common::IniFile preset;
+      preset.Load(GetConfig()->GetSysProfileDirectoryPath() + "SDL Gamepad.ini");
+      return *preset.GetOrCreateSection("Profile");
+    }();
+    if (!gamepad_profile.Exists("Buttons/A"))
+      return;
+    auto profile = gamepad_profile;
+    auto pad = std::make_unique<GCPad>(0);
+    pad->LoadConfig(&profile);
+    ciface::Core::DeviceQualifier qualifier;
+    qualifier.FromDevice(candidate.get());
+    pad->SetDefaultDevice(std::move(qualifier));
+    pad->UpdateReferences(ciface);
+    if (pad->IsDefaultDeviceConnected())
+    {
+      m_runtime_pad = std::move(pad);
+      return;
+    }
+  }
 }
 
 void GCPad::LoadDefaults(const ControllerInterface& ciface)
 {
+  const auto lock = GetStateLock();
   EmulatedController::LoadDefaults(ciface);
+  m_allow_gamepad = m_index == 0 && Common::Product::IsGameCube();
+  // The keyboard can arrive after SDL. Never save keyboard expressions against a gamepad.
+  if (m_allow_gamepad)
+    SetDefaultDevice(KEYBOARD_DEVICE);
 
   // Buttons: A, B, X, Y, Z
   m_buttons->SetControlExpression(0, "`X`");

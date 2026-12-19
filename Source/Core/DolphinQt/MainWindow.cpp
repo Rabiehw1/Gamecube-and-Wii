@@ -1,5 +1,6 @@
 // Copyright 2015 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-19 to leave existing Gekko controller files untouched on startup.
 // Modified 2026-12-19 to show the game surface before desktop and input setup.
 // Modified 2026-12-18 to close failed batch launches after one diagnostic.
 // Modified by Gekko and Broadway contributors on 2026-12-18 for the themed in-game menus.
@@ -375,7 +376,8 @@ void MainWindow::InitControllers()
   Wiimote::GetConfig()->SaveConfig();
 
   Pad::LoadConfig();
-  Pad::GetConfig()->SaveConfig();
+  if (!Common::Product::IsGameCube() || !File::Exists(File::GetUserPath(F_GCPADCONFIG_IDX)))
+    Pad::GetConfig()->SaveConfig();
 
   Pad::LoadGBAConfig();
   Pad::GetGBAConfig()->SaveConfig();

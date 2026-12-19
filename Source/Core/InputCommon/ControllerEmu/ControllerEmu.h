@@ -1,5 +1,6 @@
 // Copyright 2010 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-19 for Gekko automatic Port 1 gamepad bindings.
 
 #pragma once
 
@@ -250,7 +251,7 @@ public:
   void SetDefaultDevice(ciface::Core::DeviceQualifier devq);
 
   void UpdateReferences(const ControllerInterface& devi);
-  void UpdateSingleControlReference(const ControllerInterface& devi, ControlReference* ref);
+  virtual void UpdateSingleControlReference(const ControllerInterface& devi, ControlReference* ref);
 
   // This returns a lock that should be held before calling State() on any control
   // references and GetState(), by extension. This prevents a race condition
@@ -264,6 +265,9 @@ public:
   void ResetExpressionVariables();
 
 protected:
+  // Called with the state and device locks held, including after hotplug.
+  virtual void OnReferencesUpdated(const ControllerInterface&) {}
+
   ciface::ExpressionParser::ControlEnvironment::VariableContainer m_expression_vars;
 
 private:

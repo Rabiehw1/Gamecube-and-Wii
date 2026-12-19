@@ -1,8 +1,10 @@
 // Copyright 2010 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-19 for Gekko automatic Port 1 gamepad bindings.
 
 #pragma once
 
+#include <memory>
 #include <string>
 
 #include "Common/Common.h"
@@ -49,6 +51,8 @@ public:
   ControllerEmu::ControlGroup* GetGroup(PadGroup group);
 
   void LoadDefaults(const ControllerInterface& ciface) override;
+  void LoadGroupsConfig(Common::IniFile::Section* sec, const std::string& base) override;
+  void UpdateSingleControlReference(const ControllerInterface& ciface, ControlReference* ref) override;
 
   // Values averaged from multiple genuine GameCube controllers.
   static constexpr ControlState MAIN_STICK_GATE_RADIUS = 0.7937125;
@@ -86,6 +90,11 @@ public:
   static constexpr const char* R_ANALOG = _trans("R-Analog");
 
 private:
+  void OnReferencesUpdated(const ControllerInterface& ciface) override;
+  // Never registered with InputConfig, so normal saves serialize only the user's mappings.
+  std::unique_ptr<GCPad> m_runtime_pad;
+  bool m_allow_gamepad = false;
+
   ControllerEmu::Buttons* m_buttons;
   ControllerEmu::AnalogStick* m_main_stick;
   ControllerEmu::AnalogStick* m_c_stick;

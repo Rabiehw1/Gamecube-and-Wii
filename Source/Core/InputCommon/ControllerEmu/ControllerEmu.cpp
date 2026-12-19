@@ -1,5 +1,6 @@
 // Copyright 2010 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-19 for Gekko automatic Port 1 gamepad bindings.
 
 #include "InputCommon/ControllerEmu/ControllerEmu.h"
 
@@ -47,6 +48,7 @@ void EmulatedController::UpdateReferences(const ControllerInterface& devi)
   UpdateGroupsReferences(env);
 
   env.CleanUnusedVariables();
+  OnReferencesUpdated(devi);
 }
 
 void ControlGroupContainer::UpdateGroupsReferences(
