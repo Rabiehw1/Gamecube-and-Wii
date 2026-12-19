@@ -1,5 +1,6 @@
 // Copyright 2008 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified by Gekko and Broadway contributors on 2026-12-19 to start decrypted Wii images without keys.
 
 #include "DiscIO/VolumeWii.h"
 
@@ -246,6 +247,22 @@ bool VolumeWii::HasWiiHashes() const
 bool VolumeWii::HasWiiEncryption() const
 {
   return m_has_encryption;
+}
+
+bool VolumeWii::NeedsTitleKey(const Partition& partition) const
+{
+  // Mirrors Read: only encrypted, hashed data the reader can't hand over
+  // decrypted goes through the title key.
+  if (!m_has_encryption || !m_has_hashes)
+    return false;
+
+  const auto it = m_partitions.find(partition);
+  if (it == m_partitions.end())
+    return true;
+
+  // WIA and RVZ store a whole partition decrypted, so its first block tells.
+  const u64 partition_data_offset = partition.offset + *it->second.data_offset;
+  return !m_reader->SupportsReadWiiDecrypted(0, BLOCK_DATA_SIZE, partition_data_offset);
 }
 
 std::vector<Partition> VolumeWii::GetPartitions() const

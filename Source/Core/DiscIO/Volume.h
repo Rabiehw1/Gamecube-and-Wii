@@ -1,5 +1,6 @@
 // Copyright 2008 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified by Gekko and Broadway contributors on 2026-12-19 to start decrypted Wii images without keys.
 
 #pragma once
 
@@ -61,6 +62,10 @@ public:
 
   virtual bool HasWiiHashes() const { return false; }
   virtual bool HasWiiEncryption() const { return false; }
+  // Whether reading the partition needs its title key, and so the console's
+  // common key. False for images that store the data decrypted (WIA, RVZ),
+  // even though the disc they describe is encrypted.
+  virtual bool NeedsTitleKey(const Partition& partition) const { return false; }
   virtual std::vector<Partition> GetPartitions() const { return {}; }
   virtual Partition GetGamePartition() const { return PARTITION_NONE; }
   virtual std::optional<u32> GetPartitionType(const Partition& partition) const
