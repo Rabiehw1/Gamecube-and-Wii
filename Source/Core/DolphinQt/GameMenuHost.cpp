@@ -96,8 +96,7 @@ void GameMenuHost::ToggleFromGuide()
 
 void GameMenuHost::OpenFromKeyboard()
 {
-  if (!m_resume_pending && !g_game_menu.IsOpen())
-    Open();
+  ToggleFromGuide();
 }
 
 void GameMenuHost::Open()
@@ -282,7 +281,8 @@ VideoCommon::GameMenuContext GameMenuHost::Context() const
   context.multiple_discs = m_system.GetDVDInterface().HasOtherDiscs();
   context.selected_slot = static_cast<int>(State::GetSelectedSlot());
   for (u32 slot = 1; slot <= State::NUM_STATES; ++slot)
-    context.slot_dates.push_back(
-        State::GetUnixTimeOfSlot(slot) != 0 ? State::GetInfoStringOfSlot(slot) : std::string());
+    context.slot_dates.push_back(File::Exists(State::GetSlotFilename(slot)) ?
+                                     State::GetInfoStringOfSlot(slot) :
+                                     std::string());
   return context;
 }

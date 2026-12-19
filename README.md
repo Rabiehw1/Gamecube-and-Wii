@@ -53,20 +53,24 @@ Game files: `.iso`, `.gcm`, `.ciso`, `.gcz`, `.wia`, `.rvz`, `.dol` and `.elf` f
 
 ### Game menu
 
-The controller's **Guide** (Xbox) button or **Escape** opens the Arcadia game menu over the
-paused game. It is the same menu as Arcadia's other emulators (Coppermine's layout, fonts and
-colours): Resume game; Save state, Load state; Controllers, Settings; Change disc (for games
-started with more than one disc), Screenshot; Restart game, Manage saves; and Return to library
-(Quit Gekko or Quit Broadway when not started by Arcadia). Move with the D-pad, left stick, arrow
-keys or mouse; A or Enter chooses; B or Escape goes back, Guide closes it. Escape is reserved for
-the menu: a hotkey set to Escape alone is cleared when the hotkeys load.
+Press **Guide** or **Escape** during a game to pause it. The five actions are **Resume game**,
+**Save state**, **Load state**, **Settings**, and **Return to library** (Quit Gekko or Quit
+Broadway when launched standalone). Gekko uses the violet cube and Broadway the cyan crystal.
+Each app loads its own still from Sys/Resources/GameMenu even when openings are disabled.
 
-**Settings** has pages for Video, Audio, Controllers, System and Interface. LB / RB (or Page Up /
-Page Down) change page; left / right change a value; A toggles or picks the next choice. Each
-setting says whether it applies now or from the next game. **Configure buttons** and **More
-settings** open the controller and settings windows with the game left paused. **Load state**
-lists the ten slots with their dates; **Manage saves** deletes a save state with A, then A again.
-Memory card and Wii system saves are kept; manage them with the game closed, under Tools.
+Use the D-pad, left stick, arrow keys or mouse. A or Enter selects. B, Guide or Escape goes
+back one level. LB/RB or Page Up/Down switches settings tabs. Left/right changes a value.
+The overlay restores the previous pause state when dismissed.
+
+- **General** includes Screenshot, Change disc, Restart game, Manage saves, the save slot,
+  memory cards, hotkeys, emulation preferences, interface, on-screen display and paths.
+- **Video**, **Audio** and **Controllers** provide quick adjustments and access to the full
+  native configuration panels. Close a panel to return to the paused menu.
+- **GameCube** or **Wii** includes console hardware, Triforce and advanced settings.
+
+Save state waits for the selected slot to be written. Load state shows the ten slots and their
+timestamps. Manage saves deletes an individual state after confirmation. Restart and deletion
+default to Cancel. Keep each application's data directory separate.
 
 ### Wii keys
 

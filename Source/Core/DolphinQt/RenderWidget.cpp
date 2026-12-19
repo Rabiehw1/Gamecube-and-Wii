@@ -347,6 +347,15 @@ bool RenderWidget::event(QEvent* event)
   if (ArcadiaOpening::active &&
       (event->type() == QEvent::KeyPress || event->type() == QEvent::KeyRelease))
     return true;
+  // Escape belongs to the menu. Forwarding the opening press to ImGui as well
+  // queues a second Back event for the first paused frame.
+  if ((event->type() == QEvent::KeyPress || event->type() == QEvent::KeyRelease) &&
+      static_cast<QKeyEvent*>(event)->key() == Qt::Key_Escape)
+  {
+    if (event->type() == QEvent::KeyPress && !static_cast<QKeyEvent*>(event)->isAutoRepeat())
+      emit EscapePressed();
+    return true;
+  }
   if (event->type() == QEvent::Wheel && VideoCommon::g_game_menu.IsOpen())
   {
     VideoCommon::g_game_menu.Scroll(static_cast<QWheelEvent*>(event)->angleDelta().y());
@@ -359,8 +368,6 @@ bool RenderWidget::event(QEvent* event)
   case QEvent::KeyPress:
   {
     QKeyEvent* ke = static_cast<QKeyEvent*>(event);
-    if (ke->key() == Qt::Key_Escape && !ke->isAutoRepeat())
-      emit EscapePressed();
 
     // The render window might flicker on some platforms because Qt tries to change focus to a new
     // element when there is none (?) Handling this event before it reaches QWidget fixes the issue.
@@ -415,7 +422,7 @@ bool RenderWidget::event(QEvent* event)
   // Note that this event in Windows is not always aligned to the window that is highlighted,
   // it's the window that has keyboard and mouse focus
   case QEvent::WindowActivate:
-    if (m_should_unpause_on_focus &&
+    if (m_should_unpause_on_focus && !VideoCommon::g_game_menu.IsOpen() &&
         Core::GetState(Core::System::GetInstance()) == Core::State::Paused)
     {
       Core::SetState(Core::System::GetInstance(), Core::State::Running);

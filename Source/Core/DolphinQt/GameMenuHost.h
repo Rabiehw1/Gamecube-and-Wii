@@ -35,7 +35,7 @@ public:
 
   // The Guide button: opens the menu, or closes it and resumes the game.
   void ToggleFromGuide();
-  // Escape: opens the menu. While it is open, the menu itself handles Escape.
+  // Escape is routed once by RenderWidget, including when already open.
   void OpenFromKeyboard();
 
   // Reads every connected gamepad, passes the held buttons to the menu and
