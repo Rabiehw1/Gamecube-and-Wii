@@ -1,5 +1,6 @@
 // Copyright 2023 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified by Gekko and Broadway contributors on 2026-12-18 for the themed in-game menus.
 
 #pragma once
 
@@ -68,6 +69,8 @@ private:
   // ImGui resources.
   std::unique_ptr<NativeVertexFormat> m_imgui_vertex_format;
   std::vector<std::unique_ptr<AbstractTexture>> m_imgui_textures;
+  std::unique_ptr<AbstractTexture> m_menu_logo;
+  bool m_logo_attempted = false;
   std::unique_ptr<AbstractTexture> m_opening_texture;
   std::vector<unsigned char> m_opening_pixels;
   std::unique_ptr<AbstractPipeline> m_imgui_pipeline;

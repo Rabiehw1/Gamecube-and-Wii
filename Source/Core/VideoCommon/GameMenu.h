@@ -1,11 +1,7 @@
 // Copyright 2026 Gekko and Broadway contributors
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified by Gekko and Broadway contributors on 2026-12-18 for the themed in-game menus.
 
-// The Arcadia game menu: the in-game menu Arcadia's emulators share (same tiles,
-// order, fonts, sizes and colours as Coppermine's), drawn with the on-screen
-// ImGui layer over the paused game. Its Settings, Load state and Manage saves
-// pages are Gekko and Broadway's own.
-//
 // The menu only draws and reports what was chosen. The host (DolphinQt's
 // GameMenuHost) opens and closes it, pauses the game, feeds controller input,
 // keeps the picture redrawn while paused and carries out each request.
@@ -15,6 +11,7 @@
 
 #pragma once
 
+#include <array>
 #include <atomic>
 #include <cstddef>
 #include <mutex>
@@ -23,6 +20,7 @@
 #include <vector>
 
 struct ImFont;
+class AbstractTexture;
 
 namespace VideoCommon
 {
@@ -37,8 +35,26 @@ enum class GameMenuAction
   ChangeDisc,
   ReturnToLibrary,
   ChangeSetting,
-  ConfigureButtons,
-  MoreSettings,
+  SelectSlot,
+  NativePane,
+  Hotkeys,
+  MemoryCards,
+  PickDisc,
+};
+
+enum class MenuPane
+{
+  General,
+  Graphics,
+  Controllers,
+  Interface,
+  OnScreenDisplay,
+  Audio,
+  Paths,
+  GameCube,
+  Wii,
+  Triforce,
+  Advanced
 };
 
 struct GameMenuRequest
@@ -59,6 +75,7 @@ struct GameMenuRequest
 // What the tiles and pages show; refreshed by the host.
 struct GameMenuContext
 {
+  std::string error;
   std::string emulator;                 // "Gekko" or "Broadway"
   bool launched_by_arcadia = false;     // caption and footer label
   bool multiple_discs = false;          // Change disc
@@ -95,7 +112,10 @@ public:
   // Adds the menu's fonts from `directory` to the ImGui font atlas.
   void LoadFonts(const std::string& directory);
   // Lays out one frame inside the current ImGui frame. `scale` is the interface scale.
-  void Draw(float scale);
+  void Draw(float scale, AbstractTexture* logo);
+  void Scroll(int delta) { m_wheel = delta; }
+  void Back() { m_back = true; }
+  void Suspend(bool value) { m_suspended = value; }
 
 private:
   enum class Page
@@ -104,20 +124,13 @@ private:
     Settings,
     LoadState,
     ManageSaves,
+    Restart,
+    Delete,
   };
-
-  void DrawMain();
-  void DrawSettings();
-  void DrawSlots(bool deleting);
-  bool Tile(const char* label, float width, float height, bool footer = false);
-  bool Row(const char* id, const std::string& title, const std::string& value, float width,
-           float height, bool enabled, bool adjustable = false);
-  void Header(const char* title);
-  void ShowPage(Page page);
   void Request(GameMenuRequest request);
-  void FeedPad();
-  bool CancelPressed();
-
+  std::atomic<int> m_wheel{0};
+  std::atomic<bool> m_back{false};
+  std::atomic<bool> m_suspended{false};
   std::atomic<bool> m_open{false};
   mutable std::mutex m_mutex;  // m_context, m_pad, m_requests, m_opened
   GameMenuContext m_context;
@@ -127,13 +140,15 @@ private:
 
   // Video thread only.
   Page m_page = Page::Main;
-  bool m_refocus = false;
-  bool m_wait_release = false;  // ignore cancel until the keys that opened the menu are up
-  bool m_was_drawing = false;
-  int m_settings_page = 0;
-  int m_settings_row = 0;
-  int m_confirm_slot = 0;
-  std::string m_notice;
+  bool m_wait_release = true;
+  int m_root = 0;
+  int m_tab = 0;
+  std::array<int, 5> m_rows{};
+  std::array<int, 5> m_scroll{};
+  int m_slot = 0;
+  int m_slot_scroll = 0;
+  int m_confirm = 0;
+  GameMenuPad m_previous{};
   ImFont* m_text_font = nullptr;
   ImFont* m_caption_font = nullptr;
 };

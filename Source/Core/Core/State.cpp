@@ -1,5 +1,6 @@
 // Copyright 2008 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified by Gekko and Broadway contributors on 2026-12-18 for the themed in-game menus.
 // Modified by Gekko and Broadway contributors on 2026-12-18 for product identity and services,
 // and to name slot files for the game menu.
 
@@ -94,6 +95,7 @@ struct CompressAndDumpStateArgs
 {
   Common::UniqueBuffer<u8> buffer;
   std::string filename;
+  std::function<void(bool)> completion;
   std::shared_lock<decltype(s_state_saves_in_progress)> task_lock;
 };
 
@@ -395,7 +397,7 @@ static void WriteHeadersToFile(size_t uncompressed_size, File::IOFile& f)
   // If StateExtendedHeader is amended to include more than the base, add WriteBytes() calls here.
 }
 
-static void CompressAndDumpState(Core::System& system, const CompressAndDumpStateArgs& save_args)
+static bool WriteStateFile(Core::System& system, const CompressAndDumpStateArgs& save_args)
 {
   const auto& buffer = save_args.buffer;
   const std::string& filename = save_args.filename;
@@ -416,7 +418,7 @@ static void CompressAndDumpState(Core::System& system, const CompressAndDumpStat
   if (!f)
   {
     Core::DisplayMessage("Failed to create state file", 2000);
-    return;
+    return false;
   }
 
   WriteHeadersToFile(buffer.size(), f);
@@ -426,8 +428,13 @@ static void CompressAndDumpState(Core::System& system, const CompressAndDumpStat
   else
     f.WriteBytes(buffer.data(), buffer.size());
 
-  if (!f.IsGood())
+  const bool written = f.IsGood();
+  if (!f.Close() || !written)
+  {
+    File::Delete(temp_filename);
     Core::DisplayMessage("Failed to write state file", 2000);
+    return false;
+  }
 
   const std::string last_state_filename = File::GetUserPath(D_STATESAVES_IDX) + "lastState.sav";
   const std::string last_state_dtmname = last_state_filename + ".dtm";
@@ -461,12 +468,11 @@ static void CompressAndDumpState(Core::System& system, const CompressAndDumpStat
   // Move written state to final location.
   // TODO: This should also be atomic. This is possible on all systems, but needs a special
   // implementation of IOFile on Windows.
-  if (!f.Close())
-    Core::DisplayMessage("Failed to close state file", 2000);
 
   if (!File::Rename(temp_filename, filename))
   {
     Core::DisplayMessage("Failed to rename state file", 2000);
+    return false;
   }
   else
   {
@@ -474,9 +480,18 @@ static void CompressAndDumpState(Core::System& system, const CompressAndDumpStat
     Core::DisplayMessage(fmt::format("Saved State to {}", PathToString(temp_path.filename())),
                          2000);
   }
+  return true;
 }
 
-static void SaveAsFromCore(Core::System& system, std::string filename)
+static void CompressAndDumpState(Core::System& system, const CompressAndDumpStateArgs& args)
+{
+  const bool saved = WriteStateFile(system, args);
+  if (args.completion)
+    args.completion(saved);
+}
+
+static void SaveAsFromCore(Core::System& system, std::string filename,
+                           std::function<void(bool)> completion = {})
 {
   // Try with a buffer a bit larger than the previous state.
   // This will often avoid the "Measure" step.
@@ -491,6 +506,7 @@ static void SaveAsFromCore(Core::System& system, std::string filename)
     CompressAndDumpStateArgs dump_args{
         .buffer = std::move(buffer),
         .filename = std::move(filename),
+        .completion = std::move(completion),
         .task_lock = GetStateSaveTaskLock(),
     };
     Core::DisplayMessage("Saving State...", 1000);
@@ -499,7 +515,17 @@ static void SaveAsFromCore(Core::System& system, std::string filename)
   else
   {
     Core::DisplayMessage("Unable to save: Internal DoState Error", 4000);
+    if (completion)
+      completion(false);
   }
+}
+
+void SaveWithResult(Core::System& system, u32 slot, std::function<void(bool)> completion)
+{
+  Core::RunOnCPUThread(system, [&system, filename = MakeStateFilename(slot),
+                                completion = std::move(completion), lock = GetStateSaveTaskLock()]() mutable {
+    SaveAsFromCore(system, std::move(filename), std::move(completion));
+  });
 }
 
 void SaveAs(Core::System& system, std::string filename)

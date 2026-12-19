@@ -1,5 +1,6 @@
 // Copyright 2026 Gekko and Broadway contributors
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified by Gekko and Broadway contributors on 2026-12-18 for the themed in-game menus.
 
 #include "DolphinQt/GameMenuHost.h"
 
@@ -31,8 +32,6 @@ using VideoCommon::GameMenuAction;
 
 // Redraw interval while the game is paused under the menu.
 constexpr int REPAINT_MS = 33;
-// Longest wait for the closing button to be let go before the game resumes.
-constexpr qint64 RELEASE_WAIT_MS = 1000;
 // Analog stick travel that counts as a direction.
 constexpr double STICK_THRESHOLD = 0.5;
 // Controller backends with standard gamepad names ("Button A", "Pad N", "Guide").
@@ -87,15 +86,17 @@ bool GameMenuHost::PollPad()
 
 void GameMenuHost::ToggleFromGuide()
 {
+  if (m_native || m_resume_pending)
+    return;
   if (g_game_menu.IsOpen())
-    Close(true);
+    g_game_menu.Back();
   else
     Open();
 }
 
 void GameMenuHost::OpenFromKeyboard()
 {
-  if (!g_game_menu.IsOpen())
+  if (!m_resume_pending && !g_game_menu.IsOpen())
     Open();
 }
 
@@ -105,7 +106,8 @@ void GameMenuHost::Open()
   if (state != Core::State::Running && state != Core::State::Paused)
     return;
 
-  if (state == Core::State::Running)
+  m_pause_owned = state == Core::State::Running;
+  if (m_pause_owned)
     Core::SetState(m_system, Core::State::Paused);
   m_resume_pending = false;
   g_game_menu.Open(Context());
@@ -115,19 +117,42 @@ void GameMenuHost::Open()
 void GameMenuHost::Close(bool resume)
 {
   g_game_menu.Close();
-  if (resume)
-  {
-    m_resume_pending = true;
-    m_resume_wait.start();
-  }
+  m_resume_pending = resume && m_pause_owned;
+  m_pause_owned = false;
   // Keeps redrawing until the menu is off the screen and the game has resumed.
   m_timer->start();
 }
 
 void GameMenuHost::Tick()
 {
-  for (const VideoCommon::GameMenuRequest& request : g_game_menu.TakeRequests())
+  const auto state = Core::GetState(m_system);
+  if (state == Core::State::Uninitialized || state == Core::State::Stopping)
+  {
+    m_timer->stop();
+    m_save_result.reset();
+    m_resume_pending = false;
+    g_game_menu.Close();
+    return;
+  }
+  if (m_save_result && m_save_result->load() != 0)
+  {
+    if (m_save_result->load() > 0)
+      Close(true);
+    else
+    {
+      auto context = Context();
+      context.error = "Save failed. Check free space and folder permissions.";
+      g_game_menu.SetContext(context);
+      g_game_menu.Suspend(false);
+    }
+    m_save_result.reset();
+  }
+  for (const auto& request : g_game_menu.TakeRequests())
+  {
     Handle(request);
+    if (!m_save_result)
+      g_game_menu.Suspend(false);
+  }
 
   if (g_game_menu.IsOpen())
   {
@@ -137,7 +162,7 @@ void GameMenuHost::Tick()
 
   if (m_resume_pending)
   {
-    if (g_game_menu.GetPad().AnyHeld() && m_resume_wait.elapsed() < RELEASE_WAIT_MS)
+    if (g_game_menu.GetPad().AnyHeld())
     {
       Repaint();
       return;
@@ -162,15 +187,28 @@ void GameMenuHost::Handle(const VideoCommon::GameMenuRequest& request)
     Close(true);
     break;
   case GameMenuAction::SaveState:
-    State::Save(m_system, static_cast<u32>(request.slot));
-    Close(true);
+    m_save_result = std::make_shared<std::atomic<int>>(0);
+    State::SaveWithResult(m_system, static_cast<u32>(request.slot),
+                          [result = m_save_result](bool ok) { result->store(ok ? 1 : -1); });
     break;
   case GameMenuAction::LoadState:
     State::Load(m_system, static_cast<u32>(request.slot));
     Close(true);
     break;
   case GameMenuAction::DeleteState:
-    File::Delete(State::GetSlotFilename(static_cast<u32>(request.slot)));
+  {
+    const auto file = State::GetSlotFilename(static_cast<u32>(request.slot));
+    const bool deleted = File::Delete(file);
+    auto context = Context();
+    if (!deleted)
+      context.error = "Could not delete the selected state.";
+    else if (File::Exists(file + ".dtm"))
+      File::Delete(file + ".dtm");
+    g_game_menu.SetContext(context);
+    break;
+  }
+  case GameMenuAction::SelectSlot:
+    State::SetSelectedSlot(static_cast<u32>(request.slot));
     g_game_menu.SetContext(Context());
     break;
   case GameMenuAction::Screenshot:
@@ -202,13 +240,23 @@ void GameMenuHost::Handle(const VideoCommon::GameMenuRequest& request)
       AudioCommon::UpdateSoundStream(m_system);
     break;
   }
-  case GameMenuAction::ConfigureButtons:
-    Close(false);
-    emit ConfigureButtonsRequested();
-    break;
-  case GameMenuAction::MoreSettings:
-    Close(false);
-    emit MoreSettingsRequested();
+  case GameMenuAction::NativePane:
+  case GameMenuAction::Hotkeys:
+  case GameMenuAction::MemoryCards:
+  case GameMenuAction::PickDisc:
+    m_native = true;
+    if (request.action == GameMenuAction::NativePane)
+      emit NativePaneRequested(request.slot);
+    else if (request.action == GameMenuAction::Hotkeys)
+      emit HotkeysRequested();
+    else if (request.action == GameMenuAction::MemoryCards)
+      emit MemoryCardsRequested();
+    else
+      emit PickDiscRequested();
+    m_native = false;
+    Config::Save();
+    if (g_game_menu.IsOpen())
+      g_game_menu.SetContext(Context());
     break;
   }
 }

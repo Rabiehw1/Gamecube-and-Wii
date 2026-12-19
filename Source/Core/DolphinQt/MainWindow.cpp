@@ -1,5 +1,6 @@
 // Copyright 2015 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified by Gekko and Broadway contributors on 2026-12-18 for the themed in-game menus.
 // Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 // Modified by Gekko and Broadway contributors on 2026-12-18 for product identity and services,
 // and the Arcadia game menu.
@@ -16,6 +17,10 @@
 #endif
 
 #include <QApplication>
+#include <QKeyEvent>
+#include <QPointer>
+#include "Common/Product.h"
+#include "VideoCommon/GameMenu.h"
 #include <QCloseEvent>
 #include <QDateTime>
 #include <QDesktopServices>
@@ -680,13 +685,83 @@ void MainWindow::ConnectGameMenu()
           &GameMenuHost::ToggleFromGuide);
   connect(m_game_menu_host, &GameMenuHost::ResetRequested, this, &MainWindow::Reset);
   connect(m_game_menu_host, &GameMenuHost::ScreenshotRequested, this, &MainWindow::ScreenShot);
-  connect(m_game_menu_host, &GameMenuHost::ConfigureButtonsRequested, this,
-          &MainWindow::ShowControllersWindow);
-  connect(m_game_menu_host, &GameMenuHost::MoreSettingsRequested, this,
-          &MainWindow::ShowSettingsWindow);
+  // Reuse the actual configuration widgets, including their validators, backend capability
+  // checks and binding capture. Keep the paused overlay and tab selection underneath.
+  auto show_pane = [this](QDialog& dialog) {
+    const bool wii = Common::Product::IsWii();
+    dialog.setWindowFlags(Qt::Dialog | Qt::FramelessWindowHint);
+    dialog.setStyleSheet(QStringLiteral(
+        "QDialog, QTabWidget::pane, QStackedWidget, QScrollArea, QGroupBox {background:%1; color:#f5f5ff;}"
+        "QLabel, QCheckBox, QRadioButton, QGroupBox {color:#f5f5ff;}"
+        "QWidget:disabled {color:#9094a7;}"
+        "QAbstractItemView, QLineEdit, QComboBox, QAbstractSpinBox, QPushButton, QTabBar::tab {"
+        "background:%2; color:#f5f5ff; border:1px solid #53556a; border-radius:5px; padding:5px;}"
+        "QTabBar::tab:selected, QPushButton:focus, QComboBox:focus, QCheckBox:focus, "
+        "QAbstractItemView::item:selected {border:1px solid %3; color:%3;}")
+        .arg(wii ? QStringLiteral("#0e1b27") : QStringLiteral("#191629"),
+             wii ? QStringLiteral("#142838") : QStringLiteral("#27233b"),
+             wii ? QStringLiteral("#52e3ff") : QStringLiteral("#b483ff")));
+    const QRect area(m_render_widget->mapToGlobal(QPoint()), m_render_widget->size());
+    dialog.resize(dialog.sizeHint().boundedTo(area.size()));
+    dialog.move(area.center() - dialog.rect().center());
+    QTimer navigation;
+    auto previous = VideoCommon::g_game_menu.GetPad();
+    connect(&navigation, &QTimer::timeout, &dialog, [previous, &dialog]() mutable {
+      const auto pad = VideoCommon::g_game_menu.GetPad();
+      const auto old = std::exchange(previous, pad);
+      if (QApplication::activeModalWidget() != &dialog || QApplication::activePopupWidget())
+        return;
+      if ((pad.guide && !old.guide) || (pad.cancel && !old.cancel))
+      {
+        dialog.reject();
+        return;
+      }
+      if (old.AnyHeld())
+        return;
+      const int key = pad.down || pad.page_next ? Qt::Key_Tab :
+                      pad.up || pad.page_prev ? Qt::Key_Backtab :
+                      pad.left ? Qt::Key_Left : pad.right ? Qt::Key_Right :
+                      pad.accept ? Qt::Key_Space : 0;
+      QPointer<QWidget> target = dialog.focusWidget();
+      if (!target || !key)
+        return;
+      QKeyEvent press(QEvent::KeyPress, key, Qt::NoModifier);
+      QApplication::sendEvent(target, &press);
+      if (target)
+      {
+        QKeyEvent release(QEvent::KeyRelease, key, Qt::NoModifier);
+        QApplication::sendEvent(target, &release);
+      }
+    });
+    navigation.start(16);
+    dialog.exec();
+    m_render_widget->setFocus();
+  };
+  connect(m_game_menu_host, &GameMenuHost::NativePaneRequested, this, [this, show_pane](int pane) {
+    using Index = SettingsWindowPaneIndex;
+    static constexpr Index panes[] = {
+        Index::General, Index::Graphics, Index::Controllers, Index::Interface, Index::OnScreenDisplay,
+        Index::Audio, Index::Paths, Index::GameCube, Index::Wii, Index::Triforce, Index::Advanced};
+    static_assert(std::size(panes) == static_cast<int>(VideoCommon::MenuPane::Advanced) + 1);
+    if (pane < 0 || pane >= static_cast<int>(std::size(panes)))
+      return;
+    SettingsWindow dialog(this);
+    dialog.SelectPane(panes[pane]);
+    show_pane(dialog);
+  });
+  connect(m_game_menu_host, &GameMenuHost::HotkeysRequested, this, [this, show_pane] {
+    MappingWindow dialog(this, MappingWindow::Type::MAPPING_HOTKEYS, 0);
+    show_pane(dialog);
+  });
+  connect(m_game_menu_host, &GameMenuHost::MemoryCardsRequested, this, [this, show_pane] {
+    GCMemcardManager dialog(this);
+    show_pane(dialog);
+  });
+  connect(m_game_menu_host, &GameMenuHost::PickDiscRequested, this, &MainWindow::ChangeDisc);
   connect(m_game_menu_host, &GameMenuHost::ReturnToLibraryRequested, this, [this, batch] {
+    Config::Save();
     if (batch)
-      RequestStop();
+      ForceStop();
     else
       close();
   });

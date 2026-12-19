@@ -1,5 +1,6 @@
 // Copyright 2026 Gekko and Broadway contributors
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified by Gekko and Broadway contributors on 2026-12-18 for the themed in-game menus.
 
 // Runs the Arcadia game menu (VideoCommon/GameMenu.h) for the Qt app: opens it
 // with the Guide button or Escape, pauses the game while it is open, keeps the
@@ -8,8 +9,9 @@
 
 #pragma once
 
-#include <QElapsedTimer>
 #include <QObject>
+#include <atomic>
+#include <memory>
 
 class QTimer;
 
@@ -44,8 +46,10 @@ signals:
   void ResetRequested();
   void ScreenshotRequested();
   void ReturnToLibraryRequested();
-  void ConfigureButtonsRequested();
-  void MoreSettingsRequested();
+  void NativePaneRequested(int pane);
+  void HotkeysRequested();
+  void MemoryCardsRequested();
+  void PickDiscRequested();
 
 private:
   void Open();
@@ -61,5 +65,7 @@ private:
   // Closed with "resume": waiting for the buttons that closed it to be let go,
   // so the game doesn't receive them.
   bool m_resume_pending = false;
-  QElapsedTimer m_resume_wait;
+  bool m_pause_owned = false;
+  bool m_native = false;
+  std::shared_ptr<std::atomic<int>> m_save_result;
 };

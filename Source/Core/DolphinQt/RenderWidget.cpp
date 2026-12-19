@@ -1,5 +1,6 @@
 // Copyright 2015 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified by Gekko and Broadway contributors on 2026-12-18 for the themed in-game menus.
 // Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 
 #include "Common/ArcadiaOpening.h"
@@ -12,6 +13,8 @@
 #include <QGuiApplication>
 #include <QIcon>
 #include <QKeyEvent>
+#include <QWheelEvent>
+#include "VideoCommon/GameMenu.h"
 #include <QMimeData>
 #include <QMouseEvent>
 #include <QPalette>
@@ -344,6 +347,11 @@ bool RenderWidget::event(QEvent* event)
   if (ArcadiaOpening::active &&
       (event->type() == QEvent::KeyPress || event->type() == QEvent::KeyRelease))
     return true;
+  if (event->type() == QEvent::Wheel && VideoCommon::g_game_menu.IsOpen())
+  {
+    VideoCommon::g_game_menu.Scroll(static_cast<QWheelEvent*>(event)->angleDelta().y());
+    return true;
+  }
   PassEventToPresenter(event);
 
   switch (event->type())
@@ -351,7 +359,7 @@ bool RenderWidget::event(QEvent* event)
   case QEvent::KeyPress:
   {
     QKeyEvent* ke = static_cast<QKeyEvent*>(event);
-    if (ke->key() == Qt::Key_Escape)
+    if (ke->key() == Qt::Key_Escape && !ke->isAutoRepeat())
       emit EscapePressed();
 
     // The render window might flicker on some platforms because Qt tries to change focus to a new

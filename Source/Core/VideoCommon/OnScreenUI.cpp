@@ -1,5 +1,6 @@
 // Copyright 2023 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified by Gekko and Broadway contributors on 2026-12-18 for the themed in-game menus.
 // Modified by Gekko and Broadway contributors on 2026-12-18 to draw the Arcadia game menu.
 
 #include "VideoCommon/OnScreenUI.h"
@@ -8,6 +9,8 @@
 #include "Common/CommonPaths.h"
 #include "Common/EnumMap.h"
 #include "Common/FileUtil.h"
+#include "Common/Image.h"
+#include "Common/Product.h"
 #include "Common/Profiler.h"
 #include "Common/Timer.h"
 
@@ -472,7 +475,26 @@ void OnScreenUI::Finalize()
     DrawDebugText();
     OSD::DrawMessages();
     DrawChallengesAndLeaderboards();
-    g_game_menu.Draw(m_backbuffer_scale);
+    if (g_game_menu.IsOpen() && !m_logo_attempted)
+    {
+      m_logo_attempted = true;
+      std::string png;
+      Common::UniqueBuffer<u8> rgba;
+      u32 width, height;
+      const auto path = File::GetSysDirectory() + DIR_SEP RESOURCES_DIR DIR_SEP "GameMenu" DIR_SEP +
+                        Common::Product::Name() + ".png";
+      if (File::ReadFileToString(path, png) &&
+          Common::LoadPNG(std::span<const u8>(reinterpret_cast<const u8*>(png.data()), png.size()),
+                          &rgba, &width, &height))
+      {
+        TextureConfig config(width, height, 1, 1, 1, AbstractTextureFormat::RGBA8, 0,
+                             AbstractTextureType::Texture_2DArray);
+        m_menu_logo = g_gfx->CreateTexture(config, "Game menu logo");
+        if (m_menu_logo)
+          m_menu_logo->Load(0, width, height, width, rgba.data(), width * height * 4);
+      }
+    }
+    g_game_menu.Draw(m_backbuffer_scale, m_menu_logo.get());
   }
   ImGui::Render();
 

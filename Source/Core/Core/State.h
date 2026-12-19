@@ -1,5 +1,6 @@
 // Copyright 2008 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified by Gekko and Broadway contributors on 2026-12-18 for the themed in-game menus.
 // Modified by Gekko and Broadway contributors on 2026-12-18 to name slot files for the game menu.
 
 // Emulator state saving support.
@@ -97,6 +98,8 @@ std::string GetSlotFilename(u32 slot);
 // ...But only if we're not in the main CPU thread.
 //    If we're in the main CPU thread then they run immediately instead.
 void Save(Core::System& system, u32 slot);
+// Completion runs off the UI thread after the slot has been committed.
+void SaveWithResult(Core::System& system, u32 slot, std::function<void(bool)> completion);
 void Load(Core::System& system, u32 slot);
 
 u32 GetSelectedSlot();
