@@ -1,5 +1,6 @@
 // Copyright 2026 Gekko and Broadway contributors
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified by Gekko and Broadway contributors on 2026-12-18 for the themed in-game menus.
 
 #include "Core/GameMenuSettings.h"
 
@@ -228,23 +229,24 @@ void AddSystem(std::vector<Setting>& list)
     return;
   }
 
+  // SYSCONF uses u32, serialized as hexadecimal by ValueToString. Match the native getter.
   list.push_back(Choice(Config::SYSCONF_LANGUAGE, "System", "Console language",
                         "The language the Wii and its games use.", false,
-                        {{"0", "Japanese"},
-                         {"1", "English"},
-                         {"2", "German"},
-                         {"3", "French"},
-                         {"4", "Spanish"},
-                         {"5", "Italian"},
-                         {"6", "Dutch"},
-                         {"7", "Simplified Chinese"},
-                         {"8", "Traditional Chinese"},
-                         {"9", "Korean"}}));
+                        {{Number(0u), "Japanese"},
+                         {Number(1u), "English"},
+                         {Number(2u), "German"},
+                         {Number(3u), "French"},
+                         {Number(4u), "Spanish"},
+                         {Number(5u), "Italian"},
+                         {Number(6u), "Dutch"},
+                         {Number(7u), "Simplified Chinese"},
+                         {Number(8u), "Traditional Chinese"},
+                         {Number(9u), "Korean"}}));
   list.push_back(Toggle(Config::SYSCONF_WIDESCREEN, "System", "Widescreen TV",
                         "Games draw a 16:9 picture where they can.", false));
   list.push_back(Choice(Config::SYSCONF_SENSOR_BAR_POSITION, "System", "Sensor bar",
                         "Where the sensor bar sits.", false,
-                        {{"0", "Below the TV"}, {"1", "Above the TV"}}));
+                        {{Number(0u), "Below the TV"}, {Number(1u), "Above the TV"}}));
   list.push_back(Toggle(Config::SYSCONF_PROGRESSIVE_SCAN, "System", "Progressive scan",
                         "480p output, for games that support it.", false));
   list.push_back(Toggle(Config::SYSCONF_PAL60, "System", "PAL60",
