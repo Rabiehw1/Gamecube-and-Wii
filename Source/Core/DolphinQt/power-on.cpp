@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-19 for Gekko's early same-window presentation.
 // Modified 2026-12-18 to accept Start or A during opening playback.
 // Power On v1. The host retains its own window, event queue and renderer.
 #ifndef NOMINMAX
@@ -22,6 +23,7 @@
 #include <deque>
 #include <mutex>
 #include <thread>
+#include <chrono>
 #include <vector>
 #include <windows.h>
 #include <Xinput.h>
@@ -132,7 +134,7 @@ struct Audio {
     }
     bool start(const Bytes &pcm, int volume) {
         if (volume <= 0) return true;
-        initialized = SDL_InitSubSystem(SDL_INIT_AUDIO);
+        if (!initialized) initialized = SDL_InitSubSystem(SDL_INIT_AUDIO);
         if (!initialized) return false;
         SDL_AudioSpec spec{};
         spec.freq = rate;
@@ -187,7 +189,12 @@ struct Stream {
     Bytes pixels;
     uint64_t entered = 0, start = 0, neutral = 0;
     bool armed = false, ending = false;
+    std::jthread early;
     ~Stream() {
+        if (early.joinable()) {
+            early.request_stop();
+            early.join();
+        }
         { std::lock_guard<std::mutex> lock(mutex); cancel = true; }
         space.notify_one();
         if (worker.joinable()) worker.join();
@@ -264,7 +271,40 @@ void trace(const char *key) {
     }
 }
 
-bool tick(Stream &m, int volume) {
+// No second HWND or swap chain. The native surface exists before the game renderer.
+// Use top-down RGBA masks so the exact same frame can seed the first GPU upload.
+void paintEarly(HWND window, const Bytes& pixels) {
+    RECT r{};
+    if (!GetClientRect(window, &r) || r.right <= 0 || r.bottom <= 0) return;
+    const int w = (std::min)(int(r.right), int(r.bottom) * width / height);
+    const int h = w * height / width;
+    HDC dc = GetDC(window);
+    if (!dc) return;
+    BITMAPV4HEADER info{};
+    info.bV4Size = sizeof(info);
+    info.bV4Width = width;
+    info.bV4Height = -height;
+    info.bV4Planes = 1;
+    info.bV4BitCount = 32;
+    info.bV4V4Compression = BI_BITFIELDS;
+    info.bV4RedMask = 0x0000ff;
+    info.bV4GreenMask = 0x00ff00;
+    info.bV4BlueMask = 0xff0000;
+    const int x = (r.right - w) / 2, y = (r.bottom - h) / 2;
+    if (x) {
+        PatBlt(dc, 0, 0, x, r.bottom, BLACKNESS);
+        PatBlt(dc, x + w, 0, r.right - x - w, r.bottom, BLACKNESS);
+    }
+    if (y) {
+        PatBlt(dc, 0, 0, r.right, y, BLACKNESS);
+        PatBlt(dc, 0, y + h, r.right, r.bottom - y - h, BLACKNESS);
+    }
+    StretchDIBits(dc, x, y, w, h, 0, 0, width, height, pixels.data(),
+                  reinterpret_cast<const BITMAPINFO*>(&info), DIB_RGB_COLORS, SRCCOPY);
+    ReleaseDC(window, dc);
+}
+
+bool tick(Stream &m, int volume, HWND window = nullptr) {
     const auto now = GetTickCount64();
     if (!m.entered) m.entered = now;
     if (m.failed || (!m.start && now - m.entered > 4000)) {
@@ -321,6 +361,7 @@ bool tick(Stream &m, int volume) {
 #else
     if (converted < 0) return false;
 #endif
+    if (window) paintEarly(window, m.pixels);
     {
         std::lock_guard lock(ArcadiaOpening::frame_mutex);
         ArcadiaOpening::pending.swap(m.pixels);
@@ -328,7 +369,7 @@ bool tick(Stream &m, int volume) {
     }
     ++m.serial;
     if (!m.start) {
-        m.sound = std::make_unique<Audio>();
+        if (!m.sound) m.sound = std::make_unique<Audio>();
         if (!m.sound->start(m.audio, volume)) trace("audio-unavailable");
         m.start = GetTickCount64();
         trace("film-start");
@@ -365,7 +406,31 @@ void power_on_args(int *argc, char **argv) {
 }
 
 int power_on_active() { return active.load(); }
+void power_on_begin_window(void* window, int volume) {
+    if (!active || !window || !movie || movie->early.joinable()) return;
+    trace("window-shown");
+    try {
+        // Initialize audio on the host before controller enumeration starts SDL.
+        movie->sound = std::make_unique<Audio>();
+        if (volume > 0) movie->sound->initialized = SDL_InitSubSystem(SDL_INIT_AUDIO);
+        movie->early = std::jthread([m = movie.get(), window, volume](std::stop_token stop) {
+            try {
+                while (!stop.stop_requested() && tick(*m, volume, static_cast<HWND>(window)))
+                    std::this_thread::sleep_for(std::chrono::milliseconds(4));
+            } catch (...) { m->failed = true; }
+        });
+    } catch (...) { trace("early-unavailable"); }
+}
+
+void power_on_end_window() {
+    if (!movie || !movie->early.joinable()) return;
+    movie->early.request_stop();
+    movie->early.join();
+    trace("renderer-handoff");
+}
+
 void power_on_cancel() {
+    power_on_end_window();
     active = false;
     movie.reset();
     std::lock_guard lock(ArcadiaOpening::frame_mutex);
