@@ -1,5 +1,6 @@
 // Copyright 2015 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
+// Modified 2026-12-19 to show the game surface before desktop and input setup.
 // Modified 2026-12-18 to close failed batch launches after one diagnostic.
 // Modified by Gekko and Broadway contributors on 2026-12-18 for the themed in-game menus.
 // Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
@@ -191,6 +192,28 @@ MainWindow::MainWindow(Core::System& system, std::unique_ptr<BootParameters> boo
   setAcceptDrops(true);
   setAttribute(Qt::WA_NativeWindow);
 
+#ifdef ARCADIA_OPENING
+  if (boot_parameters && power_on_active() &&
+      Settings::Instance().IsBatchModeEnabled() && !Config::Get(Config::MAIN_RENDER_TO_MAIN))
+  {
+    // This is the actual game window. Do not hide, reparent or toggle it across boot.
+    m_render_widget = new RenderWidget;
+    m_render_widget->restoreGeometry(
+        Settings::GetQSettings().value(QStringLiteral("renderwidget/geometry")).toByteArray());
+    if (Config::Get(Config::MAIN_FULLSCREEN))
+    {
+      SetFullScreenResolution(true);
+      m_render_widget->showFullScreen();
+    }
+    else
+    {
+      m_render_widget->show();
+    }
+    const int volume = Config::Get(Config::MAIN_AUDIO_MUTED) ? 0 :
+                                                              Config::Get(Config::MAIN_AUDIO_VOLUME);
+    power_on_begin_window(reinterpret_cast<void*>(m_render_widget->winId()), volume);
+  }
+#endif
   CreateComponents();
 
   ConnectGameList();
@@ -294,6 +317,9 @@ MainWindow::MainWindow(Core::System& system, std::unique_ptr<BootParameters> boo
 
 MainWindow::~MainWindow()
 {
+#ifdef ARCADIA_OPENING
+  power_on_cancel();
+#endif
   // Shut down NetPlay first to avoid race condition segfault
   Settings::Instance().ResetNetPlayClient();
   Settings::Instance().ResetNetPlayServer();
@@ -412,7 +438,8 @@ void MainWindow::CreateComponents()
   m_search_bar = new SearchBar(this);
   m_game_count = new GameCount(this);
   m_game_list = new GameList(this);
-  m_render_widget = new RenderWidget;
+  if (!m_render_widget)
+    m_render_widget = new RenderWidget;
   m_stack = new QStackedWidget(this);
 
   for (int i = 0; i < 4; i++)
@@ -777,7 +804,6 @@ void MainWindow::OpenGameMenuFromKeyboard()
 void MainWindow::ConnectRenderWidget()
 {
   m_rendering_to_main = false;
-  m_render_widget->hide();
   connect(m_render_widget, &RenderWidget::Closed, this, &MainWindow::ForceStop);
   connect(m_render_widget, &RenderWidget::EscapePressed, this,
           &MainWindow::OpenGameMenuFromKeyboard);
@@ -1276,12 +1302,11 @@ void MainWindow::StartGame(std::unique_ptr<BootParameters>&& parameters)
     return;
   }
 
-  // We need the render widget before booting.
-  ShowRenderWidget();
-
 #ifdef ARCADIA_OPENING
   const bool opening = power_on_active();
 #endif
+  if (!m_render_widget->isVisible())
+    ShowRenderWidget();
   // Boot up, show an error if it fails to load the game.
   std::string boot_error;
   if (!BootManager::BootCore(m_system, std::move(parameters),
@@ -1306,6 +1331,8 @@ void MainWindow::StartGame(std::unique_ptr<BootParameters>&& parameters)
     auto* timer = new QTimer(this);
     timer->setTimerType(Qt::PreciseTimer);
     connect(timer, &QTimer::timeout, timer, [this, timer, paused = false]() mutable {
+      if (!power_on_acquire())
+        return;
       const auto state = Core::GetState(m_system);
       if (power_on_active() && ArcadiaOpening::ready && !paused &&
           state == Core::State::Running && !m_fullscreen_requested)
@@ -1347,7 +1374,7 @@ void MainWindow::StartGame(std::unique_ptr<BootParameters>&& parameters)
     Discord::UpdateDiscordPresence();
 #endif
 
-  if (Config::Get(Config::MAIN_FULLSCREEN))
+  if (Config::Get(Config::MAIN_FULLSCREEN) && !m_render_widget->isFullScreen())
     m_fullscreen_requested = true;
 }
 
