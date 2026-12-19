@@ -68,6 +68,62 @@ struct Canvas
     return clickable && ImGui::IsMouseClicked(0) &&
            ImGui::IsMouseHoveringRect(P(x, y), P(x + w, y + h), false);
   }
+  void Symbol(int tab, float x, float y, ImU32 color) const
+  {
+    const float pen = 1.8f * scale;
+    auto line = [&](float x1, float y1, float x2, float y2) {
+      draw->AddLine(P(x + x1, y + y1), P(x + x2, y + y2), color, pen);
+    };
+    auto circle = [&](float dx, float dy, float r) {
+      draw->AddCircle(P(x + dx, y + dy), r * scale, color, 16, pen);
+    };
+    switch (tab)
+    {
+    case 0:
+      for (int i : {-1, 1})
+      {
+        line(-10, 5.f * i, 4.f * i - 3, 5.f * i);
+        line(4.f * i + 3, 5.f * i, 10, 5.f * i);
+        circle(4.f * i, 5.f * i, 2.6f);
+      }
+      break;
+    case 1:
+      draw->AddRect(P(x - 10, y - 8), P(x + 10, y + 6), color, 3 * scale, 0, pen);
+      line(0, 6, 0, 10);
+      line(-5, 10, 5, 10);
+      break;
+    case 2:
+      line(-9, -4, -5, -4);
+      line(-9, 4, -5, 4);
+      line(-9, -4, -9, 4);
+      line(-5, -4, 1, -9);
+      line(-5, 4, 1, 9);
+      line(1, -9, 1, 9);
+      for (float radius : {6.f, 10.f})
+      {
+        draw->PathArcTo(P(x, y), radius * scale, -.75f, .75f, 10);
+        draw->PathStroke(color, 0, pen);
+      }
+      break;
+    case 3:
+      draw->AddRect(P(x - 11, y - 7), P(x + 11, y + 7), color, 6 * scale, 0, pen);
+      line(-8, 0, -2, 0);
+      line(-5, -3, -5, 3);
+      circle(4, 1, 1);
+      circle(7, -2, 1);
+      break;
+    case 4:
+      draw->AddRect(P(x - 7, y - 7), P(x + 7, y + 7), color, 2 * scale, 0, pen);
+      circle(0, 0, 3);
+      for (float p : {-4.f, 0.f, 4.f})
+        for (float sign : {-1.f, 1.f})
+        {
+          line(p, 7 * sign, p, 11 * sign);
+          line(7 * sign, p, 11 * sign, p);
+        }
+      break;
+    }
+  }
   void Arrow(float x, float y, int direction) const
   {
     const float dx = 7.0f * direction;
@@ -416,7 +472,10 @@ void GameMenu::Draw(float scale, AbstractTexture* logo)
       float x = 13.f + 188.f * i;
       if (c.Click(x, 120, 188, 74))
         m_tab = i;
-      c.Text(x, 157, 22, tabs[i], i == m_tab ? c.accent : SOFT, 188, .5f);
+      const auto color = i == m_tab ? c.accent : SOFT;
+      const float label_width = c.font->CalcTextSizeA(21 * s, 10000, 0, tabs[i]).x / s;
+      c.Symbol(i, x + 78 - label_width * .5f, 157, color);
+      c.Text(x + 16, 157, 21, tabs[i], color, 188, .5f);
       if (i == m_tab)
         c.Box(x + 18, 191, 152, 3, c.accent);
     }
@@ -487,7 +546,9 @@ void GameMenu::Draw(float scale, AbstractTexture* logo)
       c.Box(38, y, 890, 65, tint, 13, c.accent);
     else if (i > first)
       c.Box(55, y, 848, 1, LINE);
-    c.Text(64, y + 32, 23, row.title, row.enabled ? WHITE : SOFT, 420);
+    if (settings)
+      c.Symbol(m_tab, 74, y + 32, i == index ? c.accent : SOFT);
+    c.Text(settings ? 102.f : 64.f, y + 32, 23, row.title, row.enabled ? WHITE : SOFT, 395);
     if (row.toggle)
     {
       bool on = row.value == "On";
@@ -513,7 +574,13 @@ void GameMenu::Draw(float scale, AbstractTexture* logo)
   c.Box(0, 716, 966, 1, LINE);
   if (settings)
     c.Text(38, 754, 20, "LB / RB    Tabs", SOFT, 240);
-  c.Text(280, 754, 20, "D-pad    Navigate          A    Select          B    Back", WHITE, 645, 1);
+  c.Text(400, 754, 20, "D-pad   Navigate", SOFT, 181, 1);
+  c.draw->AddCircleFilled(c.P(632, 754), 15 * s, c.accent);
+  c.Text(616, 754, 19, "A", c.panel, 32, .5f);
+  c.Text(658, 754, 20, "Select", WHITE, 105);
+  c.draw->AddCircle(c.P(814, 754), 15 * s, SOFT, 24, 1.6f * s);
+  c.Text(798, 754, 19, "B", WHITE, 32, .5f);
+  c.Text(840, 754, 20, "Back", WHITE, 80);
   if (!chosen.enabled || (!accept && !step))
     return;
   auto request = chosen.request;

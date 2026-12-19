@@ -445,6 +445,14 @@ bool RenderWidget::event(QEvent* event)
     emit FocusChanged(true);
     break;
   case QEvent::WindowDeactivate:
+    // Native settings can receive the release for the key that opened them.
+    // Clear menu keys before handing focus to a dialog to avoid a stuck Enter.
+    if (VideoCommon::g_game_menu.IsOpen() && g_presenter)
+    {
+      for (const auto key : {Qt::Key_Return, Qt::Key_Enter, Qt::Key_Left, Qt::Key_Right,
+                             Qt::Key_Up, Qt::Key_Down, Qt::Key_PageUp, Qt::Key_PageDown})
+        g_presenter->SetKey(static_cast<u32>(key & 0x1FF), false, nullptr);
+    }
     SetCursorLocked(false);
 
     UpdateCursor();

@@ -168,7 +168,11 @@ void GameMenuHost::Tick()
     }
     m_resume_pending = false;
     if (Core::GetState(m_system) == Core::State::Paused)
+    {
+      // Clear the overlay even if the guest is idle and has no new picture to present.
+      Repaint();
       Core::SetState(m_system, Core::State::Running);
+    }
   }
   else if (Core::GetState(m_system) == Core::State::Paused)
   {
