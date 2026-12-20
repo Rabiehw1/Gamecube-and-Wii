@@ -8,7 +8,10 @@
 // Modified by Gekko and Broadway contributors on 2026-12-18 for product identity and services,
 // and the Arcadia game menu.
 // Modified 2026-12-19 to present opening videos on the game's GPU surface.
+// Modified by Gekko and Broadway contributors on 2026-12-20 for Arcadia TV.
 #include "DolphinQt/MainWindow.h"
+#include "DolphinQt/arcadia_tv.h"
+#include "Core/Config/GraphicsSettings.h"
 
 #ifdef ARCADIA_OPENING
 #include "AudioCommon/AudioCommon.h"
@@ -187,6 +190,14 @@ MainWindow::MainWindow(Core::System& system, std::unique_ptr<BootParameters> boo
                        const std::string& movie_path)
     : QMainWindow(nullptr), m_system(system)
 {
+  if (boot_parameters && arcadia_tv::active())
+  {
+    // The early opening and the renderer must agree on the same borderless window.
+    Config::SetCurrent(Config::MAIN_RENDER_TO_MAIN, false);
+    Config::SetCurrent(Config::MAIN_FULLSCREEN, true);
+    Config::SetCurrent(Config::MAIN_FULLSCREEN_DISPLAY_RES, std::string{"Auto"});
+    Config::SetCurrent(Config::GFX_BORDERLESS_FULLSCREEN, true);
+  }
   setWindowTitle(QString::fromStdString(Common::GetScmRevStr()));
   setWindowIcon(Resources::GetAppIcon());
   setUnifiedTitleAndToolBarOnMac(true);

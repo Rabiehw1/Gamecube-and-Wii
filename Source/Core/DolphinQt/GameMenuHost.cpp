@@ -2,7 +2,10 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Modified by Gekko and Broadway contributors on 2026-12-18 for the themed in-game menus.
 
+// Modified by Gekko and Broadway contributors on 2026-12-20 for Arcadia TV.
 #include "DolphinQt/GameMenuHost.h"
+#include "DolphinQt/arcadia_tv.h"
+#include "Common/ArcadiaOpening.h"
 
 #include <algorithm>
 #include <array>
@@ -56,6 +59,18 @@ GameMenuHost::GameMenuHost(Core::System& system, bool launched_by_arcadia, QObje
 {
   m_timer->setInterval(REPAINT_MS);
   connect(m_timer, &QTimer::timeout, this, &GameMenuHost::Tick);
+  if (arcadia_tv::active())
+  {
+    auto* poll = new QTimer(this);
+    connect(poll, &QTimer::timeout, this, [this] {
+      const auto state = Core::GetState(m_system);
+      const bool ready = state == Core::State::Running || state == Core::State::Paused;
+      if (arcadia_tv::take_pause(ready && !ArcadiaOpening::active && !m_resume_pending) &&
+          !m_native && !g_game_menu.IsOpen())
+        Open();
+    });
+    poll->start(50);
+  }
 }
 
 bool GameMenuHost::PollPad()
