@@ -3,6 +3,7 @@
 // Modified 2026-12-18 for Windows-only Gekko and Broadway builds.
 
 #include "InputCommon/ControllerInterface/ControllerInterface.h"
+#include <cstdlib>
 
 #include <algorithm>
 
@@ -205,6 +206,7 @@ void ControllerInterface::ClearDevices()
 
 bool ControllerInterface::AddDevice(std::shared_ptr<ciface::Core::Device> device)
 {
+  if (std::getenv("ARCADIA_PRIVATE_TV") && device->GetSource() != "SDL") return false;
   // If we are shutdown (or in process of shutting down) ignore this request:
   if (!m_is_init)
     return false;

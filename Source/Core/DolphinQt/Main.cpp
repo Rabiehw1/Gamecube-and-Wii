@@ -113,10 +113,12 @@ static bool QtMsgAlertHandler(const char* caption, const char* text, bool yes_no
   return false;
 }
 
+#include "private_tv/session.h"
 #define main app_main
 
 int main(int argc, char* argv[])
 {
+  if (!tv5::prepare()) return 2;
   const HANDLE stdout_handle = ::GetStdHandle(STD_OUTPUT_HANDLE);
   const HANDLE stderr_handle = ::GetStdHandle(STD_ERROR_HANDLE);
 

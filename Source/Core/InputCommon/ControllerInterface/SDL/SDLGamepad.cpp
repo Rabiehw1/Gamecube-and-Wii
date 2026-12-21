@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #include "InputCommon/ControllerInterface/SDL/SDLGamepad.h"
+#include <cstdlib>
 
 #include <array>
 #include <span>
@@ -265,7 +266,7 @@ Gamepad::~Gamepad()
 
 std::string Gamepad::GetName() const
 {
-  return m_name;
+  return std::getenv("ARCADIA_PRIVATE_TV") ? "Helios" : m_name;
 }
 
 std::string Gamepad::GetSource() const

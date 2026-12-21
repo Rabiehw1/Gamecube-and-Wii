@@ -12,6 +12,8 @@
 #include <windows.h>
 
 #include <SDL3/SDL.h>
+#include "private_tv/tv_pad.h"
+#include "private_tv/session.h"
 
 #include "Common/Logging/Log.h"
 #include "Common/OneShotEvent.h"
@@ -194,6 +196,7 @@ InputBackend::InputBackend(ControllerInterface* controller_interface)
     {
       Common::ScopedSetter init_setter(&init_event);
 
+      if (tv5::enabled()) SDL_SetHintWithPriority(SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS,"1",SDL_HINT_OVERRIDE);
       if (!SDL_Init(SDL_INIT_JOYSTICK | SDL_INIT_HAPTIC | SDL_INIT_GAMEPAD))
       {
         ERROR_LOG_FMT(CONTROLLERINTERFACE, "SDL failed to initialize: {}", SDL_GetError());
@@ -244,6 +247,7 @@ void InputBackend::PopulateDevices()
 
 void InputBackend::OpenAndAddDevice(SDL_JoystickID instance_id)
 {
+  if (tv5::enabled() && !tv_pad::allow(instance_id)) return;
   SDL_Gamepad* gc = SDL_OpenGamepad(instance_id);
   SDL_Joystick* js = SDL_OpenJoystick(instance_id);
 

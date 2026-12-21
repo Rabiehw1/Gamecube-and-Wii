@@ -20,13 +20,48 @@
 #include "Core/ConfigManager.h"
 #include "Core/System.h"
 
+#include "private_tv/session.h"
 namespace AudioCommon
 {
+class PrivateStream final : public SoundStream
+{
+  std::atomic<bool> live{false};
+  std::atomic<int> gain{100};
+  std::thread pump;
+public:
+  ~PrivateStream() override { SetRunning(false); }
+  bool Init() override { return true; }
+  void SetVolume(int v) override { gain = std::clamp(v, 0, 100); }
+  bool SetRunning(bool start) override
+  {
+    if (live.exchange(start) == start) return true;
+    if (!start) {
+      if (pump.joinable()) pump.join();
+      return true;
+    }
+    pump = std::thread([this] {
+      using namespace std::chrono;
+      auto next = steady_clock::now();
+      while (live) {
+        short pcm[960]{};
+        m_mixer->Mix(pcm,480);
+        const int volume = gain;
+        for (auto& sample : pcm) sample = short(sample * volume / 100);
+        tv5::sound().send(pcm,480);
+        next += milliseconds(10);
+        if (steady_clock::now()-next > milliseconds(40)) next = steady_clock::now();
+        std::this_thread::sleep_until(next);
+      }
+    });
+    return true;
+  }
+};
 constexpr int AUDIO_VOLUME_MIN = 0;
 constexpr int AUDIO_VOLUME_MAX = 100;
 
 static std::unique_ptr<SoundStream> CreateSoundStreamForBackend(std::string_view backend)
 {
+  if (tv5::enabled()) return std::make_unique<PrivateStream>();
   if (IsCubebBackend(backend) && CubebStream::IsValid())
     return std::make_unique<CubebStream>();
   else if (backend == BACKEND_OPENAL && OpenALStream::IsValid())

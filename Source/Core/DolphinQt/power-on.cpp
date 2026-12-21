@@ -38,6 +38,8 @@
 #endif
 
 
+#include "../private_tv/session.h"
+#include "../private_tv/tv_pad.h"
 namespace fs = std::filesystem;
 using Microsoft::WRL::ComPtr;
 namespace {
@@ -125,6 +127,7 @@ bool sample(IMFSourceReader* reader, DWORD id, Bytes& out, bool& end)
 
 
 struct Audio {
+    tv5::movie_audio movie;
 #ifdef POWER_ON_SDL3
     SDL_AudioStream *device = nullptr;
     bool initialized = false;
@@ -140,11 +143,12 @@ struct Audio {
         spec.freq = rate;
         spec.format = SDL_AUDIO_S16LE;
         spec.channels = 2;
+        if (tv5::enabled()) return movie.start(pcm.data(),pcm.size(),volume);
         device = SDL_OpenAudioDeviceStream(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, &spec, nullptr, nullptr);
         return device && SDL_SetAudioStreamGain(device, (std::min)(volume,100) / 100.f) &&
             SDL_PutAudioStreamData(device, pcm.data(), int(pcm.size())) && SDL_ResumeAudioStreamDevice(device);
     }
-    bool queued() const { return device && SDL_GetAudioStreamQueued(device) > 0; }
+    bool queued() const { return tv5::enabled() ? movie.queued() : device && SDL_GetAudioStreamQueued(device) > 0; }
 #else
     bool queued() const { return device && SDL_GetQueuedAudioSize(device); }
 
@@ -315,7 +319,20 @@ bool tick(Stream &m, int volume, HWND window = nullptr) {
     GetWindowThreadProcessId(GetForegroundWindow(), &foreground);
     bool skip = (GetAsyncKeyState(VK_ESCAPE) & 0x8000) != 0;
     bool held = skip || ((GetAsyncKeyState(VK_RETURN) | GetAsyncKeyState(VK_SPACE)) & 0x8000);
-    for (DWORD i = 0; i < XUSER_MAX_COUNT; ++i) {
+    if (tv5::enabled()) {
+        skip = held = false;
+        int count = 0;
+        auto ids = SDL_GetGamepads(&count);
+        for (int i=0;ids && i<count;++i) {
+            if (!tv_pad::allow(ids[i])) continue;
+            if (auto *pad=SDL_OpenGamepad(ids[i])) {
+                skip = held = SDL_GetGamepadButton(pad,SDL_GAMEPAD_BUTTON_START) ||
+                              SDL_GetGamepadButton(pad,SDL_GAMEPAD_BUTTON_SOUTH);
+                SDL_CloseGamepad(pad);
+            }
+        }
+        SDL_free(ids);
+    } else for (DWORD i = 0; i < XUSER_MAX_COUNT; ++i) {
         XINPUT_STATE input{};
         if (XInputGetState(i, &input) != ERROR_SUCCESS) continue;
         skip |= (input.Gamepad.wButtons & (XINPUT_GAMEPAD_START | XINPUT_GAMEPAD_A)) != 0;
@@ -324,7 +341,7 @@ bool tick(Stream &m, int volume, HWND window = nullptr) {
     if (held) m.neutral = 0;
     else if (!m.neutral) m.neutral = now;
     if (!skip) m.armed = true;
-    const bool requested = m.armed && skip && foreground == GetCurrentProcessId();
+    const bool requested = m.armed && skip && (tv5::enabled() || foreground == GetCurrentProcessId());
     const unsigned duration = m.lengthMs.load();
     const auto elapsed = m.start ? now - m.start : 0;
     if (!m.ending && (requested || (elapsed >= duration &&

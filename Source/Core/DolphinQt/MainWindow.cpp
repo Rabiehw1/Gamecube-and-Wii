@@ -10,6 +10,7 @@
 // Modified 2026-12-19 to present opening videos on the game's GPU surface.
 // Modified by Gekko and Broadway contributors on 2026-12-20 for Arcadia TV.
 #include "DolphinQt/MainWindow.h"
+#include "private_tv/qt_tv.h"
 #include "DolphinQt/arcadia_tv.h"
 #include "Core/Config/GraphicsSettings.h"
 
@@ -194,7 +195,11 @@ MainWindow::MainWindow(Core::System& system, std::unique_ptr<BootParameters> boo
   {
     // The early opening and the renderer must agree on the same borderless window.
     Config::SetCurrent(Config::MAIN_RENDER_TO_MAIN, false);
-    Config::SetCurrent(Config::MAIN_FULLSCREEN, true);
+    Config::SetCurrent(Config::MAIN_FULLSCREEN, !tv5::enabled());
+    if (tv5::enabled()) {
+      Config::SetCurrent(Config::MAIN_INPUT_BACKGROUND_INPUT, true);
+      Config::SetCurrent(Config::MAIN_PAUSE_ON_FOCUS_LOST, false);
+    }
     Config::SetCurrent(Config::MAIN_FULLSCREEN_DISPLAY_RES, std::string{"Auto"});
     Config::SetCurrent(Config::GFX_BORDERLESS_FULLSCREEN, true);
   }
@@ -215,11 +220,13 @@ MainWindow::MainWindow(Core::System& system, std::unique_ptr<BootParameters> boo
     if (Config::Get(Config::MAIN_FULLSCREEN))
     {
       SetFullScreenResolution(true);
-      m_render_widget->showFullScreen();
+      if (tv5::enabled()) tv5::show(m_render_widget);
+    else m_render_widget->showFullScreen();
     }
     else
     {
-      m_render_widget->show();
+      if (tv5::enabled()) tv5::show(m_render_widget);
+      else m_render_widget->show();
     }
     const int volume = Config::Get(Config::MAIN_AUDIO_MUTED) ? 0 :
                                                               Config::Get(Config::MAIN_AUDIO_VOLUME);
@@ -1210,7 +1217,8 @@ void MainWindow::FullScreen()
   }
   else
   {
-    m_render_widget->showFullScreen();
+    if (tv5::enabled()) tv5::show(m_render_widget);
+    else m_render_widget->showFullScreen();
   }
 }
 
@@ -1436,6 +1444,7 @@ void MainWindow::ShowRenderWidget()
     // Otherwise, just show it.
     m_rendering_to_main = false;
 
+    if (tv5::enabled()) { tv5::show(m_render_widget); return; }
     m_render_widget->showNormal();
     m_render_widget->restoreGeometry(m_render_widget_geometry);
   }
