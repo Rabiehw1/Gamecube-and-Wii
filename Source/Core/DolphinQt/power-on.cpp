@@ -1,3 +1,4 @@
+// Modified 2026-12-21 for real-time opening scenes.
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Modified 2026-12-19 for early same-window presentation.
 // Modified 2026-12-18 to accept Start or A during opening playback.
@@ -31,6 +32,7 @@
 #include <mfidl.h>
 #include <mfreadwrite.h>
 #include <wrl/client.h>
+#include "ArcadiaRenderer.h"
 #ifdef POWER_ON_SDL3
 #include <SDL3/SDL.h>
 #else
@@ -208,7 +210,7 @@ struct Stream {
 	{
 		Decoder decoder;
 		ComPtr<IMFSourceReader> audioReader, video;
-		if (!decoder.reader(file, false, &audioReader) || !decoder.reader(file, true, &video))
+		if (!decoder.reader(file, false, &audioReader))
 			return false;
 		bool end = false;
 		while (!end && !cancel && audio.size() < pcmSize)
@@ -224,8 +226,7 @@ struct Stream {
 		std::error_code ec;
 		ComPtr<IMFSourceReader> second;
 		int limit = 120;
-		if (fs::is_regular_file(opening, ec) && decoder.reader(opening, false, &audioReader)
-			&& decoder.reader(opening, true, &second)) {
+		if (fs::is_regular_file(opening, ec) && decoder.reader(opening, false, &audioReader)) {
 			constexpr size_t total = rate * 4 * 9;
 			while (!end && !cancel && audio.size() < total)
 				if (!sample(audioReader.Get(), MF_SOURCE_READER_FIRST_AUDIO_STREAM, audio, end))
@@ -237,18 +238,34 @@ struct Stream {
 			audio.resize(limit == 270 ? total : pcmSize);
 			audioReader.Reset();
 		}
+		arcadia_intro::Renderer renderer;
+		const bool live = !cancel && renderer.start(file, arcadia_intro::PowerOn,
+			limit == 270 ? (Common::Product::IsWii() ? &arcadia_intro::Broadway : &arcadia_intro::Gekko) : nullptr, width, height);
+		if (!live && !cancel) {
+			if (!decoder.reader(file, true, &video)) return false;
+			if (limit == 270 && !decoder.reader(opening, true, &second)) {
+				limit = 120;
+				lengthMs = 4000;
+				audio.resize(pcmSize);
+			}
+		}
 		end = false;
 		for (int count = 0; count < limit && !cancel;) {
-			if (count == 120 && second.Get()) {
-				video = std::move(second);
-				end = false;
-			}
-			if (end) return false;
 			Bytes frame;
-			if (!sample(video.Get(), MF_SOURCE_READER_FIRST_VIDEO_STREAM, frame, end))
-				return false;
-			if (frame.empty()) continue;
-			if (frame.size() != width * height * 3 / 2) return false;
+			if (live) {
+				frame.resize(width * height * 4);
+				if (!renderer.draw(count, frame.data())) return false;
+			} else {
+				if (count == 120 && second.Get()) {
+					video = std::move(second);
+					end = false;
+				}
+				if (end) return false;
+				if (!sample(video.Get(), MF_SOURCE_READER_FIRST_VIDEO_STREAM, frame, end))
+					return false;
+				if (frame.empty()) continue;
+				if (frame.size() != width * height * 3 / 2) return false;
+			}
 			std::unique_lock<std::mutex> lock(mutex);
 			space.wait(lock, [this] { return cancel || frames.size() < 5; });
 			if (cancel) return true;
@@ -370,14 +387,18 @@ bool tick(Stream &m, int volume, HWND window = nullptr) {
     }
     if (frame.empty()) return true;
     m.space.notify_one();
-    m.pixels.resize(width * height * 4);
-    const auto converted = SDL_ConvertPixels(width, height, SDL_PIXELFORMAT_NV12, frame.data(), width,
-                                            SDL_PIXELFORMAT_RGBA32, m.pixels.data(), width * 4);
+    if (frame.size() == width * height * 4) {
+        m.pixels.swap(frame);
+    } else {
+        m.pixels.resize(width * height * 4);
+        const auto converted = SDL_ConvertPixels(width, height, SDL_PIXELFORMAT_NV12, frame.data(), width,
+                                                SDL_PIXELFORMAT_RGBA32, m.pixels.data(), width * 4);
 #ifdef POWER_ON_SDL3
-    if (!converted) return false;
+        if (!converted) return false;
 #else
-    if (converted < 0) return false;
+        if (converted < 0) return false;
 #endif
+    }
     {
         std::lock_guard lock(ArcadiaOpening::frame_mutex);
         if (window && ArcadiaOpening::native_presentation)
